@@ -298,6 +298,7 @@ public class SessaoService {
 			ex.setMetaCarga(req.metaCarga());
 			ex.setMetaDescansoSegundos(req.metaDescansoSegundos());
 			ex.setMetaDrops(req.metaDrops() == null ? 0 : req.metaDrops());
+			ex.setPosicaoPlano(req.posicaoPlano());
 			reconciliarSeries(ex, req);
 			resultado.add(ex);
 		}

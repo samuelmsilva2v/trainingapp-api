@@ -56,6 +56,9 @@ public class ExercicioSessao {
 	@Column(nullable = false)
 	private int metaDrops;
 
+	/** Posição no dia do plano de onde o exercício veio; null = adicionado durante o treino. */
+	private Integer posicaoPlano;
+
 	@OneToMany(mappedBy = "exercicioSessao", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("ordem")
 	private List<SerieSessao> series = new ArrayList<>();

@@ -36,6 +36,7 @@ public record SessaoRequest(
 			@DecimalMin("0") @Digits(integer = 4, fraction = 2) BigDecimal metaCarga,
 			@Min(0) @Max(1800) Integer metaDescansoSegundos,
 			@Min(0) @Max(Blocos.MAX_DROPS) Integer metaDrops,
+			@Min(0) Integer posicaoPlano,
 			@NotNull @Size(max = 50) @Valid List<SerieRequest> series) {
 	}
 

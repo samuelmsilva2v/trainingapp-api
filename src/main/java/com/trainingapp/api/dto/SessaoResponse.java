@@ -48,6 +48,7 @@ public record SessaoResponse(
 			BigDecimal metaCarga,
 			Integer metaDescansoSegundos,
 			int metaDrops,
+			Integer posicaoPlano,
 			List<SerieResponse> series,
 			int xp) {
 	}
@@ -62,7 +63,7 @@ public record SessaoResponse(
 						.map(e -> new ExercicioResponse(e.getId(), e.getExercicio().getId(), e.getNome(),
 								e.getExercicio().getGrupoMuscular(), e.getExercicio().getEquipamento(), imagens.de(e.getExercicio()), e.getOrdem(),
 								e.getMetaSeries(), e.getMetaRepsMin(), e.getMetaRepsMax(), e.getMetaCarga(),
-								e.getMetaDescansoSegundos(), e.getMetaDrops(),
+								e.getMetaDescansoSegundos(), e.getMetaDrops(), e.getPosicaoPlano(),
 								e.getSeries().stream()
 										.map(r -> new SerieResponse(r.getId(), r.getOrdem(), r.getReps(), r.getCarga(),
 												r.isConcluida(), r.getTipo()))

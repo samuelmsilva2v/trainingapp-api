@@ -203,7 +203,8 @@ class SessaoApiTest {
 				.andExpect(jsonPath("$.exercicios[0].series[0].concluida").value(true));
 
 		mvc.perform(get("/api/sessoes/" + sessao))
-				.andExpect(jsonPath("$.exercicios[0].series[1].id").value(serie2.toString()));
+				.andExpect(jsonPath("$.exercicios[0].series[1].id").value(serie2.toString()))
+				.andExpect(jsonPath("$.exercicios[0].posicaoPlano").value(1));
 	}
 
 	@Test
@@ -428,7 +429,7 @@ class SessaoApiTest {
 				{"planoId":"%s","planoNome":"ABC","diaNome":"%s","diaOrdem":%d,"estado":"%s",
 				 "iniciadaEm":"%s","finalizadaEm":%s,"atualizadoEm":"%s",
 				 "exercicios":[{"id":"%s","exercicioId":"%s","metaSeries":3,"metaRepsMin":8,"metaRepsMax":12,
-				   "metaCarga":60,"metaDescansoSegundos":90,"metaDrops":2,"series":[%s]}]}
+				   "metaCarga":60,"metaDescansoSegundos":90,"metaDrops":2,"posicaoPlano":1,"series":[%s]}]}
 				""".formatted(plano, diaNome, diaOrdem, estado, inicio, fim == null ? "null" : "\"" + fim + "\"",
 				atualizado, exSessao, exercicioId, String.join(",", series));
 	}
