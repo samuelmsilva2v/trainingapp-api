@@ -1,0 +1,59 @@
+# Tier (1 a 3 estrelas) dos exercicios do catalogo: mede a demanda fisica e define o XP base da serie (6, 9 ou 12).
+# Regra do gerador: multiarticular (mechanic "compound") de grupo grande (peito, costas, quadriceps, posteriores,
+# gluteos, lombar) = 3; multiarticular de grupo pequeno ou isolado de grupo grande = 2; isolado de grupo pequeno = 1.
+# Este arquivo lista so as excecoes a regra: "slug | tier", comentario opcional depois de "#".
+# O gerador recusa excecao igual a regra e slug de exercicio indisponivel.
+
+# Abdominais de peso corporal: o dataset marca como multiarticular, mas sao leves.
+3_4_Sit-Up | 1  # Abdominal tres quartos
+Air_Bike | 1  # Abdominal bicicleta
+Bent-Knee_Hip_Raise | 1  # Elevacao de quadril joelhos dobrados
+Bottoms_Up | 1
+Cocoons | 1  # Abdominal casulo
+Cross-Body_Crunch | 1  # Abdominal cruzado
+Dead_Bug | 1
+Decline_Oblique_Crunch | 1
+Decline_Reverse_Crunch | 1
+Elbow_to_Knee | 1
+Flat_Bench_Leg_Pull-In | 1
+Jackknife_Sit-Up | 1  # Abdominal canivete
+Leg_Lift | 1  # Elevacao de pernas
+Leg_Pull-In | 1
+Russian_Twist | 1  # Rotacao russa
+Seated_Flat_Bench_Leg_Pull-In | 1
+Side_Jackknife | 1
+Hanging_Leg_Raise | 2  # Elevacao de pernas suspenso: bem mais dura que o abdominal comum
+
+# Gluteos e posteriores leves (peso corporal ou elastico).
+Butt-Ups | 1
+Butt_Lift_Bridge | 1  # Ponte
+Flutter_Kicks | 1
+Glute_Kickback | 1  # Coice de gluteo
+Hip_Extension_with_Bands | 2
+Hip_Lift_with_Band | 2
+Physioball_Hip_Bridge | 2
+Prone_Manual_Hamstring | 1
+Cable_Hip_Adduction | 1  # Aducao na polia (o dataset diz quadriceps)
+
+# Pernas e lombar de peso corporal: multiarticulares, mas sem carga.
+Bodyweight_Squat | 2
+Bodyweight_Walking_Lunge | 2
+Hyperextensions_With_No_Hyperextension_Bench | 2
+Step-up_with_Knee_Raise | 2
+Freehand_Jump_Squat | 2
+Isometric_Wipers | 2
+
+# Flexoes inclinadas (mais leves que a flexao no chao, que fica em 3).
+Incline_Push-Up | 2
+Incline_Push-Up_Reverse_Grip | 2
+Incline_Push-Up_Wide | 2
+Incline_Push-Up_Close-Grip | 1  # regra 2; a mais leve das flexoes
+
+# Peso corporal pesado de grupo pequeno.
+Dips_-_Triceps_Version | 3  # Paralelas
+Gorilla_Chin_Crunch | 3  # Barra fixa com abdominal
+Handstand_Push-Ups | 3  # Flexao em parada de mao
+Body-Up | 2
+Scapular_Pull-Up | 2
+
+Wind_Sprints | 1

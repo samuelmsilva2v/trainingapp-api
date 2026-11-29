@@ -3,7 +3,6 @@ package com.trainingapp.api.service;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -11,46 +10,49 @@ class RegrasTest {
 
 	private static final LocalDate D = LocalDate.of(2026, 10, 1);
 
-	private static int serie(String carga, Integer reps) {
-		return Regras.xpDoBloco(Collections.singletonList(carga == null ? null : new BigDecimal(carga)),
-				Collections.singletonList(reps));
+	private static BigDecimal kg(String v) {
+		return v == null ? null : new BigDecimal(v);
 	}
 
 	@Test
-	void serieRendeVolumeDivididoPor40() {
-		assertThat(serie("60", 10)).isEqualTo(15);
-		assertThat(serie("100", 5)).isEqualTo(13);
-		assertThat(serie("32.5", 12)).isEqualTo(10);
+	void serieValeABaseDoTierSemOlharCargaNemReps() {
+		assertThat(Regras.xpDoBloco(1, 0, 1)).isEqualTo(6);
+		assertThat(Regras.xpDoBloco(2, 0, 1)).isEqualTo(9);
+		assertThat(Regras.xpDoBloco(3, 0, 1)).isEqualTo(12);
+		assertThat(Regras.xpBase(0)).isEqualTo(6);
+		assertThat(Regras.xpBase(9)).isEqualTo(12);
 	}
 
 	@Test
-	void dropSetValeOVolumeSomadoComoUmaSerieSo() {
-		assertThat(Regras.xpDoBloco(List.of(new BigDecimal("60"), new BigDecimal("50"), new BigDecimal("40")), List.of(10, 8, 6)))
-				.isEqualTo(31);
-		assertThat(Regras.xpDoBloco(List.of(new BigDecimal("200"), new BigDecimal("160")), List.of(15, 12))).isEqualTo(100);
+	void cadaDropSoma25PorCentoDaBase() {
+		assertThat(Regras.xpDoBloco(3, 3, 1)).isEqualTo(21);
+		assertThat(Regras.xpDoBloco(1, 1, 1)).isEqualTo(8);
 	}
 
 	@Test
-	void pesoCorporalRendeRepsVezesOFatorEntre5E100() {
-		assertThat(Regras.xpDoBlocoPesoCorporal(List.of(10), 2.0)).isEqualTo(20);
-		assertThat(Regras.xpDoBlocoPesoCorporal(List.of(15), 0.5)).isEqualTo(8);
-		assertThat(Regras.xpDoBlocoPesoCorporal(List.of(6), 0.5)).isEqualTo(5);
-		assertThat(Regras.xpDoBlocoPesoCorporal(List.of(60), 2.0)).isEqualTo(100);
-		assertThat(Regras.xpDoBlocoPesoCorporal(List.of(8, 6), 1.0)).isEqualTo(14);
-		assertThat(Regras.xpDoBlocoPesoCorporal(List.of(0), 1.0)).isZero();
+	void alemDosTetosASerieValeMetade() {
+		assertThat(Regras.fatorDosTetos(6, 35)).isEqualTo(1);
+		assertThat(Regras.fatorDosTetos(7, 10)).isEqualTo(0.5);
+		assertThat(Regras.fatorDosTetos(1, 36)).isEqualTo(0.5);
+		assertThat(Regras.xpDoBloco(2, 0, 0.5)).isEqualTo(5);
+		assertThat(Regras.xpDoProgresso(3, 1)).isEqualTo(6);
+		assertThat(Regras.xpDoProgresso(1, 0.5)).isEqualTo(2);
 	}
 
 	@Test
-	void quantoMaisPesadaELongaMaisXp() {
-		assertThat(serie("80", 10)).isGreaterThan(serie("60", 10));
-		assertThat(serie("60", 12)).isGreaterThan(serie("60", 8));
+	void progressoEMaisCargaComRepsIguaisOuMesmaCargaComMaisReps() {
+		assertThat(Regras.progrediu(kg("62.5"), 8, kg("60"), 8, false)).isTrue();
+		assertThat(Regras.progrediu(kg("60"), 9, kg("60"), 8, false)).isTrue();
+		assertThat(Regras.progrediu(kg("60"), 8, kg("60"), 8, false)).isFalse();
+		assertThat(Regras.progrediu(kg("62.5"), 7, kg("60"), 8, false)).isFalse();
+		assertThat(Regras.progrediu(kg("57.5"), 12, kg("60"), 8, false)).isFalse();
+		assertThat(Regras.progrediu(null, 12, null, 10, false)).isTrue();
 	}
 
 	@Test
-	void serieLeveOuSemCargaRendeOMinimoENuncaPassaDoMaximo() {
-		assertThat(serie("10", 8)).isEqualTo(5);
-		assertThat(serie(null, 20)).isEqualTo(5);
-		assertThat(serie("300", 30)).isEqualTo(100);
+	void pesoCorporalProgrideSoComMaisReps() {
+		assertThat(Regras.progrediu(null, 11, null, 10, true)).isTrue();
+		assertThat(Regras.progrediu(kg("10"), 10, null, 10, true)).isFalse();
 	}
 
 	@Test
@@ -88,12 +90,6 @@ class RegrasTest {
 		assertThat(Regras.xpDaSequencia(10)).isEqualTo(45);
 		assertThat(Regras.xpDaSequencia(11)).isEqualTo(50);
 		assertThat(Regras.xpDaSequencia(30)).isEqualTo(50);
-	}
-
-	@Test
-	void serieSemRepeticaoNaoRendeXp() {
-		assertThat(serie("60", 0)).isZero();
-		assertThat(serie("60", null)).isZero();
 	}
 
 	@Test

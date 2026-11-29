@@ -350,14 +350,14 @@ class SessaoApiTest {
 	}
 
 	@Test
-	void dropSetRendeXpComoUmaSerieSoPeloVolumeSomado() throws Exception {
+	void dropSetRendeXpComoUmaSerieSoComMais25PorCentoPorDrop() throws Exception {
 		Instant inicio = agora();
 		salvar(UUID.randomUUID(), "CONCLUIDA", inicio, inicio.plusSeconds(60), serie(UUID.randomUUID(), 10, "60", true),
 				serie(UUID.randomUUID(), 10, "60", true), serie(UUID.randomUUID(), 10, "60", true),
 				drop(UUID.randomUUID(), 8, "50", true), drop(UUID.randomUUID(), 6, "40", true))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.xpSeries").value(61))
-				.andExpect(jsonPath("$.exercicios[0].xp").value(61));
+				.andExpect(jsonPath("$.xpSeries").value(32))
+				.andExpect(jsonPath("$.exercicios[0].xp").value(32));
 
 		mvc.perform(get("/api/sessoes"))
 				.andExpect(jsonPath("$[0].seriesConcluidas").value(3))

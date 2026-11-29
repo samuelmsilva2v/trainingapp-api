@@ -26,6 +26,7 @@ public record SessaoResponse(
 		List<ExercicioResponse> exercicios,
 		int xpGanho,
 		int xpSeries,
+		int xpProgresso,
 		int xpRecordes,
 		int xpStreak,
 		int xpConquistas,
@@ -40,6 +41,7 @@ public record SessaoResponse(
 			String nome,
 			GrupoMuscular grupoMuscular,
 			Equipamento equipamento,
+			int tier,
 			List<String> imagens,
 			int ordem,
 			int metaSeries,
@@ -56,21 +58,22 @@ public record SessaoResponse(
 	public record SerieResponse(UUID id, int ordem, Integer reps, BigDecimal carga, boolean concluida, TipoSerie tipo) {
 	}
 
-	public static SessaoResponse de(Sessao s, GamificacaoService.Ganho ganho, ImagensExercicio imagens) {
+	public static SessaoResponse de(Sessao s, GamificacaoService.Ganho ganho, java.util.Map<UUID, Blocos.Xp> xp,
+			ImagensExercicio imagens) {
 		return new SessaoResponse(s.getId(), s.getPlanoId(), s.getPlanoNome(), s.getDiaNome(), s.getDiaOrdem(),
 				s.getEstado(), s.getIniciadaEm(), s.getFinalizadaEm(), s.getAtualizadoEm(),
 				s.getExercicios().stream()
 						.map(e -> new ExercicioResponse(e.getId(), e.getExercicio().getId(), e.getNome(),
-								e.getExercicio().getGrupoMuscular(), e.getExercicio().getEquipamento(), imagens.de(e.getExercicio()), e.getOrdem(),
+								e.getExercicio().getGrupoMuscular(), e.getExercicio().getEquipamento(), e.getExercicio().getTier(), imagens.de(e.getExercicio()), e.getOrdem(),
 								e.getMetaSeries(), e.getMetaRepsMin(), e.getMetaRepsMax(), e.getMetaCarga(),
 								e.getMetaDescansoSegundos(), e.getMetaDrops(), e.getPosicaoPlano(),
 								e.getSeries().stream()
 										.map(r -> new SerieResponse(r.getId(), r.getOrdem(), r.getReps(), r.getCarga(),
 												r.isConcluida(), r.getTipo()))
 										.toList(),
-								ganho.xpSeries() > 0 ? Blocos.xp(e) : 0))
+								xp.getOrDefault(e.getId(), Blocos.Xp.NENHUM).total()))
 						.toList(),
-				ganho.xp(), ganho.xpSeries(), ganho.xpRecordes(), ganho.xpStreak(), ganho.xpConquistas(), ganho.xpDesafios(),
+				ganho.xp(), ganho.xpSeries(), ganho.xpProgresso(), ganho.xpRecordes(), ganho.xpStreak(), ganho.xpConquistas(), ganho.xpDesafios(),
 				ganho.recordes(), ganho.conquistas(), ganho.desafios());
 	}
 }

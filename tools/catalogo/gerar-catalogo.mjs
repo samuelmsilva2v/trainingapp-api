@@ -73,15 +73,24 @@ const CORRECOES_EQUIPAMENTO = {
 // Categorias do dataset que nao cabem em series x reps x kg; o importador as deixa indisponiveis (api#42).
 const CATEGORIAS_OCULTAS = new Set(['cardio', 'stretching', 'plyometrics', 'strongman']);
 
-function lerFatores() {
+// Tier (demanda fisica, 1 a 3): regra por mechanic e grupo, com as excecoes de tiers.txt ("slug | tier").
+const GRUPOS_GRANDES = new Set(['PEITO', 'COSTAS', 'QUADRICEPS', 'POSTERIORES', 'GLUTEOS', 'LOMBAR']);
+
+function tierPelaRegra(e, grupo) {
+  const multi = e.mechanic === 'compound';
+  const grande = GRUPOS_GRANDES.has(grupo);
+  return multi && grande ? 3 : multi || grande ? 2 : 1;
+}
+
+function lerTiers() {
   const mapa = new Map();
-  readFileSync(join(aqui, 'fatores-peso-corporal.txt'), 'utf8').split(/\r?\n/).forEach((linha, i) => {
+  readFileSync(join(aqui, 'tiers.txt'), 'utf8').split(/\r?\n/).forEach((linha, i) => {
     const conteudo = linha.replace(/#.*/, '').trim();
     if (!conteudo) return;
-    const [slug, fator] = conteudo.split('|').map((p) => p.trim());
-    if (!slug || !/^\d+(\.\d)?$/.test(fator ?? '')) throw new Error(`fatores-peso-corporal.txt:${i + 1}: formato invalido: ${linha}`);
-    if (mapa.has(slug)) throw new Error(`fatores-peso-corporal.txt:${i + 1}: fator duplicado para "${slug}"`);
-    mapa.set(slug, Number(fator));
+    const [slug, tier] = conteudo.split('|').map((p) => p.trim());
+    if (!slug || !/^[123]$/.test(tier ?? '')) throw new Error(`tiers.txt:${i + 1}: formato invalido: ${linha}`);
+    if (mapa.has(slug)) throw new Error(`tiers.txt:${i + 1}: tier duplicado para "${slug}"`);
+    mapa.set(slug, Number(tier));
   });
   return mapa;
 }
@@ -110,7 +119,7 @@ async function lerDataset() {
 
 const dataset = await lerDataset();
 const traducoes = lerTraducoes();
-const fatores = lerFatores();
+const tiers = lerTiers();
 const repetidos = lerRepetidos();
 const erros = [];
 
@@ -125,15 +134,17 @@ const catalogo = dataset.map((e) => {
   if (!grupo) erros.push(`musculo sem mapeamento: ${musculo} (${e.id})`);
   if (!equipamento) erros.push(`equipamento sem mapeamento: ${e.equipment} (${e.id})`);
   const item = { slug: e.id, nome: traducoes.get(e.name), grupoMuscular: grupo, equipamento, categoria: e.category };
-  if (equipamento === 'PESO_CORPORAL' && !CATEGORIAS_OCULTAS.has(e.category)) {
-    if (!fatores.has(e.id)) erros.push(`peso corporal sem fator: ${e.id}`);
-    else item.fatorXp = fatores.get(e.id);
-    fatores.delete(e.id);
-  }
   if (repetidos.has(e.id)) item.repetidoDe = repetidos.get(e.id);
+  const regra = tierPelaRegra(e, grupo);
+  item.tier = tiers.get(e.id) ?? regra;
+  if (tiers.has(e.id)) {
+    if (tiers.get(e.id) === regra) erros.push(`tier igual a regra (tire de tiers.txt): ${e.id}`);
+    if (CATEGORIAS_OCULTAS.has(e.category) || item.repetidoDe) erros.push(`tier de exercicio indisponivel: ${e.id}`);
+    tiers.delete(e.id);
+  }
   return item;
 });
-for (const slug of fatores.keys()) erros.push(`fator de exercicio que nao e de peso corporal disponivel: ${slug}`);
+for (const slug of tiers.keys()) erros.push(`tier de slug que nao existe no dataset: ${slug}`);
 
 const porSlug = new Map(catalogo.map((item) => [item.slug, item]));
 for (const [oculto, fica] of repetidos) {

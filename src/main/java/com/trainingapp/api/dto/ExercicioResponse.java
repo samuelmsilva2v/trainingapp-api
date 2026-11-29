@@ -13,10 +13,11 @@ public record ExercicioResponse(
 		GrupoMuscular grupoMuscular,
 		Equipamento equipamento,
 		boolean personalizado,
-		List<String> imagens) {
+		List<String> imagens,
+		int tier) {
 
 	public static ExercicioResponse de(Exercicio e, ImagensExercicio imagens) {
 		return new ExercicioResponse(e.getId(), e.getNome(), e.getGrupoMuscular(), e.getEquipamento(),
-				e.getUsuario() != null, imagens.de(e));
+				e.getUsuario() != null, imagens.de(e), e.getTier());
 	}
 }

@@ -11,9 +11,12 @@ import java.util.stream.Collectors;
 
 public final class Regras {
 
-	public static final int VOLUME_POR_XP = 40;
-	public static final int XP_MINIMO_SERIE = 5;
-	public static final int XP_MAXIMO_SERIE = 100;
+	// XP por esforco: base fixa pelo tier (1 a 3 estrelas), sem olhar carga nem reps.
+	private static final int[] XP_BASE_POR_TIER = {6, 9, 12};
+	public static final double BONUS_POR_DROP = 0.25;
+	public static final double BONUS_PROGRESSO = 0.5;
+	public static final int SERIES_CHEIAS_POR_EXERCICIO = 6;
+	public static final int SERIES_CHEIAS_POR_TREINO = 35;
 	public static final int XP_RECORDE = 25;
 	public static final int SERIES_MINIMAS = 3;
 
@@ -48,31 +51,30 @@ public final class Regras {
 		return Math.min(XP_MAXIMO_SEQUENCIA, XP_POR_DIA_DE_SEQUENCIA * Math.max(0, dias - 1));
 	}
 
-	public static int xpDoBloco(List<BigDecimal> cargas, List<Integer> reps) {
-		double volume = 0;
-		int totalReps = 0;
-		for (int i = 0; i < reps.size(); i++) {
-			int r = reps.get(i) == null ? 0 : reps.get(i);
-			volume += (cargas.get(i) == null ? 0 : cargas.get(i).doubleValue()) * r;
-			totalReps += r;
-		}
-		return xpDoVolume(volume, totalReps);
+	public static int xpBase(int tier) {
+		return XP_BASE_POR_TIER[Math.clamp(tier, 1, XP_BASE_POR_TIER.length) - 1];
 	}
 
-	public static int xpDoBlocoPesoCorporal(List<Integer> reps, double fator) {
-		int total = reps.stream().mapToInt(r -> r == null ? 0 : r).sum();
-		if (total < 1) {
-			return 0;
-		}
-		return (int) Math.min(XP_MAXIMO_SERIE, Math.max(XP_MINIMO_SERIE, Math.round(total * fator)));
+	/** Alem dos tetos (6 series do exercicio, 35 do treino), a serie vale metade: evita farm de XP com series a mais. */
+	public static double fatorDosTetos(int serieNoExercicio, int serieNoTreino) {
+		return serieNoExercicio <= SERIES_CHEIAS_POR_EXERCICIO && serieNoTreino <= SERIES_CHEIAS_POR_TREINO ? 1 : 0.5;
 	}
 
-	private static int xpDoVolume(double volume, int reps) {
-		if (reps < 1) {
-			return 0;
+	public static int xpDoBloco(int tier, int drops, double fator) {
+		return (int) Math.round(xpBase(tier) * (1 + BONUS_POR_DROP * drops) * fator);
+	}
+
+	public static int xpDoProgresso(int tier, double fator) {
+		return (int) Math.round(xpBase(tier) * BONUS_PROGRESSO * fator);
+	}
+
+	/** Progresso contra a mesma serie do ultimo treino: mais carga com reps iguais ou mais, ou mesma carga com mais reps. */
+	public static boolean progrediu(BigDecimal carga, int reps, BigDecimal cargaAntes, int repsAntes, boolean pesoCorporal) {
+		if (pesoCorporal) {
+			return reps > repsAntes;
 		}
-		long xp = Math.round(volume / VOLUME_POR_XP);
-		return (int) Math.min(XP_MAXIMO_SERIE, Math.max(XP_MINIMO_SERIE, xp));
+		int c = (carga == null ? BigDecimal.ZERO : carga).compareTo(cargaAntes == null ? BigDecimal.ZERO : cargaAntes);
+		return c > 0 && reps >= repsAntes || c == 0 && reps > repsAntes;
 	}
 
 	public static long xpParaNivel(int nivel) {

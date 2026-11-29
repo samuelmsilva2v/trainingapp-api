@@ -15,7 +15,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -47,8 +46,9 @@ public class Exercicio {
 	@Column(nullable = false)
 	private boolean disponivel = true;
 
-	@Column(precision = 3, scale = 1)
-	private BigDecimal fatorXp;
+	/** Demanda fisica, 1 a 3 estrelas: define o XP base da serie (Regras.xpBase). */
+	@Column(nullable = false)
+	private int tier = 2;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Usuario usuario;
@@ -59,9 +59,5 @@ public class Exercicio {
 
 	public boolean isPesoCorporal() {
 		return equipamento == Equipamento.PESO_CORPORAL;
-	}
-
-	public double fatorXpOuPadrao() {
-		return fatorXp == null ? 1.0 : fatorXp.doubleValue();
 	}
 }

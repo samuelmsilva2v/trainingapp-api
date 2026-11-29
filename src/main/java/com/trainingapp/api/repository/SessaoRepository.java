@@ -35,6 +35,15 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			@Param("exercicioId") UUID exercicioId, Pageable pageable);
 
 	@Query("""
+			select e from ExercicioSessao e join fetch e.sessao s
+			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.EstadoSessao.CONCLUIDA
+			  and e.exercicio.id = :exercicioId and s.iniciadaEm < :antes
+			order by s.iniciadaEm desc
+			""")
+	List<ExercicioSessao> ocorrenciasAntes(@Param("usuarioId") UUID usuarioId, @Param("exercicioId") UUID exercicioId,
+			@Param("antes") java.time.Instant antes, Pageable pageable);
+
+	@Query("""
 			select max(s.carga) from SerieSessao s
 			where s.concluida = true and s.reps >= 1
 			  and s.exercicioSessao.exercicio.id = :exercicioId

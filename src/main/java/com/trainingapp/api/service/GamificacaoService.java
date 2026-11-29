@@ -140,10 +140,14 @@ public class GamificacaoService {
 		}
 
 		List<XpEvent> novos = new ArrayList<>();
-		int xpSeries = sessao.getExercicios().stream().mapToInt(Blocos::xp).sum();
-		XpEvent series = evento(usuario, sessao, TipoXp.SERIES, xpSeries, null, dia);
+		java.util.Collection<Blocos.Xp> xp = xpDosExercicios(sessao).values();
+		XpEvent series = evento(usuario, sessao, TipoXp.SERIES, xp.stream().mapToInt(Blocos.Xp::series).sum(), null, dia);
 		series.setDiaUnico(dia);
 		novos.add(series);
+		int xpProgresso = xp.stream().mapToInt(Blocos.Xp::progresso).sum();
+		if (xpProgresso > 0) {
+			novos.add(evento(usuario, sessao, TipoXp.PROGRESSO, xpProgresso, null, dia));
+		}
 		Set<UUID> premiados = new HashSet<>();
 		for (ExercicioSessao exercicio : sessao.getExercicios()) {
 			if (!premiados.contains(exercicio.getExercicio().getId()) && bateuRecorde(usuario, sessao, exercicio)) {
@@ -160,6 +164,15 @@ public class GamificacaoService {
 			novos.add(evento(usuario, sessao, TipoXp.STREAK, xpSequencia, null, dia));
 		}
 		return novos;
+	}
+
+	/** XP de cada exercicio do treino; o progresso compara com o ultimo treino concluido antes deste. */
+	public java.util.Map<UUID, Blocos.Xp> xpDosExercicios(Sessao sessao) {
+		java.util.Map<UUID, List<SerieSessao>> anteriores = new java.util.HashMap<>();
+		return Blocos.xpDaSessao(sessao.getExercicios(), e -> anteriores.computeIfAbsent(e.getExercicio().getId(),
+				id -> sessoes.ocorrenciasAntes(sessao.getUsuario().getId(), id, sessao.getIniciadaEm(),
+						org.springframework.data.domain.PageRequest.of(0, 1))
+						.stream().findFirst().map(ExercicioSessao::getSeries).orElse(List.of())));
 	}
 
 	private static Set<LocalDate> diasDeTreino(List<XpEvent> eventos) {
@@ -314,18 +327,20 @@ public class GamificacaoService {
 	public record DesafioGanho(String codigo, String nome, int xp) {
 	}
 
-	public record Ganho(int xp, int xpSeries, int xpRecordes, int xpStreak, int xpConquistas, int xpDesafios,
+	public record Ganho(int xp, int xpSeries, int xpProgresso, int xpRecordes, int xpStreak, int xpConquistas, int xpDesafios,
 			List<UUID> recordes, List<ConquistaGanha> conquistas, List<DesafioGanho> desafios) {
 
-		public static final Ganho NENHUM = new Ganho(0, 0, 0, 0, 0, 0, List.of(), List.of(), List.of());
+		public static final Ganho NENHUM = new Ganho(0, 0, 0, 0, 0, 0, 0, List.of(), List.of(), List.of());
 
 		static Ganho de(List<XpEvent> eventos) {
 			int series = pontos(eventos, TipoXp.SERIES);
+			int progresso = pontos(eventos, TipoXp.PROGRESSO);
 			int recordes = pontos(eventos, TipoXp.RECORDE);
 			int streak = pontos(eventos, TipoXp.STREAK);
 			int conquistas = pontos(eventos, TipoXp.CONQUISTA);
 			int desafios = pontos(eventos, TipoXp.DESAFIO);
-			return new Ganho(series + recordes + streak + conquistas + desafios, series, recordes, streak, conquistas, desafios,
+			return new Ganho(series + progresso + recordes + streak + conquistas + desafios, series, progresso, recordes, streak,
+					conquistas, desafios,
 					eventos.stream().filter(e -> e.getTipo() == TipoXp.RECORDE).map(XpEvent::getExercicioId).toList(),
 					eventos.stream().filter(e -> e.getTipo() == TipoXp.CONQUISTA && e.getPontos() > 0)
 							.map(e -> new ConquistaGanha(e.getCodigo(), Conquistas.NOMES.getOrDefault(e.getCodigo(), e.getCodigo()),

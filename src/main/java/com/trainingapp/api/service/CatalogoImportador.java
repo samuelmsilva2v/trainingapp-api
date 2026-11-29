@@ -11,7 +11,6 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
@@ -29,7 +28,7 @@ public class CatalogoImportador {
 	static final Set<String> CATEGORIAS_OCULTAS = Set.of("cardio", "stretching", "plyometrics", "strongman");
 
 	record ItemCatalogo(String slug, String nome, GrupoMuscular grupoMuscular, Equipamento equipamento, String categoria,
-			BigDecimal fatorXp, String repetidoDe) {
+			int tier, String repetidoDe) {
 	}
 
 	private final ExercicioRepository repository;
@@ -58,7 +57,7 @@ public class CatalogoImportador {
 			exercicio.setEquipamento(item.equipamento());
 			// Categorias fora de series x reps x kg (api#42) e repetidos de outro exercicio (tools/catalogo/repetidos.txt).
 			exercicio.setDisponivel(!CATEGORIAS_OCULTAS.contains(item.categoria()) && item.repetidoDe() == null);
-			exercicio.setFatorXp(item.fatorXp());
+			exercicio.setTier(item.tier());
 		}
 		repository.saveAll(novos);
 		return itens.size();

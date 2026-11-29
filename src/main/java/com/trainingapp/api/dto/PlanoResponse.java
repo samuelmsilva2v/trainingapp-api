@@ -27,6 +27,7 @@ public record PlanoResponse(
 			GrupoMuscular grupoMuscular,
 			Equipamento equipamento,
 			List<String> imagens,
+			int tier,
 			int ordem,
 			int series,
 			int repsMin,
@@ -42,7 +43,7 @@ public record PlanoResponse(
 						dia.getExercicios().stream()
 								.map(i -> new ItemResponse(i.getId(), i.getExercicio().getId(),
 										i.getExercicio().getNome(), i.getExercicio().getGrupoMuscular(),
-										i.getExercicio().getEquipamento(), imagens.de(i.getExercicio()), i.getOrdem(), i.getSeries(),
+										i.getExercicio().getEquipamento(), imagens.de(i.getExercicio()), i.getExercicio().getTier(), i.getOrdem(), i.getSeries(),
 										i.getRepsMin(), i.getRepsMax(), i.getCargaAlvo(), i.getDescansoSegundos(), i.getDrops()))
 								.toList()))
 				.toList();

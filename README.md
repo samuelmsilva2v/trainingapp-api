@@ -184,6 +184,8 @@ O script falha, sem gravar nada, se faltar tradução, sobrar tradução, houver
 
 **Repetidos:** `tools/catalogo/repetidos.txt` lista os exercícios do dataset que repetem outro (mesmo movimento com outro nome, outra pegada ou base, versão sentada, ou com correntes/elásticos/blocos), no formato `slug oculto | slug que fica`. O gerador grava `repetidoDe` e o importador os deixa fora da busca; quem já os tem num plano ou no histórico continua usando normalmente. Para trazer um de volta, apague a linha e regenere.
 
+**Tiers:** cada exercício tem um tier de 1 a 3 estrelas (demanda física), que define o XP base da série (6, 9 ou 12). O gerador aplica uma regra pelo `mechanic` do dataset e pelo grupo (multiarticular de grupo grande = 3; multiarticular de grupo pequeno ou isolado de grupo grande = 2; isolado de grupo pequeno = 1) e `tools/catalogo/tiers.txt` lista só as exceções, no formato `slug | tier`. O gerador recusa exceção igual à regra ou de exercício indisponível. Para mudar o tier de um exercício, edite o arquivo e regenere; o importador atualiza pelo `slug` na próxima subida.
+
 **Fotos:** o free-exercise-db tem 2 fotos por exercício (posição inicial e final), em `<slug>/0.jpg` e `<slug>/1.jpg`. Não há coluna no banco: as URLs são montadas a partir do `slug` e de `trainingapp.catalogo.imagens-url` (jsDelivr fixado num commit do dataset) e vêm na lista `imagens` dos exercícios, dos itens do plano e da sessão. Exercício próprio devolve `imagens: []`, e 3 exercícios do dataset não têm foto (a URL dá 404 e o front esconde a imagem). Para hospedar as fotos por conta própria, troque só essa URL base.
 
 ## Build e testes

@@ -1,12 +1,15 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.model.Exercicio;
 import com.trainingapp.api.model.ExercicioSessao;
 import com.trainingapp.api.model.SerieSessao;
 import com.trainingapp.api.model.TipoSerie;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
 
 public final class Blocos {
 
@@ -32,18 +35,60 @@ public final class Blocos {
 		return (int) de(series).stream().filter(b -> b.getFirst().isConcluida()).count();
 	}
 
-	public static int xp(ExercicioSessao exercicio) {
-		Exercicio x = exercicio.getExercicio();
-		int xp = 0;
-		for (List<SerieSessao> bloco : de(exercicio.getSeries())) {
-			if (!bloco.getFirst().isConcluida()) {
-				continue;
+	/** XP das series e do progresso de um exercicio do treino. */
+	public record Xp(int series, int progresso) {
+
+		public static final Xp NENHUM = new Xp(0, 0);
+
+		public int total() {
+			return series + progresso;
+		}
+	}
+
+	/**
+	 * XP de cada exercicio do treino (chave: id do exercicio da sessao), na ordem de execucao, porque os tetos de series
+	 * contam o treino todo. {@code anterior} da as series do ultimo treino do exercicio (vazio sem historico).
+	 */
+	public static Map<UUID, Xp> xpDaSessao(List<ExercicioSessao> exercicios, Function<ExercicioSessao, List<SerieSessao>> anterior) {
+		Map<UUID, Xp> xp = new LinkedHashMap<>();
+		int noTreino = 0;
+		for (ExercicioSessao exercicio : exercicios) {
+			int tier = exercicio.getExercicio().getTier();
+			boolean pesoCorporal = exercicio.getExercicio().isPesoCorporal();
+			List<SerieSessao> antes = null;
+			int noExercicio = 0;
+			int series = 0;
+			int progresso = 0;
+			List<List<SerieSessao>> blocos = de(exercicio.getSeries());
+			for (int i = 0; i < blocos.size(); i++) {
+				SerieSessao principal = blocos.get(i).getFirst();
+				if (!principal.isConcluida() || reps(principal) < 1) {
+					continue;
+				}
+				int drops = (int) blocos.get(i).stream().skip(1).filter(s -> s.isConcluida() && reps(s) >= 1).count();
+				double fator = Regras.fatorDosTetos(++noExercicio, ++noTreino);
+				series += Regras.xpDoBloco(tier, drops, fator);
+				if (antes == null) {
+					antes = principais(anterior.apply(exercicio));
+				}
+				if (i < antes.size()) {
+					SerieSessao a = antes.get(i);
+					if (Regras.progrediu(principal.getCarga(), reps(principal), a.getCarga(), reps(a), pesoCorporal)) {
+						progresso += Regras.xpDoProgresso(tier, fator);
+					}
+				}
 			}
-			List<SerieSessao> feitas = bloco.stream().filter(SerieSessao::isConcluida).toList();
-			List<Integer> reps = feitas.stream().map(SerieSessao::getReps).toList();
-			xp += x.isPesoCorporal() ? Regras.xpDoBlocoPesoCorporal(reps, x.fatorXpOuPadrao())
-					: Regras.xpDoBloco(feitas.stream().map(SerieSessao::getCarga).toList(), reps);
+			xp.put(exercicio.getId(), new Xp(series, progresso));
 		}
 		return xp;
+	}
+
+	/** Series normais concluidas do treino anterior, na ordem: a i-esima e "a mesma serie" do i-esimo bloco de agora. */
+	private static List<SerieSessao> principais(List<SerieSessao> series) {
+		return de(series).stream().map(List::getFirst).filter(SerieSessao::isConcluida).toList();
+	}
+
+	private static int reps(SerieSessao s) {
+		return s.getReps() == null ? 0 : s.getReps();
 	}
 }

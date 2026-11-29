@@ -108,18 +108,18 @@ class GamificacaoApiTest {
 
 	@Test
 	void sessaoValidaRendeXpPorSerieEApareceNoResumo() throws Exception {
-		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(61)).andExpect(jsonPath("$.recordes.length()").value(0))
-				.andExpect(jsonPath("$.xpSeries").value(36))
+		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(52)).andExpect(jsonPath("$.recordes.length()").value(0))
+				.andExpect(jsonPath("$.xpSeries").value(27))
 				.andExpect(jsonPath("$.xpConquistas").value(25))
 				.andExpect(jsonPath("$.conquistas[0].codigo").value("PRIMEIRO_TREINO"))
 				.andExpect(jsonPath("$.conquistas[0].nome").value("Primeiro treino"))
 				.andExpect(jsonPath("$.conquistas[0].xp").value(25))
-				.andExpect(jsonPath("$.exercicios[0].xp").value(36))
+				.andExpect(jsonPath("$.exercicios[0].xp").value(27))
 				.andExpect(jsonPath("$.xpRecordes").value(0));
 
 		mvc.perform(get("/api/gamificacao"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.xpTotal").value(61))
+				.andExpect(jsonPath("$.xpTotal").value(52))
 				.andExpect(jsonPath("$.nivel").value(1))
 				.andExpect(jsonPath("$.titulo").value("Iniciante"))
 				.andExpect(jsonPath("$.xpInicioDoNivel").value(0))
@@ -154,11 +154,11 @@ class GamificacaoApiTest {
 
 	@Test
 	void soAPrimeiraSessaoDoDiaConta() throws Exception {
-		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(61));
+		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(52));
 		concluir(5, "80").andExpect(jsonPath("$.xpGanho").value(0));
 
 		mvc.perform(get("/api/gamificacao"))
-				.andExpect(jsonPath("$.xpTotal").value(61))
+				.andExpect(jsonPath("$.xpTotal").value(52))
 				.andExpect(jsonPath("$.treinos").value(1))
 				.andExpect(jsonPath("$.recordes").value(0));
 	}
@@ -166,7 +166,7 @@ class GamificacaoApiTest {
 	@Test
 	void recordeExigeMarcaAnteriorEMaiorCarga() throws Exception {
 		definirFuso(FUSO_ADIANTADO);
-		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(61)).andExpect(jsonPath("$.recordes.length()").value(0));
+		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(52)).andExpect(jsonPath("$.recordes.length()").value(0));
 
 		definirFuso(FUSO_ATRASADO);
 		concluir(3, "70")
@@ -175,7 +175,7 @@ class GamificacaoApiTest {
 				.andExpect(jsonPath("$.recordes[0]").value(supino));
 
 		mvc.perform(get("/api/gamificacao"))
-				.andExpect(jsonPath("$.xpTotal").value(203))
+				.andExpect(jsonPath("$.xpTotal").value(194))
 				.andExpect(jsonPath("$.recordes").value(1))
 				.andExpect(jsonPath("$.treinos").value(2))
 				.andExpect(jsonPath("$.melhorStreak").value(2))
@@ -184,16 +184,17 @@ class GamificacaoApiTest {
 	}
 
 	@Test
-	void pesoCorporalRendeRepsVezesOFatorIgnoraACargaEBateRecordePorReps() throws Exception {
+	void pesoCorporalValePeloTierIgnoraACargaEProgrideERecordePorReps() throws Exception {
 		supino = JsonPath.read(mvc.perform(post("/api/exercicios").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"nome\":\"Barra\",\"grupoMuscular\":\"COSTAS\",\"equipamento\":\"PESO_CORPORAL\"}"))
 				.andReturn().getResponse().getContentAsString(), "$.id");
 		definirFuso(FUSO_ADIANTADO);
-		concluir(3, "80").andExpect(jsonPath("$.xpSeries").value(24)).andExpect(jsonPath("$.recordes.length()").value(0));
+		concluir(3, "80").andExpect(jsonPath("$.xpSeries").value(27)).andExpect(jsonPath("$.recordes.length()").value(0));
 
 		definirFuso(FUSO_ATRASADO);
 		concluirComReps(3, 10, "0")
-				.andExpect(jsonPath("$.xpSeries").value(30))
+				.andExpect(jsonPath("$.xpSeries").value(27))
+				.andExpect(jsonPath("$.xpProgresso").value(15))
 				.andExpect(jsonPath("$.xpRecordes").value(25))
 				.andExpect(jsonPath("$.recordes[0]").value(supino))
 				.andExpect(jsonPath("$.desafios[*].codigo").value(org.hamcrest.Matchers.hasItem("UM_RECORDE")));
@@ -240,7 +241,7 @@ class GamificacaoApiTest {
 		concluir(3, "60");
 		definirFuso(FUSO_ATRASADO);
 
-		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(56)).andExpect(jsonPath("$.recordes.length()").value(0));
+		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(47)).andExpect(jsonPath("$.recordes.length()").value(0));
 	}
 
 	@Test
@@ -252,11 +253,11 @@ class GamificacaoApiTest {
 
 		mvc.perform(get("/api/sessoes"))
 				.andExpect(jsonPath("$.length()").value(2))
-				.andExpect(jsonPath("$[0].xpGanho").value(156))
+				.andExpect(jsonPath("$[0].xpGanho").value(151))
 				.andExpect(jsonPath("$[0].xpDesafios").value(50))
 				.andExpect(jsonPath("$[0].xpConquistas").value(25))
 				.andExpect(jsonPath("$[0].recordes").value(1))
-				.andExpect(jsonPath("$[1].xpGanho").value(61))
+				.andExpect(jsonPath("$[1].xpGanho").value(52))
 				.andExpect(jsonPath("$[1].recordes").value(0));
 	}
 
@@ -270,7 +271,7 @@ class GamificacaoApiTest {
 		mvc.perform(delete("/api/sessoes/" + recorde)).andExpect(status().isNoContent());
 
 		mvc.perform(get("/api/gamificacao"))
-				.andExpect(jsonPath("$.xpTotal").value(136))
+				.andExpect(jsonPath("$.xpTotal").value(127))
 				.andExpect(jsonPath("$.treinos").value(1))
 				.andExpect(jsonPath("$.recordes").value(0))
 				.andExpect(jsonPath("$.conquistas[?(@.codigo=='PRIMEIRO_RECORDE')].conquistada").value(true))
@@ -287,8 +288,8 @@ class GamificacaoApiTest {
 		mvc.perform(get("/api/gamificacao")).andExpect(jsonPath("$.xpTotal").value(25))
 				.andExpect(jsonPath("$.treinouHoje").value(false));
 
-		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(36)).andExpect(jsonPath("$.xpConquistas").value(0));
-		mvc.perform(get("/api/gamificacao")).andExpect(jsonPath("$.xpTotal").value(61));
+		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(27)).andExpect(jsonPath("$.xpConquistas").value(0));
+		mvc.perform(get("/api/gamificacao")).andExpect(jsonPath("$.xpTotal").value(52));
 	}
 
 	@Test
@@ -307,9 +308,9 @@ class GamificacaoApiTest {
 		UUID id = emAndamento(3, "60");
 
 		mvc.perform(get("/api/sessoes/" + id))
-				.andExpect(jsonPath("$.xpGanho").value(61))
+				.andExpect(jsonPath("$.xpGanho").value(52))
 				.andExpect(jsonPath("$.xpConquistas").value(25))
-				.andExpect(jsonPath("$.exercicios[0].xp").value(36))
+				.andExpect(jsonPath("$.exercicios[0].xp").value(27))
 				.andExpect(jsonPath("$.recordes.length()").value(0));
 		mvc.perform(get("/api/gamificacao")).andExpect(jsonPath("$.xpTotal").value(0));
 	}
@@ -338,7 +339,7 @@ class GamificacaoApiTest {
 
 	@Test
 	void primeiroDiaDaSequenciaNaoRendeBonus() throws Exception {
-		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(61)).andExpect(jsonPath("$.xpStreak").value(0));
+		concluir(3, "60").andExpect(jsonPath("$.xpGanho").value(52)).andExpect(jsonPath("$.xpStreak").value(0));
 	}
 
 	@Test
@@ -347,13 +348,13 @@ class GamificacaoApiTest {
 		treinouEm(hoje.minusDays(3), hoje.minusDays(2), hoje.minusDays(1));
 
 		UUID id = emAndamento(3, "60");
-		mvc.perform(get("/api/sessoes/" + id)).andExpect(jsonPath("$.xpGanho").value(146)).andExpect(jsonPath("$.xpStreak").value(15));
+		mvc.perform(get("/api/sessoes/" + id)).andExpect(jsonPath("$.xpGanho").value(137)).andExpect(jsonPath("$.xpStreak").value(15));
 		mvc.perform(get("/api/gamificacao")).andExpect(jsonPath("$.xpTotal").value(90));
 
-		concluir(id, 3, "60").andExpect(jsonPath("$.xpGanho").value(146)).andExpect(jsonPath("$.xpSeries").value(36))
+		concluir(id, 3, "60").andExpect(jsonPath("$.xpGanho").value(137)).andExpect(jsonPath("$.xpSeries").value(27))
 				.andExpect(jsonPath("$.xpStreak").value(15));
-		mvc.perform(get("/api/sessoes")).andExpect(jsonPath("$[0].xpGanho").value(146)).andExpect(jsonPath("$[0].xpStreak").value(15));
-		mvc.perform(get("/api/gamificacao")).andExpect(jsonPath("$.xpTotal").value(236)).andExpect(jsonPath("$.streakAtual").value(4))
+		mvc.perform(get("/api/sessoes")).andExpect(jsonPath("$[0].xpGanho").value(137)).andExpect(jsonPath("$[0].xpStreak").value(15));
+		mvc.perform(get("/api/gamificacao")).andExpect(jsonPath("$.xpTotal").value(227)).andExpect(jsonPath("$.streakAtual").value(4))
 				.andExpect(jsonPath("$.treinos").value(4));
 	}
 
@@ -396,7 +397,7 @@ class GamificacaoApiTest {
 
 		concluir(3, "60")
 				.andExpect(jsonPath("$.xpConquistas").value(50))
-				.andExpect(jsonPath("$.xpGanho").value(86))
+				.andExpect(jsonPath("$.xpGanho").value(77))
 				.andExpect(jsonPath("$.conquistas[*].codigo").value(org.hamcrest.Matchers.containsInAnyOrder("PRIMEIRO_TREINO", "NIVEL_5")));
 		mvc.perform(get("/api/gamificacao")).andExpect(jsonPath("$.nivel").value(5))
 				.andExpect(jsonPath("$.conquistas[?(@.codigo=='NIVEL_5')].conquistada").value(true));

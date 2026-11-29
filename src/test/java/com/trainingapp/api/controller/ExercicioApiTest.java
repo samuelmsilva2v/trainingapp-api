@@ -75,9 +75,8 @@ class ExercicioApiTest {
 		mvc.perform(get("/api/exercicios").param("grupo", "CARDIO")).andExpect(jsonPath("$.length()").value(0));
 		mvc.perform(get("/api/exercicios")).andExpect(jsonPath("$.length()").value(876 - 14 - 123 - 61 - 21 - 105)); // 105 repetidos (tools/catalogo/repetidos.txt)
 		mvc.perform(get("/api/exercicios").param("busca", "barra fixa pronada")).andExpect(jsonPath("$.length()").value(1));
-		org.assertj.core.api.Assertions.assertThat(exercicios.findBySlug("Pullups").orElseThrow().getFatorXp())
-				.isEqualByComparingTo("2.0");
-		org.assertj.core.api.Assertions.assertThat(exercicios.findBySlug("Barbell_Squat").orElseThrow().getFatorXp()).isNull();
+		org.assertj.core.api.Assertions.assertThat(exercicios.findBySlug("Barbell_Squat").orElseThrow().getTier()).isEqualTo(3);
+		org.assertj.core.api.Assertions.assertThat(exercicios.findBySlug("Barbell_Curl").orElseThrow().getTier()).isEqualTo(1);
 	}
 
 	@Test

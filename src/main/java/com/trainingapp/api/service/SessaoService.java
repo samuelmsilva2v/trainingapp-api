@@ -110,7 +110,7 @@ public class SessaoService {
 		Sessao sessao = sessoes.findByIdAndUsuarioId(id, usuarioAtual.obter().getId())
 				.orElseThrow(() -> new RecursoNaoEncontradoException("Sessao nao encontrada: " + id));
 		return sessao.getEstado() == EstadoSessao.EM_ANDAMENTO
-				? SessaoResponse.de(sessao, gamificacao.previa(sessao), imagens)
+				? resposta(sessao, gamificacao.previa(sessao))
 				: resposta(sessao);
 	}
 
@@ -184,9 +184,12 @@ public class SessaoService {
 	}
 
 	private SessaoResponse resposta(Sessao sessao) {
-		return SessaoResponse.de(sessao,
-				gamificacao.ganhos(List.of(sessao.getId())).getOrDefault(sessao.getId(), GamificacaoService.Ganho.NENHUM),
-				imagens);
+		return resposta(sessao,
+				gamificacao.ganhos(List.of(sessao.getId())).getOrDefault(sessao.getId(), GamificacaoService.Ganho.NENHUM));
+	}
+
+	private SessaoResponse resposta(Sessao sessao, GamificacaoService.Ganho ganho) {
+		return SessaoResponse.de(sessao, ganho, ganho.xpSeries() > 0 ? gamificacao.xpDosExercicios(sessao) : Map.of(), imagens);
 	}
 
 	private Sessao nova(UUID id, Usuario usuario) {
