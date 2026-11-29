@@ -182,6 +182,8 @@ node tools/catalogo/gerar-catalogo.mjs
 
 O script falha, sem gravar nada, se faltar tradução, sobrar tradução, houver nome repetido ou um músculo/equipamento sem mapeamento.
 
+**Repetidos:** `tools/catalogo/repetidos.txt` lista os exercícios do dataset que repetem outro (mesmo movimento com outro nome, outra pegada ou base, versão sentada, ou com correntes/elásticos/blocos), no formato `slug oculto | slug que fica`. O gerador grava `repetidoDe` e o importador os deixa fora da busca; quem já os tem num plano ou no histórico continua usando normalmente. Para trazer um de volta, apague a linha e regenere.
+
 **Fotos:** o free-exercise-db tem 2 fotos por exercício (posição inicial e final), em `<slug>/0.jpg` e `<slug>/1.jpg`. Não há coluna no banco: as URLs são montadas a partir do `slug` e de `trainingapp.catalogo.imagens-url` (jsDelivr fixado num commit do dataset) e vêm na lista `imagens` dos exercícios, dos itens do plano e da sessão. Exercício próprio devolve `imagens: []`, e 3 exercícios do dataset não têm foto (a URL dá 404 e o front esconde a imagem). Para hospedar as fotos por conta própria, troque só essa URL base.
 
 ## Build e testes

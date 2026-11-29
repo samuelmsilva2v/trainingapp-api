@@ -29,7 +29,7 @@ public class CatalogoImportador {
 	static final Set<String> CATEGORIAS_OCULTAS = Set.of("cardio", "stretching", "plyometrics", "strongman");
 
 	record ItemCatalogo(String slug, String nome, GrupoMuscular grupoMuscular, Equipamento equipamento, String categoria,
-			BigDecimal fatorXp) {
+			BigDecimal fatorXp, String repetidoDe) {
 	}
 
 	private final ExercicioRepository repository;
@@ -56,7 +56,8 @@ public class CatalogoImportador {
 			exercicio.setNome(item.nome());
 			exercicio.setGrupoMuscular(item.grupoMuscular());
 			exercicio.setEquipamento(item.equipamento());
-			exercicio.setDisponivel(!CATEGORIAS_OCULTAS.contains(item.categoria()));
+			// Categorias fora de series x reps x kg (api#42) e repetidos de outro exercicio (tools/catalogo/repetidos.txt).
+			exercicio.setDisponivel(!CATEGORIAS_OCULTAS.contains(item.categoria()) && item.repetidoDe() == null);
 			exercicio.setFatorXp(item.fatorXp());
 		}
 		repository.saveAll(novos);

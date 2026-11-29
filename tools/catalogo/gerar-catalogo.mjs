@@ -86,6 +86,20 @@ function lerFatores() {
   return mapa;
 }
 
+// Repetidos ou quase iguais a outro exercicio (repetidos.txt, "slug oculto | slug que fica"); o importador os oculta.
+function lerRepetidos() {
+  const mapa = new Map();
+  readFileSync(join(aqui, 'repetidos.txt'), 'utf8').split(/\r?\n/).forEach((linha, i) => {
+    const conteudo = linha.replace(/#.*/, '').trim();
+    if (!conteudo) return;
+    const [oculto, fica] = conteudo.split('|').map((p) => p.trim());
+    if (!oculto || !fica) throw new Error(`repetidos.txt:${i + 1}: formato invalido: ${linha}`);
+    if (mapa.has(oculto)) throw new Error(`repetidos.txt:${i + 1}: repetido duas vezes: "${oculto}"`);
+    mapa.set(oculto, fica);
+  });
+  return mapa;
+}
+
 async function lerDataset() {
   const caminho = process.argv[2];
   if (caminho) return JSON.parse(readFileSync(caminho, 'utf8'));
@@ -97,6 +111,7 @@ async function lerDataset() {
 const dataset = await lerDataset();
 const traducoes = lerTraducoes();
 const fatores = lerFatores();
+const repetidos = lerRepetidos();
 const erros = [];
 
 const nomesEn = new Set(dataset.map((e) => e.name));
@@ -115,9 +130,18 @@ const catalogo = dataset.map((e) => {
     else item.fatorXp = fatores.get(e.id);
     fatores.delete(e.id);
   }
+  if (repetidos.has(e.id)) item.repetidoDe = repetidos.get(e.id);
   return item;
 });
 for (const slug of fatores.keys()) erros.push(`fator de exercicio que nao e de peso corporal disponivel: ${slug}`);
+
+const porSlug = new Map(catalogo.map((item) => [item.slug, item]));
+for (const [oculto, fica] of repetidos) {
+  const alvo = porSlug.get(fica);
+  if (!porSlug.has(oculto)) erros.push(`repetido sem exercicio no dataset: ${oculto}`);
+  if (!alvo) erros.push(`repetido aponta para exercicio inexistente: ${oculto} -> ${fica}`);
+  else if (alvo.repetidoDe || CATEGORIAS_OCULTAS.has(alvo.categoria)) erros.push(`repetido aponta para exercicio oculto: ${oculto} -> ${fica}`);
+}
 
 const porNome = new Map();
 for (const item of catalogo) porNome.set(item.nome, [...(porNome.get(item.nome) ?? []), item.slug]);

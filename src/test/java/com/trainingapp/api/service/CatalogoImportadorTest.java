@@ -59,4 +59,12 @@ class CatalogoImportadorTest {
 				.isEqualTo("Supino reto com barra");
 		assertThat(repository.findById(proprio.getId()).orElseThrow().getNome()).isEqualTo("Meu exercicio");
 	}
+
+	@Test
+	void repetidoFicaForaDaBuscaEOQueFicaContinuaDisponivel() {
+		importador.importar();
+
+		assertThat(repository.findBySlug("Wide-Grip_Barbell_Bench_Press").orElseThrow().isDisponivel()).isFalse();
+		assertThat(repository.findBySlug("Barbell_Bench_Press_-_Medium_Grip").orElseThrow().isDisponivel()).isTrue();
+	}
 }

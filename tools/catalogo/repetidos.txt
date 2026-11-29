@@ -1,0 +1,130 @@
+# Exercicios do dataset repetidos ou quase iguais a outro do catalogo.
+# Formato: slug oculto | slug que fica no lugar. O importador deixa o oculto indisponivel na busca
+# (continua valendo em planos, sessoes e historico de quem ja o usa).
+# Criterio: mesmo movimento com outro nome, outra pegada/base que nao muda o exercicio,
+# versao sentada/apoiada de um que ja existe, ou o mesmo exercicio com correntes, elasticos, blocos ou pinos.
+
+# Abdomen
+Oblique_Crunches_-_On_The_Floor | Oblique_Crunches
+Rope_Crunch | Cable_Crunch
+
+# Antebraco
+Seated_Palm-Up_Barbell_Wrist_Curl | Palms-Up_Barbell_Wrist_Curl_Over_A_Bench
+Seated_Palms-Down_Barbell_Wrist_Curl | Palms-Down_Wrist_Curl_Over_A_Bench
+Seated_Dumbbell_Palms-Up_Wrist_Curl | Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench
+Seated_Dumbbell_Palms-Down_Wrist_Curl | Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench
+Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl | Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench
+Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl | Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench
+Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl | Cable_Wrist_Curl
+
+# Biceps
+Wide-Grip_Standing_Barbell_Curl | Barbell_Curl
+Close-Grip_Standing_Barbell_Curl | Barbell_Curl
+Close-Grip_EZ_Bar_Curl | EZ-Bar_Curl
+Close-Grip_EZ-Bar_Curl_with_Band | EZ-Bar_Curl
+Seated_Dumbbell_Curl | Dumbbell_Bicep_Curl
+Flexor_Incline_Dumbbell_Curls | Incline_Dumbbell_Curl
+Incline_Inner_Biceps_Curl | Incline_Dumbbell_Curl
+Seated_Dumbbell_Inner_Biceps_Curl | Standing_Inner-Biceps_Curl
+Overhead_Cable_Curl | High_Cable_Curls
+
+# Costas
+Full_Range-Of-Motion_Lat_Pulldown | Wide-Grip_Lat_Pulldown
+Rope_Straight-Arm_Pulldown | Straight-Arm_Pulldown
+Bent_Over_Two-Dumbbell_Row_With_Palms_In | Bent_Over_Two-Dumbbell_Row
+Bent_Over_Two-Arm_Long_Bar_Row | T-Bar_Row_with_Handle
+Bent_Over_One-Arm_Long_Bar_Row | One-Arm_Long_Bar_Row
+Bodyweight_Mid_Row | Inverted_Row
+Inverted_Row_with_Straps | Suspended_Row
+
+# Lombar e posteriores
+Deadlift_with_Chains | Barbell_Deadlift
+Deadlift_with_Bands | Barbell_Deadlift
+Reverse_Band_Deadlift | Barbell_Deadlift
+Rack_Pull_with_Bands | Rack_Pulls
+Sumo_Deadlift_with_Chains | Sumo_Deadlift
+Sumo_Deadlift_with_Bands | Sumo_Deadlift
+Reverse_Band_Sumo_Deadlift | Sumo_Deadlift
+Stiff_Leg_Barbell_Good_Morning | Good_Morning
+Good_Morning_off_Pins | Good_Morning
+Hanging_Bar_Good_Morning | Good_Morning
+Band_Good_Morning_Pull_Through | Band_Good_Morning
+Wide_Stance_Stiff_Legs | Stiff-Legged_Barbell_Deadlift
+Romanian_Deadlift_from_Deficit | Romanian_Deadlift
+Floor_Glute-Ham_Raise | Natural_Glute_Ham_Raise
+One-Arm_Open_Palm_Kettlebell_Clean | One-Arm_Kettlebell_Clean
+Double_Kettlebell_Alternating_Hang_Clean | Alternating_Hang_Clean
+Hang_Snatch_-_Below_Knees | Hang_Snatch
+Power_Clean_from_Blocks | Power_Clean
+
+# Ombros
+Seated_Dumbbell_Press | Dumbbell_Shoulder_Press
+Seated_Barbell_Military_Press | Barbell_Shoulder_Press
+Standing_Palm-In_One-Arm_Dumbbell_Press | Standing_Palms-In_Dumbbell_Press
+Seated_Cable_Shoulder_Press | Cable_Shoulder_Press
+Alternating_Cable_Shoulder_Press | Cable_Shoulder_Press
+Standing_Bradford_Press | Bradford_Rocky_Presses
+Front_Two-Dumbbell_Raise | Front_Dumbbell_Raise
+Alternating_Deltoid_Raise | Side_Laterals_to_Front_Raise
+Seated_Side_Lateral_Raise | Side_Lateral_Raise
+Lying_Rear_Delt_Raise | Reverse_Flyes
+Dumbbell_Lying_Rear_Lateral_Raise | Reverse_Flyes
+Dumbbell_Lying_One-Arm_Rear_Lateral_Raise | Reverse_Flyes
+Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench | Reverse_Flyes
+Smith_Machine_One-Arm_Upright_Row | Smith_Machine_Upright_Row
+Two-Arm_Kettlebell_Jerk | Double_Kettlebell_Jerk
+
+# Panturrilha
+Calf_Press_On_The_Leg_Press_Machine | Calf_Press
+Rocking_Standing_Calf_Raise | Standing_Barbell_Calf_Raise
+
+# Peito
+Wide-Grip_Barbell_Bench_Press | Barbell_Bench_Press_-_Medium_Grip
+Bench_Press_-_Powerlifting | Barbell_Bench_Press_-_Medium_Grip
+Bench_Press_with_Chains | Barbell_Bench_Press_-_Medium_Grip
+Reverse_Band_Bench_Press | Barbell_Bench_Press_-_Medium_Grip
+Chain_Press | Barbell_Bench_Press_-_Medium_Grip
+Wide-Grip_Decline_Barbell_Bench_Press | Decline_Barbell_Bench_Press
+Smith_Machine_Decline_Press | Decline_Smith_Press
+Incline_Dumbbell_Bench_With_Palms_Facing_In | Hammer_Grip_Incline_DB_Bench_Press
+Standing_Cable_Chest_Press | Cable_Chest_Press
+Incline_Dumbbell_Flyes_-_With_A_Twist | Incline_Dumbbell_Flyes
+Pushups_Close_and_Wide_Hand_Positions | Pushups
+Incline_Push-Up_Medium | Incline_Push-Up
+Extended_Range_One-Arm_Kettlebell_Floor_Press | One-Arm_Kettlebell_Floor_Press
+Leg-Over_Floor_Press | One-Arm_Kettlebell_Floor_Press
+Parallel_Bar_Dip | Dips_-_Triceps_Version
+
+# Quadriceps
+Barbell_Full_Squat | Barbell_Squat
+Olympic_Squat | Barbell_Squat
+Squat_with_Chains | Barbell_Squat
+Squat_with_Bands | Barbell_Squat
+Squat_with_Plate_Movers | Barbell_Squat
+Speed_Squats | Barbell_Squat
+Reverse_Band_Power_Squat | Barbell_Squat
+Barbell_Squat_To_A_Bench | Box_Squat
+Box_Squat_with_Chains | Box_Squat
+Box_Squat_with_Bands | Box_Squat
+Reverse_Band_Box_Squat | Box_Squat
+Speed_Box_Squat | Box_Squat
+Front_Squat_Clean_Grip | Front_Barbell_Squat
+Front_Barbell_Squat_To_A_Bench | Front_Barbell_Squat
+Dumbbell_Squat_To_A_Bench | Dumbbell_Squat
+Narrow_Stance_Hack_Squats | Hack_Squat
+Narrow_Stance_Leg_Press | Leg_Press
+Hang_Clean_-_Below_the_Knees | Hang_Clean
+Clean_from_Blocks | Clean
+Snatch_from_Blocks | Snatch
+Power_Snatch_from_Blocks | Power_Snatch
+Heaving_Snatch_Balance | Snatch_Balance
+
+# Triceps
+Cable_Rope_Overhead_Triceps_Extension | Triceps_Overhead_Extension_with_Rope
+Lying_Close-Grip_Barbell_Triceps_Press_To_Chin | Lying_Triceps_Press
+Standing_One-Arm_Dumbbell_Triceps_Extension | Dumbbell_One-Arm_Triceps_Extension
+Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension | Tricep_Dumbbell_Kickback
+Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension | Tricep_Dumbbell_Kickback
+Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension | Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension
+Close-Grip_Push-Up_off_of_a_Dumbbell | Push-Ups_-_Close_Triceps_Position
+Floor_Press_with_Chains | Floor_Press
