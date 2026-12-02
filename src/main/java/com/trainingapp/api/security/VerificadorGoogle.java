@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.security;
 
 public interface VerificadorGoogle {
 

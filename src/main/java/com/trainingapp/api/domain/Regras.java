@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.domain;
 
 import java.math.BigDecimal;
 import java.time.DayOfWeek;

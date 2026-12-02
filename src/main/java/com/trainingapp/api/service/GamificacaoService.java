@@ -1,5 +1,11 @@
 package com.trainingapp.api.service;
 
+import com.trainingapp.api.domain.Conquistas;
+import com.trainingapp.api.domain.Desafios;
+import com.trainingapp.api.domain.Regras;
+import com.trainingapp.api.domain.HistoricoDeTreinos;
+import com.trainingapp.api.domain.Blocos;
+import com.trainingapp.api.security.UsuarioAtual;
 import com.trainingapp.api.dto.ConquistaResponse;
 import com.trainingapp.api.dto.DesafioResponse;
 import com.trainingapp.api.dto.GamificacaoResponse;

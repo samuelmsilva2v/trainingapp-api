@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.domain;
 
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;

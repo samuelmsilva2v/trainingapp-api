@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.domain;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -6,41 +6,41 @@ import java.time.temporal.IsoFields;
 import java.util.List;
 import java.util.Set;
 
-final class Desafios {
+public final class Desafios {
 
 	private Desafios() {
 	}
 
-	record Desafio(String codigo, String nome, int meta, int xp) {
+	public record Desafio(String codigo, String nome, int meta, int xp) {
 	}
 
-	static final List<Desafio> TODOS = List.of(
+	public static final List<Desafio> TODOS = List.of(
 			new Desafio("TRES_TREINOS", "3 treinos na semana", 3, 50),
 			new Desafio("UM_RECORDE", "Bater 1 recorde", 1, 30),
 			new Desafio("DOIS_DIAS_SEGUIDOS", "Treinar 2 dias seguidos", 2, 20));
 
-	static LocalDate inicioDaSemana(LocalDate dia) {
+	public static LocalDate inicioDaSemana(LocalDate dia) {
 		return dia.with(DayOfWeek.MONDAY);
 	}
 
-	static LocalDate fimDaSemana(LocalDate dia) {
+	public static LocalDate fimDaSemana(LocalDate dia) {
 		return dia.with(DayOfWeek.SUNDAY);
 	}
 
-	static boolean naSemana(LocalDate data, LocalDate dia) {
+	public static boolean naSemana(LocalDate data, LocalDate dia) {
 		return !data.isBefore(inicioDaSemana(dia)) && !data.isAfter(fimDaSemana(dia));
 	}
 
-	static String codigo(Desafio d, LocalDate dia) {
+	public static String codigo(Desafio d, LocalDate dia) {
 		return "%s:%d-W%02d".formatted(d.codigo(), dia.get(IsoFields.WEEK_BASED_YEAR), dia.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR));
 	}
 
-	static Desafio deCodigo(String codigoDoEvento) {
+	public static Desafio deCodigo(String codigoDoEvento) {
 		String base = codigoDoEvento.split(":")[0];
 		return TODOS.stream().filter(d -> d.codigo().equals(base)).findFirst().orElse(null);
 	}
 
-	static int progresso(Desafio d, Set<LocalDate> diasDeTreino, int recordesNaSemana, LocalDate dia) {
+	public static int progresso(Desafio d, Set<LocalDate> diasDeTreino, int recordesNaSemana, LocalDate dia) {
 		int valor = switch (d.codigo()) {
 			case "TRES_TREINOS" -> (int) diasDeTreino.stream().filter(t -> naSemana(t, dia)).count();
 			case "UM_RECORDE" -> recordesNaSemana;

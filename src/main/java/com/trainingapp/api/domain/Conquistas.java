@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.domain;
 
 import com.trainingapp.api.dto.ConquistaResponse;
 import java.util.ArrayList;
@@ -6,22 +6,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-final class Conquistas {
+public final class Conquistas {
 
 	private Conquistas() {
 	}
 
-	record Totais(int treinos, int melhorStreak, int melhorSemanasFirmes, int recordes, int recordesVariados,
+	public record Totais(int treinos, int melhorStreak, int melhorSemanasFirmes, int recordes, int recordesVariados,
 			int nivel, boolean deVolta, boolean diaInspirado) {
 	}
 
 	private record Faixa(String codigo, String nome, String descricao, int meta) {
 	}
 
-	static final Map<String, String> NOMES = avaliar(new Totais(0, 0, 0, 0, 0, 1, false, false), HistoricoDeTreinos.Totais.ZERO).stream()
+	public static final Map<String, String> NOMES = avaliar(new Totais(0, 0, 0, 0, 0, 1, false, false), HistoricoDeTreinos.Totais.ZERO).stream()
 			.collect(Collectors.toMap(ConquistaResponse::codigo, ConquistaResponse::nome));
 
-	static List<ConquistaResponse> avaliar(Totais t, HistoricoDeTreinos.Totais h) {
+	public static List<ConquistaResponse> avaliar(Totais t, HistoricoDeTreinos.Totais h) {
 		List<ConquistaResponse> lista = new ArrayList<>();
 		familia(lista, "Constância", t.treinos(),
 				new Faixa("PRIMEIRO_TREINO", "Primeiro treino", "Conclua seu primeiro treino.", 1),

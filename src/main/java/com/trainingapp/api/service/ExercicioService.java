@@ -1,5 +1,6 @@
 package com.trainingapp.api.service;
 
+import com.trainingapp.api.security.UsuarioAtual;
 import com.trainingapp.api.exception.RegraDeNegocioException;
 import com.trainingapp.api.dto.ExercicioRequest;
 import com.trainingapp.api.dto.ExercicioResponse;

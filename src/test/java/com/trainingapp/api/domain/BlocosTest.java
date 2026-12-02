@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.domain;
 
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.Exercicio;

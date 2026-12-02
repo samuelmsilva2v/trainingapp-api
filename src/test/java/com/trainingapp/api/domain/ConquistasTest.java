@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.domain;
 
 import com.trainingapp.api.dto.ConquistaResponse;
 import org.junit.jupiter.api.Test;

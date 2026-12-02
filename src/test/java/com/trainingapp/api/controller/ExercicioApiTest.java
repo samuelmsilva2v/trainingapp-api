@@ -5,7 +5,7 @@ import com.trainingapp.api.model.Exercicio;
 import com.trainingapp.api.model.enums.GrupoMuscular;
 import com.trainingapp.api.repository.ExercicioRepository;
 import com.trainingapp.api.repository.UsuarioRepository;
-import com.trainingapp.api.service.CatalogoImportador;
+import com.trainingapp.api.job.CatalogoImportador;
 import com.trainingapp.api.service.ExercicioService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,5 +1,6 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.job;
 
+import com.trainingapp.api.service.AuthService;
 import com.trainingapp.api.UsuarioDeTeste;
 import com.trainingapp.api.model.EmailPendente;
 import com.trainingapp.api.model.RefreshToken;

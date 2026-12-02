@@ -1,5 +1,6 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.job;
 
+import com.trainingapp.api.service.AuthService;
 import com.trainingapp.api.repository.EmailPendenteRepository;
 import com.trainingapp.api.repository.RefreshTokenRepository;
 import com.trainingapp.api.repository.TokenEmailRepository;

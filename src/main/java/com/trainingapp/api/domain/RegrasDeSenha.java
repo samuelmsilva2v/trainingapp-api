@@ -1,17 +1,17 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.domain;
 
 import java.nio.charset.StandardCharsets;
 
-final class RegrasDeSenha {
+public final class RegrasDeSenha {
 
 	static final int MINIMO = 8;
-	static final int MAXIMO_BYTES = 72;
-	static final String MENSAGEM = "A senha precisa ter 8 ou mais caracteres, com letra maiúscula, letra minúscula, número e símbolo";
+	public static final int MAXIMO_BYTES = 72;
+	public static final String MENSAGEM = "A senha precisa ter 8 ou mais caracteres, com letra maiúscula, letra minúscula, número e símbolo";
 
 	private RegrasDeSenha() {
 	}
 
-	static String problema(String senha) {
+	public static String problema(String senha) {
 		if (senha.getBytes(StandardCharsets.UTF_8).length > MAXIMO_BYTES) {
 			return "A senha pode ter no máximo 72 bytes (menos caracteres se tiver acentos)";
 		}

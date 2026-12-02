@@ -1,5 +1,10 @@
 package com.trainingapp.api.service;
 
+import com.trainingapp.api.security.VerificadorGoogle;
+import com.trainingapp.api.security.LimiteDeTentativas;
+import com.trainingapp.api.security.Tokens;
+import com.trainingapp.api.security.UsuarioAtual;
+import com.trainingapp.api.domain.RegrasDeSenha;
 import com.trainingapp.api.config.AuthProperties;
 import com.trainingapp.api.exception.ErroDeAutenticacaoException;
 import com.trainingapp.api.exception.RegraDeNegocioException;

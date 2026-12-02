@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.security;
 
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -9,7 +9,7 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.trainingapp.api.exception.ErroDeAutenticacaoException;
-import com.trainingapp.api.service.VerificadorGoogle.Identidade;
+import com.trainingapp.api.security.VerificadorGoogle.Identidade;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;

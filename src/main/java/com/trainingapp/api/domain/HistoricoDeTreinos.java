@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.domain;
 
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.enums.GrupoMuscular;
@@ -23,12 +23,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-final class HistoricoDeTreinos {
+public final class HistoricoDeTreinos {
 
 	private HistoricoDeTreinos() {
 	}
 
-	record Totais(long toneladas, boolean treinoPesado, int variedade, boolean corpoCompleto, boolean rotacaoCompleta,
+	public record Totais(long toneladas, boolean treinoPesado, int variedade, boolean corpoCompleto, boolean rotacaoCompleta,
 			boolean clube100, int dropSets, boolean madrugador, boolean coruja, boolean anoNovo, boolean maisForte,
 			long repsPesoCorporal, int serieLonga) {
 
@@ -51,7 +51,7 @@ final class HistoricoDeTreinos {
 		};
 	}
 
-	static Totais de(List<TreinoDaConta> treinos, Set<UUID> validos, List<ExercicioDoTreino> exercicios, List<UUID> blocosComDrop,
+	public static Totais de(List<TreinoDaConta> treinos, Set<UUID> validos, List<ExercicioDoTreino> exercicios, List<UUID> blocosComDrop,
 			NavigableMap<LocalDate, BigDecimal> pesoAte, Map<UUID, Integer> diasPorPlano, ZoneId fuso) {
 		Map<UUID, LocalDate> diaDoTreino = new HashMap<>();
 		for (TreinoDaConta t : treinos) {
@@ -141,7 +141,7 @@ final class HistoricoDeTreinos {
 		return false;
 	}
 
-	static List<UUID> blocosComDrop(List<Object[]> linhas) {
+	public static List<UUID> blocosComDrop(List<Object[]> linhas) {
 		List<UUID> blocos = new ArrayList<>();
 		Object exercicio = null;
 		boolean contado = true;
@@ -161,7 +161,7 @@ final class HistoricoDeTreinos {
 		return blocos;
 	}
 
-	static Set<UUID> validos(Map<UUID, Integer> saldoDeSeriesPorSessao) {
+	public static Set<UUID> validos(Map<UUID, Integer> saldoDeSeriesPorSessao) {
 		return saldoDeSeriesPorSessao.entrySet().stream().filter(s -> s.getValue() > 0).map(Map.Entry::getKey)
 				.collect(Collectors.toSet());
 	}

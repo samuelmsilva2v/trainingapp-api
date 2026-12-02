@@ -7,7 +7,7 @@ import com.trainingapp.api.model.Sessao;
 import com.trainingapp.api.service.GamificacaoService;
 import com.trainingapp.api.service.ImagensExercicio;
 import com.trainingapp.api.model.enums.TipoSerie;
-import com.trainingapp.api.service.Blocos;
+import com.trainingapp.api.domain.Blocos;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;

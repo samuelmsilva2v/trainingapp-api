@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.job;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;

@@ -1,5 +1,6 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.job;
 
+import com.trainingapp.api.security.UsuarioAtual;
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.Exercicio;
 import com.trainingapp.api.model.enums.GrupoMuscular;

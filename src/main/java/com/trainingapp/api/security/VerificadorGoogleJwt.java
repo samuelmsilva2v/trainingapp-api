@@ -1,4 +1,4 @@
-package com.trainingapp.api.service;
+package com.trainingapp.api.security;
 
 import com.trainingapp.api.config.AuthProperties;
 import com.trainingapp.api.exception.ErroDeAutenticacaoException;

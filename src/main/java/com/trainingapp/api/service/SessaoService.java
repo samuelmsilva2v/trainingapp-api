@@ -1,5 +1,7 @@
 package com.trainingapp.api.service;
 
+import com.trainingapp.api.domain.Blocos;
+import com.trainingapp.api.security.UsuarioAtual;
 import com.trainingapp.api.exception.RecursoNaoEncontradoException;
 import com.trainingapp.api.exception.RegraDeNegocioException;
 import com.trainingapp.api.exception.SessaoDesatualizadaException;

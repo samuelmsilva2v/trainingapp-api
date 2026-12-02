@@ -3,7 +3,7 @@ package com.trainingapp.api.controller;
 import com.trainingapp.api.config.OpenApiConfig;
 import com.trainingapp.api.dto.FeedbackRequest;
 import com.trainingapp.api.service.FeedbackService;
-import com.trainingapp.api.service.UsuarioAtual;
+import com.trainingapp.api.security.UsuarioAtual;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

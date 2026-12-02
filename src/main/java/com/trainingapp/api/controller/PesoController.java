@@ -7,7 +7,7 @@ import com.trainingapp.api.model.PesoRegistro;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.PesoRegistroRepository;
 import com.trainingapp.api.config.OpenApiConfig;
-import com.trainingapp.api.service.UsuarioAtual;
+import com.trainingapp.api.security.UsuarioAtual;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
