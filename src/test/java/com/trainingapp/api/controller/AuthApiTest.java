@@ -78,7 +78,8 @@ class AuthApiTest {
 		mvc.perform(get("/api/perfil")).andExpect(status().isUnauthorized());
 		mvc.perform(get("/api/perfil").header(HttpHeaders.AUTHORIZATION, "Bearer lixo")).andExpect(status().isUnauthorized());
 		mvc.perform(get("/api/auth/config")).andExpect(status().isOk())
-				.andExpect(jsonPath("$.googleClientId").value("cliente-de-teste.apps.googleusercontent.com"));
+				.andExpect(jsonPath("$.googleClientId").value("cliente-de-teste.apps.googleusercontent.com"))
+				.andExpect(jsonPath("$.versao").value("dev"));
 	}
 
 	@Test

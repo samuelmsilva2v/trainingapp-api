@@ -22,6 +22,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -48,16 +49,19 @@ public class AuthController {
 
 	private final AuthService auth;
 	private final AuthProperties props;
+	private final String versao;
 
-	public AuthController(AuthService auth, AuthProperties props) {
+	public AuthController(AuthService auth, AuthProperties props, @Value("${trainingapp.versao:dev}") String versao) {
 		this.auth = auth;
 		this.props = props;
+		this.versao = versao;
 	}
 
 	@GetMapping("/config")
-	@Operation(summary = "Configuração pública do login", description = "Client id do Google; vazio quando o login Google está desligado.")
+	@Operation(summary = "Configuração pública do login", description = "Client id do Google, vazio quando o login Google está "
+			+ "desligado, e a versão do build; a esteira usa a versão para confirmar que o deploy subiu.")
 	public AuthConfigResponse config() {
-		return new AuthConfigResponse(props.googleConfigurado() ? props.googleClientId() : "");
+		return new AuthConfigResponse(props.googleConfigurado() ? props.googleClientId() : "", versao);
 	}
 
 	@PostMapping("/cadastro")

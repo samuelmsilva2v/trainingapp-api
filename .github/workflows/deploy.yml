@@ -19,33 +19,47 @@ permissions:
 env:
   IMAGEM: ghcr.io/samuelmsilva2v/trainingapp-app
 
+# As ações vão fixadas pelo SHA do commit (uma tag pode ser republicada); a versão fica no comentário.
+# Para atualizar: gh api repos/<dono>/<ação>/commits/<tag> --jq .sha
 jobs:
   # Varre todo o histórico atrás de segredos; falso positivo vai para o .gitleaksignore (fingerprint do relatório).
-  segredos:
+  secrets:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    env:
+      GITLEAKS_VERSAO: 8.30.1
+      # Do gitleaks_8.30.1_checksums.txt do release; trocar junto com a versão.
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Gitleaks
         run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz gitleaks
+          curl -sSfLo gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSAO}/gitleaks_${GITLEAKS_VERSAO}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar xzf gitleaks.tar.gz gitleaks
           ./gitleaks git . --redact --verbose
 
-  testes:
+  test:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      # O commit do front testado aqui é o mesmo que o publish empacota (a master do front pode andar no meio).
+      web-sha: ${{ steps.web.outputs.sha }}
     steps:
       # Os dois repositórios lado a lado, como o Dockerfile espera.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: trainingapp-api
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: samuelmsilva2v/trainingapp-web
           path: trainingapp-web
-      - uses: actions/setup-java@v6
+      - name: Commit do front
+        id: web
+        run: echo "sha=$(git -C trainingapp-web rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
@@ -55,7 +69,14 @@ jobs:
       - name: Testes da API
         working-directory: trainingapp-api
         run: ./mvnw -B verify
-      - uses: actions/setup-node@v7
+      - name: Relatórios dos testes da API
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: surefire-reports
+          path: trainingapp-api/target/surefire-reports/
+          retention-days: 7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -66,52 +87,68 @@ jobs:
           npm ci
           npx ng test --watch=false
 
-  publicar:
-    needs: [segredos, testes]
+  publish:
+    needs: [secrets, test]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
       packages: write
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: trainingapp-api
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: samuelmsilva2v/trainingapp-web
           path: trainingapp-web
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+          ref: ${{ needs.test.outputs.web-sha }}
+      # Única por execução: um deploy só do front (mesmo commit da API) também muda a versão, e o teste de fumaça a reconhece.
+      - name: Versão
+        id: versao
+        env:
+          WEB_SHA: ${{ needs.test.outputs.web-sha }}
+        run: echo "versao=${GITHUB_SHA::7}-${WEB_SHA::7}-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       # A VM é x86_64, o mesmo do runner. Se a VPS nova for ARM, trocar a plataforma aqui.
-      - uses: docker/build-push-action@v7
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: trainingapp-api/Dockerfile
           platforms: linux/amd64
           push: true
+          build-args: VERSAO=${{ steps.versao.outputs.versao }}
           tags: |
             ${{ env.IMAGEM }}:latest
             ${{ env.IMAGEM }}:${{ github.sha }}
-          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.versao.outputs.versao }}
+            io.github.samuelmsilva2v.trainingapp.web-revision=${{ needs.test.outputs.web-sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  implantar:
-    needs: publicar
+  deploy:
+    needs: publish
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
       VM_KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
       VM_DESTINO: ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}
       URL: https://apptraining.duckdns.org
+      VERSAO: ${{ needs.publish.outputs.versao }}
     steps:
-      # A chave só deixa a VM rodar o ~/trainingapp/deploy.sh (pull da imagem e recriar o app), seja qual for o comando.
+      # A chave só deixa a VM rodar o ~/trainingapp/deploy.sh, seja qual for o comando: ele baixa a imagem, recria o app,
+      # espera ele responder e, se não responder, volta para a imagem anterior e falha.
       - name: Implantar na VM
         run: |
           install -m 700 -d ~/.ssh
@@ -119,12 +156,13 @@ jobs:
           chmod 600 ~/.ssh/deploy
           printf '%s\n' "$VM_KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy "$VM_DESTINO" deploy
-      # O app leva cerca de 1 min para subir (VM pequena); o Caddy responde 502 até lá.
+      # Confere a versão, não só que responde: o contêiner antigo também responderia (up que falhou, image: fixo num SHA).
       - name: Teste de fumaça
         run: |
           for i in $(seq 1 36); do
-            curl -fsS --max-time 5 "$URL/api/auth/config" && exit 0
+            atual=$(curl -fsS --max-time 5 "$URL/api/auth/config" | jq -r .versao) || atual=""
+            if [ "$atual" = "$VERSAO" ]; then echo "No ar: $atual"; exit 0; fi
             sleep 5
           done
-          echo "O app não respondeu em 3 minutos" >&2
+          echo "Esperava a versão $VERSAO; em produção: ${atual:-sem resposta}" >&2
           exit 1

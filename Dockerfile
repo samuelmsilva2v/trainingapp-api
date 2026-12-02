@@ -22,6 +22,9 @@ COPY --from=api /api/target/*.jar app.jar
 COPY --from=web /web/dist/trainingapp-web/browser web
 ENV TRAININGAPP_WEB_PASTA=/app/web \
     JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=70
+# Vem da esteira (--build-arg); aparece em GET /api/auth/config e o teste de fumaca confere que e a do deploy.
+ARG VERSAO=dev
+ENV TRAININGAPP_VERSAO=$VERSAO
 USER 1000
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
