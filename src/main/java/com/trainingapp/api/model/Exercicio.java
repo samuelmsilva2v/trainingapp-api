@@ -1,5 +1,7 @@
 package com.trainingapp.api.model;
 
+import com.trainingapp.api.model.enums.Equipamento;
+import com.trainingapp.api.model.enums.GrupoMuscular;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

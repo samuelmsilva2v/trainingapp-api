@@ -2,7 +2,7 @@ package com.trainingapp.api.service;
 
 import com.trainingapp.api.exception.RecursoNaoEncontradoException;
 import com.trainingapp.api.model.FotoPerfil;
-import com.trainingapp.api.model.FotoTipo;
+import com.trainingapp.api.model.enums.FotoTipo;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.FotoPerfilRepository;
 import org.springframework.http.HttpStatus;

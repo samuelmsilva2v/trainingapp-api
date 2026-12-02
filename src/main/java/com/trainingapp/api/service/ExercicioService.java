@@ -4,7 +4,7 @@ import com.trainingapp.api.exception.RegraDeNegocioException;
 import com.trainingapp.api.dto.ExercicioRequest;
 import com.trainingapp.api.dto.ExercicioResponse;
 import com.trainingapp.api.model.Exercicio;
-import com.trainingapp.api.model.GrupoMuscular;
+import com.trainingapp.api.model.enums.GrupoMuscular;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.ExercicioRepository;
 import org.springframework.stereotype.Service;

@@ -2,7 +2,7 @@ package com.trainingapp.api.service;
 
 import com.trainingapp.api.model.ExercicioSessao;
 import com.trainingapp.api.model.SerieSessao;
-import com.trainingapp.api.model.TipoSerie;
+import com.trainingapp.api.model.enums.TipoSerie;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

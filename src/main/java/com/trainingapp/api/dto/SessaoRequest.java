@@ -1,7 +1,7 @@
 package com.trainingapp.api.dto;
 
-import com.trainingapp.api.model.EstadoSessao;
-import com.trainingapp.api.model.TipoSerie;
+import com.trainingapp.api.model.enums.EstadoSessao;
+import com.trainingapp.api.model.enums.TipoSerie;
 import com.trainingapp.api.service.Blocos;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;

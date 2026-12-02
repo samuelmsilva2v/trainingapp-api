@@ -1,4 +1,4 @@
-package com.trainingapp.api.model;
+package com.trainingapp.api.model.enums;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

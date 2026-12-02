@@ -1,6 +1,6 @@
 package com.trainingapp.api.controller;
 
-import com.trainingapp.api.model.Objetivo;
+import com.trainingapp.api.model.enums.Objetivo;
 import com.trainingapp.api.model.Plano;
 import com.trainingapp.api.repository.PlanoRepository;
 import com.trainingapp.api.repository.UsuarioRepository;

@@ -1,8 +1,8 @@
 package com.trainingapp.api.dto;
 
-import com.trainingapp.api.model.Equipamento;
-import com.trainingapp.api.model.GrupoMuscular;
-import com.trainingapp.api.model.Objetivo;
+import com.trainingapp.api.model.enums.Equipamento;
+import com.trainingapp.api.model.enums.GrupoMuscular;
+import com.trainingapp.api.model.enums.Objetivo;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.trainingapp.api.repository;
 
-import com.trainingapp.api.model.TipoXp;
+import com.trainingapp.api.model.enums.TipoXp;
 import com.trainingapp.api.model.XpEvent;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.LocalDate;

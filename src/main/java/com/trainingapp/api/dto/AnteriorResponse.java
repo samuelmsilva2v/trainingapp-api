@@ -1,7 +1,7 @@
 package com.trainingapp.api.dto;
 
 import com.trainingapp.api.model.ExercicioSessao;
-import com.trainingapp.api.model.TipoSerie;
+import com.trainingapp.api.model.enums.TipoSerie;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;

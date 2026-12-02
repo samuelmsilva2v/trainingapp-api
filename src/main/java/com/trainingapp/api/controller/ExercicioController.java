@@ -3,7 +3,7 @@ package com.trainingapp.api.controller;
 import com.trainingapp.api.config.OpenApiConfig;
 import com.trainingapp.api.dto.ExercicioRequest;
 import com.trainingapp.api.dto.ExercicioResponse;
-import com.trainingapp.api.model.GrupoMuscular;
+import com.trainingapp.api.model.enums.GrupoMuscular;
 import com.trainingapp.api.service.ExercicioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

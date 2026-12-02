@@ -1,10 +1,10 @@
 package com.trainingapp.api.dto;
 
-import com.trainingapp.api.model.EstadoSessao;
+import com.trainingapp.api.model.enums.EstadoSessao;
 import com.trainingapp.api.model.ExercicioSessao;
 import com.trainingapp.api.model.SerieSessao;
 import com.trainingapp.api.model.Sessao;
-import com.trainingapp.api.model.TipoSerie;
+import com.trainingapp.api.model.enums.TipoSerie;
 import com.trainingapp.api.service.GamificacaoService;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;

@@ -1,8 +1,8 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.model.EstadoSessao;
+import com.trainingapp.api.model.enums.EstadoSessao;
 import com.trainingapp.api.model.Sessao;
-import com.trainingapp.api.model.TipoXp;
+import com.trainingapp.api.model.enums.TipoXp;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.model.XpEvent;
 import com.trainingapp.api.repository.SessaoRepository;

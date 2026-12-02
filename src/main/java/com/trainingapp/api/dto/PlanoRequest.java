@@ -1,7 +1,7 @@
 package com.trainingapp.api.dto;
 
 import com.trainingapp.api.service.Blocos;
-import com.trainingapp.api.model.Objetivo;
+import com.trainingapp.api.model.enums.Objetivo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;

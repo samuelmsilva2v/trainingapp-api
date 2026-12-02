@@ -6,7 +6,7 @@ import com.trainingapp.api.dto.GamificacaoResponse;
 import com.trainingapp.api.model.ExercicioSessao;
 import com.trainingapp.api.model.SerieSessao;
 import com.trainingapp.api.model.Sessao;
-import com.trainingapp.api.model.TipoXp;
+import com.trainingapp.api.model.enums.TipoXp;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.model.XpEvent;
 import com.trainingapp.api.repository.PesoRegistroRepository;

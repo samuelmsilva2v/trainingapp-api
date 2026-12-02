@@ -1,6 +1,6 @@
 package com.trainingapp.api.repository;
 
-import com.trainingapp.api.model.EstadoSessao;
+import com.trainingapp.api.model.enums.EstadoSessao;
 import com.trainingapp.api.model.ExercicioSessao;
 import com.trainingapp.api.model.SerieSessao;
 import com.trainingapp.api.model.Sessao;
@@ -27,7 +27,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 
 	@Query("""
 			select e from ExercicioSessao e join fetch e.sessao s
-			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.EstadoSessao.CONCLUIDA
+			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
 			  and e.exercicio.id = :exercicioId
 			order by s.iniciadaEm desc
 			""")
@@ -36,7 +36,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 
 	@Query("""
 			select e from ExercicioSessao e join fetch e.sessao s
-			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.EstadoSessao.CONCLUIDA
+			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
 			  and e.exercicio.id = :exercicioId and s.iniciadaEm < :antes
 			order by s.iniciadaEm desc
 			""")
@@ -48,7 +48,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			where s.concluida = true and s.reps >= 1
 			  and s.exercicioSessao.exercicio.id = :exercicioId
 			  and s.exercicioSessao.sessao.usuario.id = :usuarioId
-			  and s.exercicioSessao.sessao.estado = com.trainingapp.api.model.EstadoSessao.CONCLUIDA
+			  and s.exercicioSessao.sessao.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
 			  and s.exercicioSessao.sessao.id <> :sessaoId
 			""")
 	BigDecimal maiorCargaAnterior(@Param("usuarioId") UUID usuarioId, @Param("exercicioId") UUID exercicioId,
@@ -59,7 +59,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			where s.concluida = true and s.reps >= 1
 			  and s.exercicioSessao.exercicio.id = :exercicioId
 			  and s.exercicioSessao.sessao.usuario.id = :usuarioId
-			  and s.exercicioSessao.sessao.estado = com.trainingapp.api.model.EstadoSessao.CONCLUIDA
+			  and s.exercicioSessao.sessao.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
 			  and s.exercicioSessao.sessao.id <> :sessaoId
 			""")
 	Integer maisRepsAnterior(@Param("usuarioId") UUID usuarioId, @Param("exercicioId") UUID exercicioId,
@@ -68,7 +68,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 	@Query("""
 			select new com.trainingapp.api.repository.TreinoDaConta(s.id, s.finalizadaEm, s.planoId, s.diaOrdem)
 			from Sessao s
-			where s.usuario.id = :usuarioId and (s.estado = com.trainingapp.api.model.EstadoSessao.CONCLUIDA or s.id = :atual)
+			where s.usuario.id = :usuarioId and (s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA or s.id = :atual)
 			""")
 	List<TreinoDaConta> treinosDaConta(@Param("usuarioId") UUID usuarioId, @Param("atual") UUID atual);
 
@@ -76,7 +76,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			select new com.trainingapp.api.repository.ExercicioDoTreino(s.id, x.id, x.grupoMuscular, x.equipamento,
 					sum(r.carga * r.reps), max(r.carga), sum(r.reps), max(r.reps))
 			from SerieSessao r join r.exercicioSessao e join e.sessao s join e.exercicio x
-			where s.usuario.id = :usuarioId and (s.estado = com.trainingapp.api.model.EstadoSessao.CONCLUIDA or s.id = :atual)
+			where s.usuario.id = :usuarioId and (s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA or s.id = :atual)
 			  and r.concluida = true and r.reps >= 1
 			group by s.id, x.id, x.grupoMuscular, x.equipamento
 			""")
@@ -86,7 +86,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			select e.sessao.id, e.id, r.ordem, r.tipo, r.concluida
 			from SerieSessao r join r.exercicioSessao e
 			where e.id in (select d.exercicioSessao.id from SerieSessao d
-					where d.tipo = com.trainingapp.api.model.TipoSerie.DROP and d.concluida = true
+					where d.tipo = com.trainingapp.api.model.enums.TipoSerie.DROP and d.concluida = true
 					  and d.exercicioSessao.sessao.usuario.id = :usuarioId)
 			order by e.id, r.ordem
 			""")

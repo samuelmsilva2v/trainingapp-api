@@ -1,6 +1,6 @@
 package com.trainingapp.api.dto;
 
-import com.trainingapp.api.model.FotoTipo;
+import com.trainingapp.api.model.enums.FotoTipo;
 import com.trainingapp.api.model.Usuario;
 import io.swagger.v3.oas.annotations.media.Schema;
 

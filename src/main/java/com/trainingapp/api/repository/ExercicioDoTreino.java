@@ -1,7 +1,7 @@
 package com.trainingapp.api.repository;
 
-import com.trainingapp.api.model.Equipamento;
-import com.trainingapp.api.model.GrupoMuscular;
+import com.trainingapp.api.model.enums.Equipamento;
+import com.trainingapp.api.model.enums.GrupoMuscular;
 
 import java.math.BigDecimal;
 import java.util.UUID;

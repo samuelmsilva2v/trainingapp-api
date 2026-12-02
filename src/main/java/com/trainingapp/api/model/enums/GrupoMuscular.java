@@ -1,4 +1,4 @@
-package com.trainingapp.api.model;
+package com.trainingapp.api.model.enums;
 
 public enum GrupoMuscular {
 	PEITO, COSTAS, LOMBAR, TRAPEZIO, OMBROS, BICEPS, TRICEPS, ANTEBRACO, ABDOMEN,

@@ -1,8 +1,8 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.model.Equipamento;
+import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.Exercicio;
-import com.trainingapp.api.model.GrupoMuscular;
+import com.trainingapp.api.model.enums.GrupoMuscular;
 import com.trainingapp.api.repository.ExercicioRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

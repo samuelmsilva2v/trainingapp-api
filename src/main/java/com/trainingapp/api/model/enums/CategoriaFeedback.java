@@ -1,4 +1,4 @@
-package com.trainingapp.api.model;
+package com.trainingapp.api.model.enums;
 
 public enum CategoriaFeedback {
 	BUG("Bug"), MELHORIA("Melhoria"), FUNCIONALIDADE("Funcionalidade"), OUTRO("Outro");

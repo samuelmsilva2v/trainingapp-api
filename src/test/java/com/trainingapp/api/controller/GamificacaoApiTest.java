@@ -1,7 +1,7 @@
 package com.trainingapp.api.controller;
 
 import com.trainingapp.api.model.Plano;
-import com.trainingapp.api.model.TipoXp;
+import com.trainingapp.api.model.enums.TipoXp;
 import com.trainingapp.api.model.XpEvent;
 import com.trainingapp.api.repository.UsuarioRepository;
 import com.trainingapp.api.repository.XpEventRepository;

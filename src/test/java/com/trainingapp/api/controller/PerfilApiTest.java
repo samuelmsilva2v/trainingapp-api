@@ -99,7 +99,7 @@ class PerfilApiTest {
 		com.trainingapp.api.model.XpEvent e = new com.trainingapp.api.model.XpEvent();
 		e.setUsuario(usuarios.getReferenceById(java.util.UUID.fromString(UsuarioDeTeste.ID)));
 		e.setSessaoId(java.util.UUID.randomUUID());
-		e.setTipo(com.trainingapp.api.model.TipoXp.SERIES);
+		e.setTipo(com.trainingapp.api.model.enums.TipoXp.SERIES);
 		e.setPontos(1200);
 		e.setDia(java.time.LocalDate.of(2026, 10, 1));
 		e.setDiaUnico(java.time.LocalDate.of(2026, 10, 1));

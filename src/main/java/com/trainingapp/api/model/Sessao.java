@@ -1,5 +1,6 @@
 package com.trainingapp.api.model;
 
+import com.trainingapp.api.model.enums.EstadoSessao;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

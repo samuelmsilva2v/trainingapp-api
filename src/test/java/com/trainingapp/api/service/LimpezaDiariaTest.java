@@ -3,7 +3,7 @@ package com.trainingapp.api.service;
 import com.trainingapp.api.UsuarioDeTeste;
 import com.trainingapp.api.model.EmailPendente;
 import com.trainingapp.api.model.RefreshToken;
-import com.trainingapp.api.model.TipoTokenEmail;
+import com.trainingapp.api.model.enums.TipoTokenEmail;
 import com.trainingapp.api.model.TokenEmail;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.EmailPendenteRepository;

@@ -1,6 +1,6 @@
 package com.trainingapp.api.repository;
 
-import com.trainingapp.api.model.TipoTokenEmail;
+import com.trainingapp.api.model.enums.TipoTokenEmail;
 import com.trainingapp.api.model.TokenEmail;
 import org.springframework.data.jpa.repository.JpaRepository;
 

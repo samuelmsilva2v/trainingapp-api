@@ -1,8 +1,8 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.model.Equipamento;
-import com.trainingapp.api.model.GrupoMuscular;
-import com.trainingapp.api.model.TipoSerie;
+import com.trainingapp.api.model.enums.Equipamento;
+import com.trainingapp.api.model.enums.GrupoMuscular;
+import com.trainingapp.api.model.enums.TipoSerie;
 import com.trainingapp.api.repository.ExercicioDoTreino;
 import com.trainingapp.api.repository.TreinoDaConta;
 import org.junit.jupiter.api.Test;

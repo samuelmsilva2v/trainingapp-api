@@ -1,6 +1,6 @@
 package com.trainingapp.api.dto;
 
-import com.trainingapp.api.model.Objetivo;
+import com.trainingapp.api.model.enums.Objetivo;
 import com.trainingapp.api.model.Plano;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.UUID;

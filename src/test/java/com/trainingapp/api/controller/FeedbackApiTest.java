@@ -1,7 +1,7 @@
 package com.trainingapp.api.controller;
 
 import com.trainingapp.api.UsuarioDeTeste;
-import com.trainingapp.api.model.CategoriaFeedback;
+import com.trainingapp.api.model.enums.CategoriaFeedback;
 import com.trainingapp.api.model.EmailPendente;
 import com.trainingapp.api.model.Feedback;
 import com.trainingapp.api.repository.EmailPendenteRepository;
