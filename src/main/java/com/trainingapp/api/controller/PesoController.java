@@ -6,7 +6,13 @@ import com.trainingapp.api.dto.PesoResponse;
 import com.trainingapp.api.model.PesoRegistro;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.PesoRegistroRepository;
+import com.trainingapp.api.config.OpenApiConfig;
 import com.trainingapp.api.service.UsuarioAtual;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -26,6 +32,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/peso")
+@Tag(name = "Peso corporal", description = "Pesagens do usuário, uma por dia")
+@SecurityRequirement(name = OpenApiConfig.BEARER)
 public class PesoController {
 
 	private final UsuarioAtual usuarioAtual;
@@ -39,13 +47,17 @@ public class PesoController {
 	}
 
 	@GetMapping
+	@Operation(summary = "Lista as pesagens", description = "Da mais antiga para a mais recente.")
 	public List<PesoResponse> listar() {
 		return repository.findByUsuarioIdOrderByDataAsc(usuarioAtual.obter().getId()).stream().map(PesoResponse::de).toList();
 	}
 
 	@PutMapping("/{data}")
 	@Transactional
-	public PesoResponse registrar(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+	@Operation(summary = "Registra a pesagem do dia", description = "Substitui a pesagem que já houver na data.")
+	@ApiResponse(responseCode = "422", description = "Data no futuro")
+	public PesoResponse registrar(
+			@Parameter(description = "Data da pesagem (AAAA-MM-DD)") @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
 			@Valid @RequestBody PesoRequest request) {
 		if (data.isAfter(LocalDate.now(relogio))) {
 			throw new RegraDeNegocioException("A data da pesagem nao pode ser futura");
@@ -64,7 +76,9 @@ public class PesoController {
 	@DeleteMapping("/{data}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
-	public void excluir(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data) {
+	@Operation(summary = "Apaga a pesagem de uma data", description = "Responde 204 mesmo sem pesagem na data.")
+	public void excluir(
+			@Parameter(description = "Data da pesagem (AAAA-MM-DD)") @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data) {
 		repository.deleteByUsuarioIdAndData(usuarioAtual.obter().getId(), data);
 	}
 }

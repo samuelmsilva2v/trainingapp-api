@@ -11,7 +11,13 @@ import com.trainingapp.api.service.FeedbackService;
 import com.trainingapp.api.service.FotosDePerfil;
 import com.trainingapp.api.service.GamificacaoService;
 import com.trainingapp.api.service.Temas;
+import com.trainingapp.api.config.OpenApiConfig;
 import com.trainingapp.api.service.UsuarioAtual;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -28,6 +34,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/perfil")
+@Tag(name = "Perfil", description = "Dados da conta, tema e foto de perfil")
+@SecurityRequirement(name = OpenApiConfig.BEARER)
 public class PerfilController {
 
 	private final UsuarioAtual usuarioAtual;
@@ -46,12 +54,14 @@ public class PerfilController {
 	}
 
 	@GetMapping
+	@Operation(summary = "Obtém o perfil do usuário")
 	public PerfilResponse obter() {
 		return PerfilResponse.de(usuarioAtual.obter(), feedback.ativo());
 	}
 
 	@PutMapping
 	@Transactional
+	@Operation(summary = "Atualiza nome e lembrete de pesagem")
 	public PerfilResponse atualizar(@Valid @RequestBody PerfilRequest request) {
 		Usuario usuario = usuarioAtual.obter();
 		usuario.setNome(request.nome());
@@ -62,6 +72,9 @@ public class PerfilController {
 	/** O tema acompanha a conta em qualquer aparelho; só aceita tema já liberado pelo nível. */
 	@PutMapping("/tema")
 	@Transactional
+	@Operation(summary = "Escolhe o tema do app", description = "O tema acompanha a conta em qualquer aparelho.")
+	@ApiResponse(responseCode = "400", description = "Tema desconhecido")
+	@ApiResponse(responseCode = "422", description = "Tema ainda não liberado para o nível do usuário")
 	public PerfilResponse escolherTema(@Valid @RequestBody TemaRequest request) {
 		if (!Temas.existe(request.tema())) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tema desconhecido");
@@ -75,6 +88,10 @@ public class PerfilController {
 	}
 
 	@GetMapping("/foto")
+	@Operation(summary = "Baixa a foto de perfil enviada pelo usuário")
+	@ApiResponse(responseCode = "200", description = "Imagem JPEG, PNG ou WebP", content = {
+			@Content(mediaType = "image/jpeg"), @Content(mediaType = "image/png"), @Content(mediaType = "image/webp")})
+	@ApiResponse(responseCode = "404", description = "O usuário não enviou foto")
 	public ResponseEntity<byte[]> foto() {
 		FotoPerfil foto = fotos.obter(usuarioAtual.obter());
 		return ResponseEntity.ok().contentType(MediaType.parseMediaType(foto.getContentType()))
@@ -83,6 +100,8 @@ public class PerfilController {
 
 	@PutMapping("/foto")
 	@Transactional
+	@Operation(summary = "Envia a foto de perfil", description = "Corpo com os bytes da imagem (JPEG, PNG ou WebP), até 5 MB.")
+	@ApiResponse(responseCode = "400", description = "Imagem vazia, acima de 5 MB ou em formato não aceito")
 	public PerfilResponse enviarFoto(@RequestBody byte[] imagem) {
 		Usuario usuario = usuarioAtual.obter();
 		fotos.salvar(usuario, imagem);
@@ -91,6 +110,7 @@ public class PerfilController {
 
 	@DeleteMapping("/foto")
 	@Transactional
+	@Operation(summary = "Remove a foto de perfil", description = "Volta para a foto padrão.")
 	public PerfilResponse removerFoto() {
 		Usuario usuario = usuarioAtual.obter();
 		fotos.remover(usuario);
