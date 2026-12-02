@@ -33,6 +33,11 @@ class OpenApiTest {
 						.value("#/components/schemas/PlanoResponse"))
 				.andExpect(jsonPath("$.paths['/api/planos/{id}'].get.responses['404'].content['application/problem+json']").exists())
 				.andExpect(jsonPath("$.paths['/api/sessoes/{id}'].put.responses['409'].content['application/json'].schema['$ref']")
-						.value("#/components/schemas/SessaoResponse"));
+						.value("#/components/schemas/SessaoResponse"))
+				// Records aninhados de mesmo nome simples se sobrescreveriam num schema só.
+				.andExpect(jsonPath("$.components.schemas.SessaoExercicioResponse.properties.metaSeries").exists())
+				.andExpect(jsonPath("$.components.schemas.ExercicioResponse.properties.personalizado").exists())
+				.andExpect(jsonPath("$.components.schemas.PlanoCompartilhadoItemResponse.properties.exercicioNome").exists())
+				.andExpect(jsonPath("$.components.schemas.ItemResponse.properties.cargaAlvo").exists());
 	}
 }

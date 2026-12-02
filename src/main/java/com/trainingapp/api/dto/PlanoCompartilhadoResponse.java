@@ -3,31 +3,41 @@ package com.trainingapp.api.dto;
 import com.trainingapp.api.model.Equipamento;
 import com.trainingapp.api.model.GrupoMuscular;
 import com.trainingapp.api.model.Objetivo;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
 
-/**
- * A previa do plano que chegou por link; {@code compartilhadoPor} e o primeiro nome do perfil de quem gerou (nulo sem
- * nome) e {@code seu} diz se quem abriu e o proprio dono do link.
- */
-public record PlanoCompartilhadoResponse(String nome, Objetivo objetivo, String compartilhadoPor, boolean seu,
+@Schema(description = "Prévia de um plano recebido por link; é uma cópia, sem carga alvo")
+public record PlanoCompartilhadoResponse(String nome, Objetivo objetivo,
+		@Schema(description = "Primeiro nome do perfil de quem gerou o link; nulo se o perfil não tem nome")
+		String compartilhadoPor,
+		@Schema(description = "Quem abriu é o próprio dono do link")
+		boolean seu,
 		List<DiaResponse> dias) {
 
+	@Schema(name = "PlanoCompartilhadoDiaResponse", description = "Dia de treino da prévia")
 	public record DiaResponse(String nome, List<ItemResponse> exercicios) {
 	}
 
+	@Schema(name = "PlanoCompartilhadoItemResponse", description = "Exercício da prévia com a meta de cada série")
 	public record ItemResponse(
 			String exercicioNome,
 			GrupoMuscular grupoMuscular,
 			Equipamento equipamento,
+			@Schema(description = "URLs das fotos de posição inicial e final; vazia para exercício próprio")
 			List<String> imagens,
 			int series,
 			int repsMin,
 			int repsMax,
+			@Schema(description = "Descanso entre séries, em segundos")
 			Integer descansoSegundos,
+			@Schema(description = "Etapas de drop-set além da primeira, em cada série; 0 = séries normais")
 			int drops) {
 	}
 
-	public record LinkResponse(String link) {
+	@Schema(name = "PlanoCompartilhadoLinkResponse", description = "Link de compartilhamento gerado")
+	public record LinkResponse(
+			@Schema(description = "Endereço completo da prévia na web", example = "https://apptraining.duckdns.org/compartilhado/abcdEFGH12345678")
+			String link) {
 	}
 }

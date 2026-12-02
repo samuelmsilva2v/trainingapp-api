@@ -6,34 +6,50 @@ import com.trainingapp.api.model.GrupoMuscular;
 import com.trainingapp.api.model.Objetivo;
 import com.trainingapp.api.model.Plano;
 import com.trainingapp.api.service.ImagensExercicio;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+@Schema(description = "Plano completo, com dias e exercícios")
 public record PlanoResponse(
 		UUID id,
 		String nome,
 		Objetivo objetivo,
+		@Schema(description = "É o plano em uso; só um fica ativo por vez")
 		boolean ativo,
+		@Schema(description = "Dias na ordem da rotação")
 		List<DiaResponse> dias) {
 
-	public record DiaResponse(UUID id, String nome, int ordem, List<ItemResponse> exercicios) {
+	@Schema(description = "Dia de treino do plano")
+	public record DiaResponse(UUID id, String nome,
+			@Schema(description = "Posição na rotação, a partir de 0")
+			int ordem,
+			@Schema(description = "Exercícios na ordem de execução")
+			List<ItemResponse> exercicios) {
 	}
 
+	@Schema(description = "Exercício de um dia do plano, com a meta de cada série")
 	public record ItemResponse(
 			UUID id,
 			UUID exercicioId,
 			String exercicioNome,
 			GrupoMuscular grupoMuscular,
 			Equipamento equipamento,
+			@Schema(description = "URLs das fotos de posição inicial e final; vazia para exercício próprio")
 			List<String> imagens,
+			@Schema(description = "Demanda física de 1 a 3 estrelas; define o XP base de cada série", minimum = "1", maximum = "3")
 			int tier,
+			@Schema(description = "Posição no dia, a partir de 0")
 			int ordem,
 			int series,
 			int repsMin,
 			int repsMax,
+			@Schema(description = "Carga alvo em kg; nula = sem alvo", example = "62.5")
 			BigDecimal cargaAlvo,
+			@Schema(description = "Descanso entre séries, em segundos")
 			Integer descansoSegundos,
+			@Schema(description = "Etapas de drop-set além da primeira, em cada série; 0 = séries normais")
 			int drops) {
 	}
 

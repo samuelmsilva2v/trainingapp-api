@@ -2,9 +2,21 @@ package com.trainingapp.api.dto;
 
 import com.trainingapp.api.model.FotoTipo;
 import com.trainingapp.api.model.Usuario;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-public record PerfilResponse(String nome, String email, boolean temSenha, Integer lembretePesoDias, boolean feedbackAtivo,
-		FotoTipo fotoTipo, String fotoGoogleUrl, String tema) {
+@Schema(description = "Perfil do usuário logado")
+public record PerfilResponse(String nome, String email,
+		@Schema(description = "A conta tem senha; conta só do Google não tem")
+		boolean temSenha,
+		@Schema(description = "A cada quantos dias lembrar de registrar o peso; nulo = sem lembrete")
+		Integer lembretePesoDias,
+		@Schema(description = "O envio de feedback está ligado neste ambiente")
+		boolean feedbackAtivo,
+		FotoTipo fotoTipo,
+		@Schema(description = "Foto da conta Google; nula se a conta nunca entrou pelo Google")
+		String fotoGoogleUrl,
+		@Schema(description = "Código do tema escolhido", example = "escuro")
+		String tema) {
 
 	public static PerfilResponse de(Usuario usuario, boolean feedbackAtivo) {
 		return new PerfilResponse(usuario.getNome(), usuario.getEmail(), usuario.getSenhaHash() != null, usuario.getLembretePesoDias(),

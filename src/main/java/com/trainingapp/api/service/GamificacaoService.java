@@ -321,9 +321,11 @@ public class GamificacaoService {
 						Collectors.collectingAndThen(Collectors.toList(), Ganho::de)));
 	}
 
+	@io.swagger.v3.oas.annotations.media.Schema(description = "Conquista desbloqueada no treino e o XP que creditou")
 	public record ConquistaGanha(String codigo, String nome, int xp) {
 	}
 
+	@io.swagger.v3.oas.annotations.media.Schema(description = "Desafio da semana cumprido no treino e o XP que creditou")
 	public record DesafioGanho(String codigo, String nome, int xp) {
 	}
 
