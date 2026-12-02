@@ -1,8 +1,8 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.config.RecursoNaoEncontradoException;
-import com.trainingapp.api.config.RegraDeNegocioException;
-import com.trainingapp.api.config.SessaoDesatualizadaException;
+import com.trainingapp.api.exception.RecursoNaoEncontradoException;
+import com.trainingapp.api.exception.RegraDeNegocioException;
+import com.trainingapp.api.exception.SessaoDesatualizadaException;
 import com.trainingapp.api.dto.ExercicioRequest;
 import com.trainingapp.api.dto.AnteriorResponse;
 import com.trainingapp.api.dto.HojeResponse;

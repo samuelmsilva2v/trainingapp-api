@@ -1,8 +1,8 @@
 package com.trainingapp.api.service;
 
 import com.trainingapp.api.config.AuthProperties;
-import com.trainingapp.api.config.ErroDeAutenticacaoException;
-import com.trainingapp.api.config.RegraDeNegocioException;
+import com.trainingapp.api.exception.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.RegraDeNegocioException;
 import com.trainingapp.api.dto.AcessoResponse;
 import com.trainingapp.api.dto.CadastroRequest;
 import com.trainingapp.api.dto.LoginRequest;

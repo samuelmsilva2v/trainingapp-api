@@ -1,6 +1,6 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.config.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.ErroDeAutenticacaoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 

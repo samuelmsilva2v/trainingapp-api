@@ -1,4 +1,4 @@
-package com.trainingapp.api.config;
+package com.trainingapp.api.exception;
 
 public class RegraDeNegocioException extends RuntimeException {
 

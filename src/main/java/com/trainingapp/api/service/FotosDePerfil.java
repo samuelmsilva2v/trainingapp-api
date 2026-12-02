@@ -1,6 +1,6 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.config.RecursoNaoEncontradoException;
+import com.trainingapp.api.exception.RecursoNaoEncontradoException;
 import com.trainingapp.api.model.FotoPerfil;
 import com.trainingapp.api.model.FotoTipo;
 import com.trainingapp.api.model.Usuario;

@@ -1,7 +1,7 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.config.RecursoNaoEncontradoException;
-import com.trainingapp.api.config.RegraDeNegocioException;
+import com.trainingapp.api.exception.RecursoNaoEncontradoException;
+import com.trainingapp.api.exception.RegraDeNegocioException;
 import com.trainingapp.api.dto.PlanoRequest;
 import com.trainingapp.api.dto.PlanoResponse;
 import com.trainingapp.api.dto.PlanoResumoResponse;

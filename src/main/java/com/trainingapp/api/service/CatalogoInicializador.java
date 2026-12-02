@@ -1,6 +1,5 @@
-package com.trainingapp.api.config;
+package com.trainingapp.api.service;
 
-import com.trainingapp.api.service.CatalogoImportador;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

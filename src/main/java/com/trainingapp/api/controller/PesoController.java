@@ -1,6 +1,6 @@
 package com.trainingapp.api.controller;
 
-import com.trainingapp.api.config.RegraDeNegocioException;
+import com.trainingapp.api.exception.RegraDeNegocioException;
 import com.trainingapp.api.dto.PesoRequest;
 import com.trainingapp.api.dto.PesoResponse;
 import com.trainingapp.api.model.PesoRegistro;

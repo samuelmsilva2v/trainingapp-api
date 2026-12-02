@@ -1,6 +1,6 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.config.RecursoNaoEncontradoException;
+import com.trainingapp.api.exception.RecursoNaoEncontradoException;
 import com.trainingapp.api.dto.ExercicioRequest;
 import com.trainingapp.api.dto.PlanoCompartilhadoResponse;
 import com.trainingapp.api.dto.PlanoRequest;

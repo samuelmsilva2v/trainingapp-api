@@ -8,7 +8,7 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.trainingapp.api.config.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.ErroDeAutenticacaoException;
 import com.trainingapp.api.service.VerificadorGoogle.Identidade;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

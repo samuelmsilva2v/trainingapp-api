@@ -1,6 +1,6 @@
 package com.trainingapp.api.controller;
 
-import com.trainingapp.api.config.RegraDeNegocioException;
+import com.trainingapp.api.exception.RegraDeNegocioException;
 import com.trainingapp.api.dto.PerfilRequest;
 import com.trainingapp.api.dto.PerfilResponse;
 import com.trainingapp.api.dto.TemaRequest;

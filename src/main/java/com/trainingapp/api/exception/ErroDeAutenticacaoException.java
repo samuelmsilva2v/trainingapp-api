@@ -1,4 +1,4 @@
-package com.trainingapp.api.config;
+package com.trainingapp.api.exception;
 
 import org.springframework.http.HttpStatus;
 

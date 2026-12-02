@@ -1,7 +1,7 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.config.ErroDeAutenticacaoException;
-import com.trainingapp.api.config.RecursoNaoEncontradoException;
+import com.trainingapp.api.exception.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.RecursoNaoEncontradoException;
 import com.trainingapp.api.dto.FeedbackRequest;
 import com.trainingapp.api.model.Feedback;
 import com.trainingapp.api.model.Usuario;

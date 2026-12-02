@@ -1,7 +1,7 @@
 package com.trainingapp.api.controller;
 
 import com.jayway.jsonpath.JsonPath;
-import com.trainingapp.api.config.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.ErroDeAutenticacaoException;
 import com.trainingapp.api.model.EmailPendente;
 import com.trainingapp.api.model.FotoTipo;
 import com.trainingapp.api.model.Usuario;

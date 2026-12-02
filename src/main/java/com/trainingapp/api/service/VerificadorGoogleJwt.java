@@ -1,7 +1,7 @@
 package com.trainingapp.api.service;
 
 import com.trainingapp.api.config.AuthProperties;
-import com.trainingapp.api.config.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.ErroDeAutenticacaoException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
