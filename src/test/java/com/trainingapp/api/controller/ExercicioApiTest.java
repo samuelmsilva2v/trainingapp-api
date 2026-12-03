@@ -19,6 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
@@ -66,8 +67,15 @@ class ExercicioApiTest {
 
 	@Test
 	void filtraPorGrupoMuscular() throws Exception {
-		mvc.perform(get("/api/exercicios").param("grupo", "TRAPEZIO"))
-				.andExpect(jsonPath("$[*].grupoMuscular").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is("TRAPEZIO"))));
+		// Primeiro os de trapézio como principal, depois os que o trabalham como secundário (o desenvolvimento militar).
+		String json = mvc.perform(get("/api/exercicios").param("grupo", "TRAPEZIO")).andReturn().getResponse().getContentAsString();
+		List<String> principais = com.jayway.jsonpath.JsonPath.read(json, "$[*].grupoMuscular");
+		int primeiroOutro = IntStream.range(0, principais.size()).filter(i -> !principais.get(i).equals("TRAPEZIO")).findFirst().orElse(-1);
+		org.assertj.core.api.Assertions.assertThat(primeiroOutro).isPositive();
+		org.assertj.core.api.Assertions.assertThat(principais.subList(0, primeiroOutro)).containsOnly("TRAPEZIO");
+		org.assertj.core.api.Assertions.assertThat(principais.subList(primeiroOutro, principais.size())).doesNotContain("TRAPEZIO");
+		List<String> nomes = com.jayway.jsonpath.JsonPath.read(json, "$[*].nome");
+		org.assertj.core.api.Assertions.assertThat(nomes).contains("Desenvolvimento militar em pé");
 	}
 
 	@Test
@@ -89,6 +97,35 @@ class ExercicioApiTest {
 
 		mvc.perform(get("/api/exercicios").param("busca", "sled push"))
 				.andExpect(jsonPath("$.length()").value(1));
+	}
+
+	@Test
+	void exercicioProprioTemAteDoisSecundariosDeMeiaSerie() throws Exception {
+		mvc.perform(post("/api/exercicios").contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"nome":"Supino caseiro","grupoMuscular":"PEITO","equipamento":"OUTRO","secundarios":["TRICEPS","OMBROS"]}
+						"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.secundarios[0].grupo").value("TRICEPS"))
+				.andExpect(jsonPath("$.secundarios[0].peso").value(0.5))
+				.andExpect(jsonPath("$.secundarios[1].grupo").value("OMBROS"));
+
+		mvc.perform(post("/api/exercicios").contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"nome":"Repetido","grupoMuscular":"PEITO","equipamento":"OUTRO","secundarios":["PEITO"]}
+						"""))
+				.andExpect(status().isUnprocessableEntity());
+		mvc.perform(post("/api/exercicios").contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"nome":"Demais","grupoMuscular":"PEITO","equipamento":"OUTRO","secundarios":["TRICEPS","OMBROS","COSTAS"]}
+						"""))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void exercicioDoCatalogoTrazOsSecundarios() throws Exception {
+		mvc.perform(get("/api/exercicios").param("busca", "agachamento com barra"))
+				.andExpect(jsonPath("$[?(@.nome=='Agachamento com barra')].secundarios[0].grupo").value(org.hamcrest.Matchers.hasItem("GLUTEOS")));
 	}
 
 	@Test

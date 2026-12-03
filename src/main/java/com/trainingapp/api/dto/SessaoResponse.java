@@ -57,6 +57,8 @@ public record SessaoResponse(
 			UUID exercicioId,
 			String nome,
 			GrupoMuscular grupoMuscular,
+			@Schema(description = "Até 2 grupos que o exercício também trabalha, do que mais trabalha ao que menos")
+			List<SecundarioResponse> secundarios,
 			Equipamento equipamento,
 			@Schema(description = "Demanda física de 1 a 3 estrelas; define o XP base de cada série", minimum = "1", maximum = "3")
 			int tier,
@@ -98,7 +100,7 @@ public record SessaoResponse(
 				s.getEstado(), s.getIniciadaEm(), s.getFinalizadaEm(), s.getAtualizadoEm(),
 				s.getExercicios().stream()
 						.map(e -> new ExercicioResponse(e.getId(), e.getExercicio().getId(), e.getNome(),
-								e.getExercicio().getGrupoMuscular(), e.getExercicio().getEquipamento(), e.getExercicio().getTier(), imagens.de(e.getExercicio()), e.getOrdem(),
+								e.getExercicio().getGrupoMuscular(), SecundarioResponse.de(e.getExercicio().getSecundarios()), e.getExercicio().getEquipamento(), e.getExercicio().getTier(), imagens.de(e.getExercicio()), e.getOrdem(),
 								e.getMetaSeries(), e.getMetaRepsMin(), e.getMetaRepsMax(), e.getMetaCarga(),
 								e.getMetaDescansoSegundos(), e.getMetaDrops(), e.getPosicaoPlano(),
 								e.getSeries().stream()

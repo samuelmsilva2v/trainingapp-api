@@ -549,6 +549,21 @@ class GamificacaoApiTest {
 				.andExpect(jsonPath("$.exercicios[0].seriesProximoSelo").value(10));
 	}
 
+	@Test
+	void maestriaSomaOSecundarioComOPesoDaSerie() throws Exception {
+		supino = JsonPath.read(mvc.perform(post("/api/exercicios").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"nome\":\"Supino com tríceps\",\"grupoMuscular\":\"PEITO\",\"equipamento\":\"BARRA\",\"secundarios\":[\"TRICEPS\"]}"))
+				.andReturn().getResponse().getContentAsString(), "$.id");
+		concluir(3, "60");
+
+		mvc.perform(get("/api/maestria"))
+				.andExpect(jsonPath("$.grupos[?(@.grupo=='PEITO')].series").value(org.hamcrest.Matchers.hasItem(3.0)))
+				.andExpect(jsonPath("$.grupos[?(@.grupo=='TRICEPS')].series").value(org.hamcrest.Matchers.hasItem(1.5)))
+				.andExpect(jsonPath("$.grupos[?(@.grupo=='TRICEPS')].diasSemTreino").value(org.hamcrest.Matchers.hasItem(0)))
+				.andExpect(jsonPath("$.exercicios[0].secundarios[0].grupo").value("TRICEPS"))
+				.andExpect(jsonPath("$.exercicios[0].secundarios[0].peso").value(0.5));
+	}
+
 	private UUID emAndamento(int series, String carga) throws Exception {
 		Instant inicio = agora().plusSeconds(++deslocamento * 10L);
 		UUID id = UUID.randomUUID();

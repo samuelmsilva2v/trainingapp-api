@@ -13,6 +13,8 @@ public record ExercicioResponse(
 		UUID id,
 		String nome,
 		GrupoMuscular grupoMuscular,
+		@Schema(description = "Até 2 grupos que o exercício também trabalha, do que mais trabalha ao que menos")
+		List<SecundarioResponse> secundarios,
 		Equipamento equipamento,
 		@Schema(description = "Exercício próprio do usuário, fora do catálogo")
 		boolean personalizado,
@@ -22,7 +24,7 @@ public record ExercicioResponse(
 		int tier) {
 
 	public static ExercicioResponse de(Exercicio e, ImagensExercicio imagens) {
-		return new ExercicioResponse(e.getId(), e.getNome(), e.getGrupoMuscular(), e.getEquipamento(),
+		return new ExercicioResponse(e.getId(), e.getNome(), e.getGrupoMuscular(), SecundarioResponse.de(e.getSecundarios()), e.getEquipamento(),
 				e.getUsuario() != null, imagens.de(e), e.getTier());
 	}
 }

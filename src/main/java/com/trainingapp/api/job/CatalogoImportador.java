@@ -2,6 +2,7 @@ package com.trainingapp.api.job;
 
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.Exercicio;
+import com.trainingapp.api.model.GrupoSecundario;
 import com.trainingapp.api.model.enums.GrupoMuscular;
 import com.trainingapp.api.repository.ExercicioRepository;
 import org.springframework.core.io.ClassPathResource;
@@ -11,6 +12,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
@@ -19,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Component
 public class CatalogoImportador {
@@ -28,7 +31,10 @@ public class CatalogoImportador {
 	static final Set<String> CATEGORIAS_OCULTAS = Set.of("cardio", "stretching", "plyometrics", "strongman");
 
 	record ItemCatalogo(String slug, String nome, GrupoMuscular grupoMuscular, Equipamento equipamento, String categoria,
-			int tier, String repetidoDe) {
+			int tier, String repetidoDe, List<Secundario> secundarios) {
+	}
+
+	record Secundario(GrupoMuscular grupo, BigDecimal peso) {
 	}
 
 	private final ExercicioRepository repository;
@@ -58,9 +64,21 @@ public class CatalogoImportador {
 			// Categorias fora de series x reps x kg (api#42) e repetidos de outro exercicio (tools/catalogo/repetidos.txt).
 			exercicio.setDisponivel(!CATEGORIAS_OCULTAS.contains(item.categoria()) && item.repetidoDe() == null);
 			exercicio.setTier(item.tier());
+			atualizarSecundarios(exercicio, item.secundarios() == null ? List.of() : item.secundarios());
 		}
 		repository.saveAll(novos);
 		return itens.size();
+	}
+
+	/** Troca a lista so quando mudou: trocar sempre apagaria e regravaria todas as linhas a cada subida. */
+	private static void atualizarSecundarios(Exercicio exercicio, List<Secundario> novos) {
+		List<GrupoSecundario> atuais = exercicio.getSecundarios();
+		boolean iguais = atuais.size() == novos.size() && IntStream.range(0, novos.size())
+				.allMatch(i -> atuais.get(i).getGrupo() == novos.get(i).grupo() && atuais.get(i).getPeso().compareTo(novos.get(i).peso()) == 0);
+		if (!iguais) {
+			atuais.clear();
+			novos.forEach(s -> atuais.add(new GrupoSecundario(s.grupo(), s.peso().setScale(2))));
+		}
 	}
 
 	private List<ItemCatalogo> ler() {

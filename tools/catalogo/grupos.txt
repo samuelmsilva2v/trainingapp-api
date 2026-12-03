@@ -1,0 +1,29 @@
+# Excecoes a regra de grupos do gerar-catalogo.mjs (api#53, web#84): "slug | PRINCIPAL, GRUPO:0.5, GRUPO:0.25".
+# O principal vem primeiro e vale 1 serie; ate 2 secundarios, 0.5 ou 0.25, na ordem de exibicao. Substitui a regra inteira.
+
+# Terra: o trabalho dinamico e de gluteo (com adutor magno) e quadriceps; a lombar segura a carga isometricamente e,
+# so aqui, conta como 0.5 (ExRx Kinesiology/Deadlift; decisao D2 da amostra).
+Barbell_Deadlift | GLUTEOS, QUADRICEPS:0.5, LOMBAR:0.5
+Deficit_Deadlift | GLUTEOS, QUADRICEPS:0.5, LOMBAR:0.5
+# Rack pull: so a metade de cima do terra, sem a saida do chao (menos quadriceps).
+Rack_Pulls | GLUTEOS, LOMBAR:0.5, TRAPEZIO:0.25
+# Terra sumo: pes afastados, mais adutor e quadriceps que o convencional; principal gluteo como os outros terras.
+Sumo_Deadlift | GLUTEOS, ADUTORES:0.5, QUADRICEPS:0.5
+
+# Padroes que a regra classifica errado pelo dado do dataset.
+Weighted_Sissy_Squat | QUADRICEPS
+Hip_Flexion_with_Band | QUADRICEPS
+Svend_Press | PEITO, OMBROS:0.25
+Front_Raise_And_Pullover | PEITO, OMBROS:0.5, COSTAS:0.25
+Kettlebell_Halo | OMBROS
+Kettlebell_Halo_With_Overhead_Extension | OMBROS, TRICEPS:0.25
+Iron_Cross | OMBROS
+Back_Flyes_-_With_Bands | OMBROS, COSTAS:0.25
+Kettlebell_Thruster | OMBROS, QUADRICEPS:0.5, TRICEPS:0.5
+One-Arm_Kettlebell_Snatch | OMBROS, GLUTEOS:0.5, POSTERIORES:0.25
+Crossover_Reverse_Lunge | QUADRICEPS, GLUTEOS:0.5, ADUTORES:0.25
+# Kettlebell de corpo inteiro que o dataset lista sem secundarios (ou so com pernas): mesmo padrao dos olimpicos.
+One-Arm_Kettlebell_Clean_and_Jerk | OMBROS, QUADRICEPS:0.5, TRICEPS:0.5
+Double_Kettlebell_Snatch | OMBROS, GLUTEOS:0.5, POSTERIORES:0.25
+One-Arm_Kettlebell_Split_Snatch | OMBROS, GLUTEOS:0.5, POSTERIORES:0.25
+Bottoms-Up_Clean_From_The_Hang_Position | ANTEBRACO, BICEPS:0.25

@@ -12,12 +12,14 @@ import com.trainingapp.api.security.UsuarioAtual;
 import com.trainingapp.api.dto.ConquistaResponse;
 import com.trainingapp.api.dto.DesafioResponse;
 import com.trainingapp.api.dto.GamificacaoResponse;
+import com.trainingapp.api.model.Exercicio;
 import com.trainingapp.api.model.ExercicioSessao;
 import com.trainingapp.api.model.SerieSessao;
 import com.trainingapp.api.model.Sessao;
 import com.trainingapp.api.model.enums.TipoXp;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.model.XpEvent;
+import com.trainingapp.api.repository.ExercicioRepository;
 import com.trainingapp.api.repository.PesoRegistroRepository;
 import com.trainingapp.api.repository.PlanoRepository;
 import com.trainingapp.api.repository.SessaoRepository;
@@ -32,6 +34,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -47,11 +50,13 @@ public class GamificacaoService {
 	private final SessaoRepository sessoes;
 	private final PlanoRepository planos;
 	private final PesoRegistroRepository pesos;
+	private final ExercicioRepository exercicios;
 	private final UsuarioAtual usuarioAtual;
 	private final Clock relogio;
 
 	public GamificacaoService(XpEventRepository eventos, SessaoRepository sessoes, PlanoRepository planos, PesoRegistroRepository pesos,
-			UsuarioAtual usuarioAtual, Clock relogio) {
+			ExercicioRepository exercicios, UsuarioAtual usuarioAtual, Clock relogio) {
+		this.exercicios = exercicios;
 		this.planos = planos;
 		this.pesos = pesos;
 		this.eventos = eventos;
@@ -254,7 +259,11 @@ public class GamificacaoService {
 	@Transactional(readOnly = true)
 	public MaestriaResponse maestria() {
 		List<SeriesDoExercicio> feitos = sessoes.seriesPorExercicio(usuarioAtual.obter().getId());
-		return new MaestriaResponse(Maestria.grupos(feitos, LocalDate.now(relogio), relogio.getZone()), Maestria.exercicios(feitos));
+		Map<UUID, List<Maestria.Secundario>> secundarios = exercicios.findAllById(feitos.stream().map(SeriesDoExercicio::exercicioId).toList())
+				.stream().collect(Collectors.toMap(Exercicio::getId, e -> e.getSecundarios().stream()
+						.map(s -> new Maestria.Secundario(s.getGrupo(), s.getPeso().doubleValue())).toList()));
+		return new MaestriaResponse(Maestria.grupos(feitos, secundarios, LocalDate.now(relogio), relogio.getZone()),
+				Maestria.exercicios(feitos, secundarios));
 	}
 
 	@Transactional(readOnly = true)

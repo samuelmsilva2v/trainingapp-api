@@ -95,6 +95,78 @@ function lerTiers() {
   return mapa;
 }
 
+// Grupos secundarios (api#53, web#84): ate 2 alem do principal, com peso 0.5 (sinergista com crescimento
+// documentado ou papel grande) ou 0.25 (sinergista menor); estabilizadores ficam de fora. Regra por grupo e mechanic,
+// revisada contra a ExRx e estudos de hipertrofia (testes/amostra-grupamentos.md na pasta raiz), com as excecoes de
+// grupos.txt ("slug | PRINCIPAL, GRUPO:0.5, GRUPO:0.25"). Os secundarios do dataset so decidem o padrao do movimento.
+function secundariosPelaRegra(e, grupo) {
+  const s = new Set(e.secondaryMuscles.map((m) => GRUPO[m]));
+  const olimpico = e.category === 'olympic weightlifting';
+  const rosca = /hammer|reverse|zottman/i.test(e.name) ? [['ANTEBRACO', 0.5]] : [['ANTEBRACO', 0.25]];
+  if (e.mechanic !== 'compound') return grupo === 'BICEPS' ? rosca : [];
+  switch (grupo) {
+    case 'QUADRICEPS':
+      if (olimpico && s.has('TRAPEZIO')) return [['GLUTEOS', 0.5], ['TRAPEZIO', 0.5]];
+      if (olimpico && s.has('OMBROS')) return [['GLUTEOS', 0.5], ['OMBROS', 0.25]];
+      // Agachamento: gluteo e adutores crescem, posteriores quase nada (Kubo 2019, Plotkin 2023).
+      return /squat/i.test(e.name) ? [['GLUTEOS', 0.5], ['ADUTORES', 0.5]] : [['GLUTEOS', 0.5], ['ADUTORES', 0.25]];
+    case 'POSTERIORES':
+      return olimpico ? [['GLUTEOS', 0.5], ['TRAPEZIO', 0.5]] : [['GLUTEOS', 0.5], ['ADUTORES', 0.25]];
+    case 'GLUTEOS':
+      return s.has('QUADRICEPS') ? [['QUADRICEPS', 0.5], ['ADUTORES', 0.25]] : [['POSTERIORES', 0.25], ['ADUTORES', 0.25]];
+    case 'LOMBAR':
+      return [['GLUTEOS', 0.5], ['POSTERIORES', 0.25]];
+    case 'PEITO':
+      // Crucifixo e crossover isolam o peito, como os marcados isolation; pullover puxa com o dorsal.
+      if (/fly|flye|cross ?over|around the world/i.test(e.name)) return [];
+      if (/pullover/i.test(e.name)) return [['COSTAS', 0.5], ['TRICEPS', 0.25]];
+      if (/dip/i.test(e.name)) return [['TRICEPS', 0.5], ['OMBROS', 0.5]];
+      if (!s.has('TRICEPS') && s.has('COSTAS')) return [['COSTAS', 0.5]];
+      return [['OMBROS', 0.5], ['TRICEPS', 0.5]];
+    case 'TRICEPS':
+      return [['PEITO', 0.5], ['OMBROS', 0.5]];
+    case 'OMBROS':
+      if (olimpico && s.has('QUADRICEPS')) return [['QUADRICEPS', 0.5], ['TRICEPS', 0.5]];
+      if (s.has('TRICEPS')) return [['TRICEPS', 0.5], ['TRAPEZIO', 0.25]];
+      if (s.has('TRAPEZIO')) return [['TRAPEZIO', 0.5], ['BICEPS', 0.25]];
+      if (s.has('COSTAS')) return [['COSTAS', 0.5], ['BICEPS', 0.25]];
+      return [];
+    case 'COSTAS':
+      // Puxadas (dorsal) gastam mais pegada; remadas (meio das costas), mais deltoide posterior.
+      return e.primaryMuscles[0] === 'lats' ? [['BICEPS', 0.5], ['ANTEBRACO', 0.25]] : [['BICEPS', 0.5], ['OMBROS', 0.25]];
+    case 'TRAPEZIO':
+      if (s.has('GLUTEOS')) return [['GLUTEOS', 0.5], ['OMBROS', 0.25]];
+      return /upright|row/i.test(e.name) ? [['OMBROS', 0.5], ['BICEPS', 0.25]] : [];
+    case 'BICEPS':
+      return rosca;
+    default:
+      return [];
+  }
+}
+
+const GRUPOS_VALIDOS = new Set([...Object.values(GRUPO), 'CORPO_INTEIRO', 'CARDIO']);
+
+function lerGrupos() {
+  const mapa = new Map();
+  readFileSync(join(aqui, 'grupos.txt'), 'utf8').split(/\r?\n/).forEach((linha, i) => {
+    const conteudo = linha.replace(/#.*/, '').trim();
+    if (!conteudo) return;
+    const [slug, lista] = conteudo.split('|').map((p) => p.trim());
+    const partes = (lista ?? '').split(',').map((p) => p.trim()).filter(Boolean);
+    const [principal, ...resto] = partes;
+    const secundarios = resto.map((p) => {
+      const [g, peso] = p.split(':');
+      return [g, Number(peso)];
+    });
+    const valido = slug && GRUPOS_VALIDOS.has(principal) && secundarios.length <= 2
+      && secundarios.every(([g, peso]) => GRUPOS_VALIDOS.has(g) && g !== principal && (peso === 0.5 || peso === 0.25));
+    if (!valido) throw new Error(`grupos.txt:${i + 1}: formato invalido: ${linha}`);
+    if (mapa.has(slug)) throw new Error(`grupos.txt:${i + 1}: slug duplicado: "${slug}"`);
+    mapa.set(slug, { principal, secundarios });
+  });
+  return mapa;
+}
+
 // Repetidos ou quase iguais a outro exercicio (repetidos.txt, "slug oculto | slug que fica"); o importador os oculta.
 function lerRepetidos() {
   const mapa = new Map();
@@ -121,6 +193,7 @@ const dataset = await lerDataset();
 const traducoes = lerTraducoes();
 const tiers = lerTiers();
 const repetidos = lerRepetidos();
+const excecoesDeGrupo = lerGrupos();
 const erros = [];
 
 const nomesEn = new Set(dataset.map((e) => e.name));
@@ -129,12 +202,16 @@ for (const en of traducoes.keys()) if (!nomesEn.has(en)) erros.push(`traducao se
 
 const catalogo = dataset.map((e) => {
   const musculo = e.primaryMuscles[0];
-  const grupo = e.category === 'cardio' ? 'CARDIO' : GRUPO[musculo];
+  const excecao = excecoesDeGrupo.get(e.id);
+  excecoesDeGrupo.delete(e.id);
+  const grupo = excecao?.principal ?? (e.category === 'cardio' ? 'CARDIO' : GRUPO[musculo]);
   const equipamento = CORRECOES_EQUIPAMENTO[e.id] ?? (e.equipment == null ? 'PESO_CORPORAL' : EQUIPAMENTO[e.equipment]);
   if (!grupo) erros.push(`musculo sem mapeamento: ${musculo} (${e.id})`);
   if (!equipamento) erros.push(`equipamento sem mapeamento: ${e.equipment} (${e.id})`);
   const item = { slug: e.id, nome: traducoes.get(e.name), grupoMuscular: grupo, equipamento, categoria: e.category };
   if (repetidos.has(e.id)) item.repetidoDe = repetidos.get(e.id);
+  const secundarios = excecao?.secundarios ?? (CATEGORIAS_OCULTAS.has(e.category) ? [] : secundariosPelaRegra(e, grupo));
+  if (secundarios.length) item.secundarios = secundarios.map(([g, peso]) => ({ grupo: g, peso }));
   const regra = tierPelaRegra(e, grupo);
   item.tier = tiers.get(e.id) ?? regra;
   if (tiers.has(e.id)) {
@@ -145,6 +222,7 @@ const catalogo = dataset.map((e) => {
   return item;
 });
 for (const slug of tiers.keys()) erros.push(`tier de slug que nao existe no dataset: ${slug}`);
+for (const slug of excecoesDeGrupo.keys()) erros.push(`grupos.txt com slug que nao existe no dataset: ${slug}`);
 
 const porSlug = new Map(catalogo.map((item) => [item.slug, item]));
 for (const [oculto, fica] of repetidos) {

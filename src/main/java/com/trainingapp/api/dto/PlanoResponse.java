@@ -35,6 +35,8 @@ public record PlanoResponse(
 			UUID exercicioId,
 			String exercicioNome,
 			GrupoMuscular grupoMuscular,
+			@Schema(description = "Até 2 grupos que o exercício também trabalha, do que mais trabalha ao que menos")
+			List<SecundarioResponse> secundarios,
 			Equipamento equipamento,
 			@Schema(description = "URLs das fotos de posição inicial e final; vazia para exercício próprio")
 			List<String> imagens,
@@ -58,7 +60,7 @@ public record PlanoResponse(
 				.map(dia -> new DiaResponse(dia.getId(), dia.getNome(), dia.getOrdem(),
 						dia.getExercicios().stream()
 								.map(i -> new ItemResponse(i.getId(), i.getExercicio().getId(),
-										i.getExercicio().getNome(), i.getExercicio().getGrupoMuscular(),
+										i.getExercicio().getNome(), i.getExercicio().getGrupoMuscular(), SecundarioResponse.de(i.getExercicio().getSecundarios()),
 										i.getExercicio().getEquipamento(), imagens.de(i.getExercicio()), i.getExercicio().getTier(), i.getOrdem(), i.getSeries(),
 										i.getRepsMin(), i.getRepsMax(), i.getCargaAlvo(), i.getDescansoSegundos(), i.getDrops()))
 								.toList()))

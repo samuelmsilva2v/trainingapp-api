@@ -68,4 +68,19 @@ class CatalogoImportadorTest {
 		assertThat(repository.findBySlug("Wide-Grip_Barbell_Bench_Press").orElseThrow().isDisponivel()).isFalse();
 		assertThat(repository.findBySlug("Barbell_Bench_Press_-_Medium_Grip").orElseThrow().isDisponivel()).isTrue();
 	}
+
+	@Test
+	void importaOsGruposSecundariosEmOrdemEMudaOPrincipalDoTerra() {
+		importador.importar();
+
+		Exercicio agachamento = repository.findBySlug("Barbell_Squat").orElseThrow();
+		assertThat(agachamento.getSecundarios()).extracting(s -> s.getGrupo().name() + " " + s.getPeso().toPlainString())
+				.containsExactly("GLUTEOS 0.50", "ADUTORES 0.50");
+		assertThat(repository.findBySlug("Barbell_Deadlift").orElseThrow().getGrupoMuscular()).isEqualTo(GrupoMuscular.GLUTEOS);
+		assertThat(repository.findBySlug("Leg_Extensions").orElseThrow().getSecundarios()).isEmpty();
+		// Reimportar sem mudanca nao troca a lista (nada a apagar e regravar).
+		var antes = agachamento.getSecundarios();
+		importador.importar();
+		assertThat(repository.findBySlug("Barbell_Squat").orElseThrow().getSecundarios()).isSameAs(antes);
+	}
 }

@@ -2,7 +2,9 @@ package com.trainingapp.api.model;
 
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.enums.GrupoMuscular;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -10,14 +12,20 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -51,6 +59,13 @@ public class Exercicio {
 	/** Demanda fisica, 1 a 3 estrelas: define o XP base da serie (Regras.xpBase). */
 	@Column(nullable = false)
 	private int tier = 2;
+
+	/** Ate 2 grupos alem do principal, do que mais trabalha ao que menos (api#53). Uma consulta carrega os da lista. */
+	@ElementCollection(fetch = FetchType.EAGER)
+	@Fetch(FetchMode.SUBSELECT)
+	@CollectionTable(name = "exercicio_grupo", joinColumns = @JoinColumn(name = "exercicio_id"))
+	@OrderColumn(name = "ordem")
+	private List<GrupoSecundario> secundarios = new ArrayList<>();
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Usuario usuario;
