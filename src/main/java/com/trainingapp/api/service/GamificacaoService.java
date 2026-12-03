@@ -5,6 +5,9 @@ import com.trainingapp.api.domain.Desafios;
 import com.trainingapp.api.domain.Regras;
 import com.trainingapp.api.domain.HistoricoDeTreinos;
 import com.trainingapp.api.domain.Blocos;
+import com.trainingapp.api.domain.Maestria;
+import com.trainingapp.api.dto.MaestriaResponse;
+import com.trainingapp.api.repository.SeriesDoExercicio;
 import com.trainingapp.api.security.UsuarioAtual;
 import com.trainingapp.api.dto.ConquistaResponse;
 import com.trainingapp.api.dto.DesafioResponse;
@@ -246,6 +249,12 @@ public class GamificacaoService {
 	@Transactional(readOnly = true)
 	public int nivel(Usuario usuario) {
 		return Regras.nivel(eventos.findByUsuarioId(usuario.getId()).stream().mapToLong(XpEvent::getPontos).sum());
+	}
+
+	@Transactional(readOnly = true)
+	public MaestriaResponse maestria() {
+		List<SeriesDoExercicio> feitos = sessoes.seriesPorExercicio(usuarioAtual.obter().getId());
+		return new MaestriaResponse(Maestria.grupos(feitos, LocalDate.now(relogio), relogio.getZone()), Maestria.exercicios(feitos));
 	}
 
 	@Transactional(readOnly = true)

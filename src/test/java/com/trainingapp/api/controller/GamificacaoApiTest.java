@@ -520,6 +520,35 @@ class GamificacaoApiTest {
 		mvc.perform(get("/api/gamificacao")).andExpect(jsonPath("$.xpTotal").value(0));
 	}
 
+	@Test
+	void maestriaContaSeriesConcluidasDeTreinosConcluidosComDropSetValendoUma() throws Exception {
+		concluir(3, "60");
+		Instant inicio = agora().plusSeconds(++deslocamento * 10L);
+		mvc.perform(put("/api/sessoes/" + UUID.randomUUID()).contentType(MediaType.APPLICATION_JSON)
+				.content(corpo("CONCLUIDA", inicio, inicio.plusSeconds(60), 3, "60")
+						.replaceFirst("\"concluida\":true}\\]", "\"concluida\":true,\"tipo\":\"DROP\"}]")))
+				.andExpect(status().isOk());
+		inicio = agora().plusSeconds(++deslocamento * 10L);
+		mvc.perform(put("/api/sessoes/" + UUID.randomUUID()).contentType(MediaType.APPLICATION_JSON)
+				.content(corpo("ABANDONADA", inicio, inicio.plusSeconds(60), 5, "60"))).andExpect(status().isOk());
+
+		mvc.perform(get("/api/maestria"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.grupos.length()").value(18))
+				.andExpect(jsonPath("$.grupos[0].grupo").value("PEITO"))
+				.andExpect(jsonPath("$.grupos[0].series").value(5))
+				.andExpect(jsonPath("$.grupos[0].nivel").value(1))
+				.andExpect(jsonPath("$.grupos[0].seriesProximoNivel").value(29))
+				.andExpect(jsonPath("$.grupos[0].diasSemTreino").value(0))
+				.andExpect(jsonPath("$.grupos[1].grupo").value("COSTAS"))
+				.andExpect(jsonPath("$.grupos[1].diasSemTreino").doesNotExist())
+				.andExpect(jsonPath("$.exercicios.length()").value(1))
+				.andExpect(jsonPath("$.exercicios[0].exercicioId").value(supino))
+				.andExpect(jsonPath("$.exercicios[0].nome").value("Supino"))
+				.andExpect(jsonPath("$.exercicios[0].selo").doesNotExist())
+				.andExpect(jsonPath("$.exercicios[0].seriesProximoSelo").value(10));
+	}
+
 	private UUID emAndamento(int series, String carga) throws Exception {
 		Instant inicio = agora().plusSeconds(++deslocamento * 10L);
 		UUID id = UUID.randomUUID();

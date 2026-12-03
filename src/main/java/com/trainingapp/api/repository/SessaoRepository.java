@@ -82,6 +82,16 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			""")
 	List<ExercicioDoTreino> exerciciosDaConta(@Param("usuarioId") UUID usuarioId, @Param("atual") UUID atual);
 
+	// So a serie normal: o drop-set conta uma.
+	@Query("""
+			select new com.trainingapp.api.repository.SeriesDoExercicio(x.id, x.nome, x.grupoMuscular, count(r), max(s.finalizadaEm))
+			from SerieSessao r join r.exercicioSessao e join e.sessao s join e.exercicio x
+			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
+			  and r.concluida = true and r.tipo = com.trainingapp.api.model.enums.TipoSerie.NORMAL
+			group by x.id, x.nome, x.grupoMuscular
+			""")
+	List<SeriesDoExercicio> seriesPorExercicio(@Param("usuarioId") UUID usuarioId);
+
 	@Query("""
 			select e.sessao.id, e.id, r.ordem, r.tipo, r.concluida
 			from SerieSessao r join r.exercicioSessao e
