@@ -1,6 +1,7 @@
 package com.trainingapp.api.dto;
 
 import com.trainingapp.api.model.enums.FotoTipo;
+import com.trainingapp.api.model.enums.ModeloCorpo;
 import com.trainingapp.api.model.Usuario;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -16,10 +17,13 @@ public record PerfilResponse(String nome, String email,
 		@Schema(description = "Foto da conta Google; nula se a conta nunca entrou pelo Google")
 		String fotoGoogleUrl,
 		@Schema(description = "Código do tema escolhido", example = "escuro")
-		String tema) {
+		String tema,
+		@Schema(description = "Desenho do mapa do corpo")
+		ModeloCorpo modeloCorpo) {
 
 	public static PerfilResponse de(Usuario usuario, boolean feedbackAtivo) {
 		return new PerfilResponse(usuario.getNome(), usuario.getEmail(), usuario.getSenhaHash() != null, usuario.getLembretePesoDias(),
-				feedbackAtivo, usuario.getFotoTipo(), usuario.getFotoGoogleUrl(), usuario.getTema());
+				feedbackAtivo, usuario.getFotoTipo(), usuario.getFotoGoogleUrl(), usuario.getTema(),
+				usuario.getModeloCorpo());
 	}
 }

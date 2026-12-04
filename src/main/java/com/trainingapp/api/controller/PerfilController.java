@@ -3,6 +3,7 @@ package com.trainingapp.api.controller;
 import com.trainingapp.api.exception.RegraDeNegocioException;
 import com.trainingapp.api.dto.PerfilRequest;
 import com.trainingapp.api.dto.PerfilResponse;
+import com.trainingapp.api.dto.ModeloCorpoRequest;
 import com.trainingapp.api.dto.TemaRequest;
 import com.trainingapp.api.model.FotoPerfil;
 import com.trainingapp.api.model.Usuario;
@@ -84,6 +85,15 @@ public class PerfilController {
 			throw new RegraDeNegocioException("Tema ainda nao liberado para o seu nivel");
 		}
 		usuario.setTema(request.tema());
+		return PerfilResponse.de(repository.save(usuario), feedback.ativo());
+	}
+
+	@PutMapping("/modelo-corpo")
+	@Transactional
+	@Operation(summary = "Escolhe o desenho do mapa do corpo", description = "Masculino ou feminino; acompanha a conta em qualquer aparelho.")
+	public PerfilResponse escolherModeloCorpo(@Valid @RequestBody ModeloCorpoRequest request) {
+		Usuario usuario = usuarioAtual.obter();
+		usuario.setModeloCorpo(request.modeloCorpo());
 		return PerfilResponse.de(repository.save(usuario), feedback.ativo());
 	}
 

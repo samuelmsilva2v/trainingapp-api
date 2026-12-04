@@ -83,6 +83,17 @@ class PerfilApiTest {
 	com.trainingapp.api.repository.UsuarioRepository usuarios;
 
 	@Test
+	void modeloDoCorpoComecaMasculinoEFicaNaConta() throws Exception {
+		mvc.perform(get("/api/perfil")).andExpect(jsonPath("$.modeloCorpo").value("MASCULINO"));
+		mvc.perform(put("/api/perfil/modelo-corpo").contentType(MediaType.APPLICATION_JSON).content("{\"modeloCorpo\":\"FEMININO\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.modeloCorpo").value("FEMININO"));
+		mvc.perform(get("/api/perfil")).andExpect(jsonPath("$.modeloCorpo").value("FEMININO"));
+		mvc.perform(put("/api/perfil/modelo-corpo").contentType(MediaType.APPLICATION_JSON).content("{\"modeloCorpo\":\"OUTRO\"}"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
 	void temaLivreFicaNaConta() throws Exception {
 		mvc.perform(get("/api/perfil")).andExpect(jsonPath("$.tema").isEmpty());
 		mvc.perform(put("/api/perfil/tema").contentType(MediaType.APPLICATION_JSON).content("{\"tema\":\"claro\"}"))
