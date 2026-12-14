@@ -546,7 +546,18 @@ class GamificacaoApiTest {
 				.andExpect(jsonPath("$.exercicios[0].exercicioId").value(supino))
 				.andExpect(jsonPath("$.exercicios[0].nome").value("Supino"))
 				.andExpect(jsonPath("$.exercicios[0].selo").doesNotExist())
-				.andExpect(jsonPath("$.exercicios[0].seriesProximoSelo").value(10));
+				.andExpect(jsonPath("$.exercicios[0].seriesProximoSelo").value(10))
+				.andExpect(jsonPath("$.exercicios[0].periodo.series").value(5))
+				.andExpect(jsonPath("$.exercicios[0].periodo.cargaMaxima").value(60))
+				.andExpect(jsonPath("$.exercicios[0].periodo.ultimaCarga").value(60))
+				.andExpect(jsonPath("$.exercicios[0].periodo.pesoCorporal").value(false));
+
+		LocalDate amanha = LocalDate.now(relogio).plusDays(1);
+		mvc.perform(get("/api/maestria").param("de", amanha.toString()))
+				.andExpect(jsonPath("$.exercicios[0].series").value(5))
+				.andExpect(jsonPath("$.exercicios[0].periodo").doesNotExist());
+		mvc.perform(get("/api/maestria").param("de", amanha.toString()).param("ate", amanha.minusDays(2).toString()))
+				.andExpect(status().isUnprocessableEntity());
 	}
 
 	@Test

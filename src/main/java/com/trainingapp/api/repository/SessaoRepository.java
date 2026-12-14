@@ -92,6 +92,16 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			""")
 	List<SeriesDoExercicio> seriesPorExercicio(@Param("usuarioId") UUID usuarioId);
 
+	// Por treino, para o periodo da visao Corpo (filtrado em memoria) e as cargas; so a serie normal, como acima.
+	@Query("""
+			select new com.trainingapp.api.repository.SeriesDoTreino(x.id, x.equipamento, s.finalizadaEm, count(r), max(r.carga), max(r.reps))
+			from SerieSessao r join r.exercicioSessao e join e.sessao s join e.exercicio x
+			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
+			  and r.concluida = true and r.tipo = com.trainingapp.api.model.enums.TipoSerie.NORMAL
+			group by s.id, s.finalizadaEm, x.id, x.equipamento
+			""")
+	List<SeriesDoTreino> seriesPorTreino(@Param("usuarioId") UUID usuarioId);
+
 	@Query("""
 			select e.sessao.id, e.id, r.ordem, r.tipo, r.concluida
 			from SerieSessao r join r.exercicioSessao e

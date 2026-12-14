@@ -7,6 +7,7 @@ import com.trainingapp.api.domain.HistoricoDeTreinos;
 import com.trainingapp.api.domain.Blocos;
 import com.trainingapp.api.domain.Maestria;
 import com.trainingapp.api.dto.MaestriaResponse;
+import com.trainingapp.api.exception.RegraDeNegocioException;
 import com.trainingapp.api.repository.SeriesDoExercicio;
 import com.trainingapp.api.security.UsuarioAtual;
 import com.trainingapp.api.dto.ConquistaResponse;
@@ -257,13 +258,17 @@ public class GamificacaoService {
 	}
 
 	@Transactional(readOnly = true)
-	public MaestriaResponse maestria() {
-		List<SeriesDoExercicio> feitos = sessoes.seriesPorExercicio(usuarioAtual.obter().getId());
+	public MaestriaResponse maestria(LocalDate de, LocalDate ate) {
+		if (de != null && ate != null && de.isAfter(ate)) {
+			throw new RegraDeNegocioException("O início do período deve ser antes do fim.");
+		}
+		UUID usuarioId = usuarioAtual.obter().getId();
+		List<SeriesDoExercicio> feitos = sessoes.seriesPorExercicio(usuarioId);
 		Map<UUID, List<Maestria.Secundario>> secundarios = exercicios.findAllById(feitos.stream().map(SeriesDoExercicio::exercicioId).toList())
 				.stream().collect(Collectors.toMap(Exercicio::getId, e -> e.getSecundarios().stream()
 						.map(s -> new Maestria.Secundario(s.getGrupo(), s.getPeso().doubleValue())).toList()));
 		return new MaestriaResponse(Maestria.grupos(feitos, secundarios, LocalDate.now(relogio), relogio.getZone()),
-				Maestria.exercicios(feitos, secundarios));
+				Maestria.exercicios(feitos, secundarios, Maestria.noPeriodo(sessoes.seriesPorTreino(usuarioId), de, ate, relogio.getZone())));
 	}
 
 	@Transactional(readOnly = true)
