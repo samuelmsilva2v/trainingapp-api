@@ -92,19 +92,57 @@ public class GamificacaoService {
 	}
 
 	private List<XpEvent> desafiosNovos(Sessao sessao, LocalDate dia, List<XpEvent> todos) {
-		Set<LocalDate> dias = diasDeTreino(todos);
-		int recordes = recordesNaSemana(todos, dia);
+		Desafios.Semana semana = semana(sessao.getUsuario().getId(), sessao, dia, todos);
 		Set<String> creditados = codigosCreditados(todos);
 		List<XpEvent> novos = new ArrayList<>();
-		for (Desafios.Desafio d : Desafios.TODOS) {
+		for (Desafios.Desafio d : Desafios.daSemana(sessao.getUsuario().getId(), dia)) {
 			String codigo = Desafios.codigo(d, dia);
-			if (Desafios.progresso(d, dias, recordes, dia) >= d.meta() && creditados.add(codigo)) {
+			if (Desafios.progresso(d, semana, dia) >= d.meta() && creditados.add(codigo)) {
 				XpEvent e = evento(sessao.getUsuario(), sessao, TipoXp.DESAFIO, d.xp(), null, dia);
 				e.setCodigo(codigo);
 				novos.add(e);
 			}
 		}
 		return novos;
+	}
+
+	/** Os treinos validos da semana de {@code dia}; {@code atual} e o treino sendo concluido (ou nulo), que ainda pode nao estar gravado. */
+	private Desafios.Semana semana(UUID usuarioId, Sessao atual, LocalDate dia, List<XpEvent> todos) {
+		Set<UUID> validos = sessoesDaSemana(todos, TipoXp.SERIES, dia);
+		List<Sessao> treinos = new ArrayList<>(sessoes.findAllById(validos.stream().filter(id -> atual == null || !id.equals(atual.getId())).toList()));
+		if (atual != null && validos.contains(atual.getId())) {
+			treinos.add(atual);
+		}
+		Instant agora = relogio.instant();
+		List<Desafios.Treino> resumidos = treinos.stream()
+				.map(s -> Desafios.Treino.de(s, s.getFinalizadaEm() == null ? agora : s.getFinalizadaEm())).toList();
+
+		// Exercicio novo: a primeira vez dele (em qualquer treino concluido) cai nesta semana, num treino valido dela.
+		UUID idAtual = atual == null ? SEM_TREINO_ATUAL : atual.getId();
+		java.util.Map<UUID, LocalDate> diaDoTreino = new java.util.HashMap<>();
+		sessoes.treinosDaConta(usuarioId, idAtual)
+				.forEach(t -> diaDoTreino.put(t.id(), t.finalizadaEm() == null ? dia : diaDoTreino(t.finalizadaEm())));
+		java.util.Map<UUID, LocalDate> primeiraVez = new java.util.HashMap<>();
+		Set<UUID> daSemana = new HashSet<>();
+		for (var e : sessoes.exerciciosDaConta(usuarioId, idAtual)) {
+			LocalDate d = diaDoTreino.get(e.sessaoId());
+			if (d != null) {
+				primeiraVez.merge(e.exercicioId(), d, (a, b) -> a.isBefore(b) ? a : b);
+			}
+			if (validos.contains(e.sessaoId())) {
+				daSemana.add(e.exercicioId());
+			}
+		}
+		int novos = (int) daSemana.stream().filter(x -> !primeiraVez.getOrDefault(x, dia).isBefore(Desafios.inicioDaSemana(dia))).count();
+
+		return new Desafios.Semana(diasDeTreino(todos), recordesNaSemana(todos, dia), sessoesDaSemana(todos, TipoXp.PROGRESSO, dia).size(),
+				novos, resumidos);
+	}
+
+	private static Set<UUID> sessoesDaSemana(List<XpEvent> todos, TipoXp tipo, LocalDate dia) {
+		return todos.stream().filter(e -> e.getTipo() == tipo && e.getSessaoId() != null && Desafios.naSemana(e.getDia(), dia))
+				.collect(Collectors.groupingBy(XpEvent::getSessaoId, Collectors.summingInt(XpEvent::getPontos)))
+				.entrySet().stream().filter(x -> x.getValue() > 0).map(java.util.Map.Entry::getKey).collect(Collectors.toSet());
 	}
 
 	private static int recordesNaSemana(List<XpEvent> todos, LocalDate dia) {
@@ -289,11 +327,11 @@ public class GamificacaoService {
 								c.meta(), c.oculta()))
 				.toList();
 
-		int recordesSemana = recordesNaSemana(todos, hoje);
-		List<DesafioResponse> desafios = Desafios.TODOS.stream()
+		Desafios.Semana semana = semana(usuario.getId(), null, hoje, todos);
+		List<DesafioResponse> desafios = Desafios.daSemana(usuario.getId(), hoje).stream()
 				.map(d -> {
-					int progresso = Desafios.progresso(d, dias, recordesSemana, hoje);
-					return new DesafioResponse(d.codigo(), d.nome(), progresso, d.meta(), d.xp(),
+					int progresso = Desafios.progresso(d, semana, hoje);
+					return new DesafioResponse(d.codigo(), d.nome(), d.dificuldade(), progresso, d.meta(), d.unidade(), d.xp(),
 							progresso >= d.meta() || creditadas.contains(Desafios.codigo(d, hoje)));
 				})
 				.toList();
