@@ -1,5 +1,6 @@
 package com.trainingapp.api.service;
 
+import com.trainingapp.api.domain.Alvos;
 import com.trainingapp.api.domain.Blocos;
 import com.trainingapp.api.security.UsuarioAtual;
 import com.trainingapp.api.exception.RecursoNaoEncontradoException;
@@ -14,6 +15,7 @@ import com.trainingapp.api.dto.SessaoResponse;
 import com.trainingapp.api.dto.SessaoResumoResponse;
 import com.trainingapp.api.model.enums.EstadoSessao;
 import com.trainingapp.api.model.Exercicio;
+import com.trainingapp.api.model.ExercicioPlano;
 import com.trainingapp.api.model.ExercicioSessao;
 import com.trainingapp.api.model.Plano;
 import com.trainingapp.api.model.SerieSessao;
@@ -25,6 +27,7 @@ import com.trainingapp.api.repository.SessaoRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -176,13 +179,39 @@ public class SessaoService {
 
 		if (concluindo && request.planoId() != null) {
 			planos.findByIdAndUsuarioId(request.planoId(), usuario.getId())
-					.ifPresent(plano -> plano.avancarApos(request.diaOrdem()));
+					.ifPresent(plano -> {
+						plano.avancarApos(request.diaOrdem());
+						subirAlvos(plano, sessao);
+					});
 		}
 		Sessao salva = sessoes.saveAndFlush(sessao);
 		if (concluindo) {
 			gamificacao.registrarSessaoConcluida(salva);
 		}
 		return resposta(salva);
+	}
+
+	/**
+	 * Sobe a carga alvo do plano pela dupla progressao ({@link Alvos}). So mexe no item de onde o exercicio veio, se ainda
+	 * e o mesmo exercicio com o mesmo alvo do inicio do treino (troca ou edicao do plano no meio do treino ficam de fora).
+	 */
+	private void subirAlvos(Plano plano, Sessao sessao) {
+		if (sessao.getDiaOrdem() < 0 || sessao.getDiaOrdem() >= plano.getDias().size()) {
+			return;
+		}
+		List<ExercicioPlano> itens = plano.getDias().get(sessao.getDiaOrdem()).getExercicios();
+		for (ExercicioSessao ex : sessao.getExercicios()) {
+			Integer p = ex.getPosicaoPlano();
+			if (p == null || p < 0 || p >= itens.size()) {
+				continue;
+			}
+			ExercicioPlano item = itens.get(p);
+			BigDecimal novo = Alvos.novo(ex);
+			if (novo != null && item.getExercicio().getId().equals(ex.getExercicio().getId())
+					&& item.getCargaAlvo() != null && item.getCargaAlvo().compareTo(ex.getMetaCarga()) == 0) {
+				item.setCargaAlvo(novo);
+			}
+		}
 	}
 
 	private SessaoResponse resposta(Sessao sessao) {

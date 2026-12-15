@@ -398,6 +398,23 @@ class SessaoApiTest {
 				.andExpect(jsonPath("$[0].series[1].carga").value(45));
 	}
 
+	@Test
+	void concluirComOMaximoDaFaixaSobeOAlvoDoItemDoPlanoParaOProximoMultiploDe5() throws Exception {
+		Instant inicio = agora();
+		UUID sessao = UUID.randomUUID();
+		String corpo = corpo(sessao, UUID.randomUUID(), "CONCLUIDA", inicio, inicio.plusSeconds(60), inicio.plusSeconds(60),
+				UUID.fromString(exercicio), serie(UUID.randomUUID(), 12, "60", true), serie(UUID.randomUUID(), 12, "60", true),
+				serie(UUID.randomUUID(), 12, "62.5", true)).replace("\"posicaoPlano\":1", "\"posicaoPlano\":0");
+		mvc.perform(put("/api/sessoes/" + sessao).contentType(MediaType.APPLICATION_JSON).content(corpo))
+				.andExpect(status().isOk());
+
+		mvc.perform(get("/api/planos/" + plano))
+				.andExpect(jsonPath("$.dias[0].exercicios[0].cargaAlvo").value(65))
+				.andExpect(jsonPath("$.dias[1].exercicios[0].cargaAlvo").value(60));
+		// O treino guarda o alvo de quando foi feito.
+		mvc.perform(get("/api/sessoes/" + sessao)).andExpect(jsonPath("$.exercicios[0].metaCarga").value(60));
+	}
+
 	private void concluir(UUID sessao, int diaOrdem, String diaNome) throws Exception {
 		Instant inicio = agora();
 		mvc.perform(put("/api/sessoes/" + sessao).contentType(MediaType.APPLICATION_JSON)
