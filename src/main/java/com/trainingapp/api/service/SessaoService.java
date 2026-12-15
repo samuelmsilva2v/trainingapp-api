@@ -120,10 +120,15 @@ public class SessaoService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<AnteriorResponse> anteriores(List<UUID> exercicioIds) {
+	public List<AnteriorResponse> anteriores(List<UUID> exercicioIds, UUID planoId) {
 		UUID usuarioId = usuarioAtual.obter().getId();
+		// O mesmo exercício pode ter metas diferentes em outro plano: prefere o último treino do plano, senão o de qualquer um.
 		return exercicioIds.stream().distinct()
-				.flatMap(id -> sessoes.ocorrenciasConcluidas(usuarioId, id, PageRequest.of(0, 1)).stream())
+				.flatMap(id -> (planoId == null ? List.<ExercicioSessao>of()
+						: sessoes.ocorrenciasConcluidasNoPlano(usuarioId, id, planoId, PageRequest.of(0, 1))).stream()
+						.findFirst()
+						.or(() -> sessoes.ocorrenciasConcluidas(usuarioId, id, PageRequest.of(0, 1)).stream().findFirst())
+						.stream())
 				.map(AnteriorResponse::de)
 				.toList();
 	}

@@ -69,10 +69,12 @@ public class SessaoController {
 
 	@GetMapping("/sessoes/anteriores")
 	@Operation(summary = "Último treino de cada exercício", description = "Séries concluídas da última vez em que cada exercício "
-			+ "foi feito; servem de valores iniciais da sessão.")
+			+ "foi feito (de preferência no plano informado); servem de valores iniciais da sessão.")
 	public List<AnteriorResponse> anteriores(
-			@Parameter(description = "Ids dos exercícios, até 30") @RequestParam @Size(max = 30) List<UUID> exercicioIds) {
-		return service.anteriores(exercicioIds);
+			@Parameter(description = "Ids dos exercícios, até 30") @RequestParam @Size(max = 30) List<UUID> exercicioIds,
+			@Parameter(description = "Plano do treino; sem treino do exercício nele, vale o último de qualquer plano")
+			@RequestParam(required = false) UUID planoId) {
+		return service.anteriores(exercicioIds, planoId);
 	}
 
 	@GetMapping("/sessoes/{id}")

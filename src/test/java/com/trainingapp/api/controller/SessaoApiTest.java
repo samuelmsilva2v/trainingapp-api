@@ -101,6 +101,27 @@ class SessaoApiTest {
 	}
 
 	@Test
+	void anterioresPreferemOUltimoTreinoDoPlanoInformado() throws Exception {
+		Instant antigo = agora().minus(3, ChronoUnit.HOURS);
+		salvar(UUID.randomUUID(), "CONCLUIDA", antigo, antigo.plusSeconds(60), serie(UUID.randomUUID(), 10, "50", true))
+				.andExpect(status().isOk());
+		String meuPlano = plano;
+		plano = UUID.randomUUID().toString(); // o mesmo exercício feito depois em outro plano
+		Instant recente = agora().minus(1, ChronoUnit.HOURS);
+		salvar(UUID.randomUUID(), "CONCLUIDA", recente, recente.plusSeconds(60), serie(UUID.randomUUID(), 6, "70", true))
+				.andExpect(status().isOk());
+
+		mvc.perform(get("/api/sessoes/anteriores").param("exercicioIds", exercicio).param("planoId", meuPlano))
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].series[0].reps").value(10));
+		// Plano sem treino desse exercício: vale o último de qualquer plano.
+		mvc.perform(get("/api/sessoes/anteriores").param("exercicioIds", exercicio).param("planoId", UUID.randomUUID().toString()))
+				.andExpect(jsonPath("$[0].series[0].reps").value(6));
+		mvc.perform(get("/api/sessoes/anteriores").param("exercicioIds", exercicio))
+				.andExpect(jsonPath("$[0].series[0].reps").value(6));
+	}
+
+	@Test
 	void historicoNaoFazUmaQueryPorTreino() throws Exception {
 		for (int i = 0; i < 10; i++) {
 			concluir(UUID.randomUUID(), 0, "Treino A");
