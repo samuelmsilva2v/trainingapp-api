@@ -102,7 +102,7 @@ Sem o perfil `dev`, valem os padrões de produção de `application.properties`:
 
 ## Deploy (VM com Docker)
 
-Uma VM Linux só, com três contêineres (`compose.prod.yaml`): **Caddy** (HTTPS automático com Let's Encrypt; passa `/api/*` para a API, serve as páginas dos links dos e-mails, `publico/confirmar-email.html` e `publico/redefinir-senha.html`, e responde 404 no resto), a **API** e o **Postgres** (volume `dados`). Só o Caddy expõe portas (80 e 443).
+Uma VM Linux só, com três contêineres (`compose.prod.yaml`): **Caddy** (HTTPS automático com Let's Encrypt; passa `/api/*` para a API, serve as páginas dos links dos e-mails, `publico/confirmar-email.html` e `publico/redefinir-senha.html`, e a do link de plano compartilhado, `publico/compartilhado.html` em `/compartilhado/<token>`, e responde 404 no resto), a **API** e o **Postgres** (volume `dados`). Só o Caddy expõe portas (80 e 443).
 
 1. **VM:** qualquer Linux com Docker (`curl -fsSL https://get.docker.com | sh`) e 2 GB de RAM ou mais para compilar ali (o build do Maven pede memória). Abra as portas 80 e 443 no firewall do provedor (na Oracle Cloud também na *Security List* da VCN e no `iptables` da imagem).
 2. **Domínio:** crie um subdomínio gratuito em [duckdns.org](https://www.duckdns.org) (ex.: `treino.duckdns.org`) apontando para o IP público da VM, ou use um domínio seu com um registro A.

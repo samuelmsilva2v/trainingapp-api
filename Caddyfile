@@ -19,6 +19,15 @@
 		file_server
 	}
 
+	# Link de plano compartilhado: a página manda abrir o app (ou baixar o APK). O token é validado no app e na API.
+	@compartilhado path_regexp ^/compartilhado/[A-Za-z0-9_-]+/?$
+	handle @compartilhado {
+		root * /srv/publico
+		rewrite * /compartilhado.html
+		header Cache-Control no-cache
+		file_server
+	}
+
 	handle {
 		respond 404
 	}

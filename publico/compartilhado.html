@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Plano de treino compartilhado · TrainingApp</title>
+<style>
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+         background: #0b0c10; color: #e6e8eb; font: 16px/1.5 system-ui, sans-serif; }
+  main { width: 100%; max-width: 360px; text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  .marca { color: #d4ff00; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 24px; }
+  .botao { display: block; margin-top: 24px; padding: 14px; border-radius: 12px; background: #d4ff00; color: #0b0c10;
+           font-weight: 700; text-decoration: none; }
+  .suave { color: #a9aeb5; font-size: 14px; margin-top: 24px; }
+  .suave a { color: #d4ff00; }
+  .erro { color: #ff8a80; }
+</style>
+</head>
+<body>
+<main>
+  <p class="marca">TRAININGAPP</p>
+  <h1>Plano de treino compartilhado</h1>
+  <p id="texto">Abra no app TrainingApp para ver o plano e salvá-lo na sua conta.</p>
+  <a id="abrir" class="botao" href="#">Abrir no TrainingApp</a>
+  <p class="suave">Ainda não tem o app? <a id="baixar" href="https://github.com/samuelmsilva2v/trainingapp-web/releases/latest">Baixe o APK para Android</a>, instale e toque de novo em "Abrir no TrainingApp".</p>
+</main>
+<script>
+  // O domínio só serve a API e estas páginas; o plano abre no app (web#56). Sem App Links, o Chrome do Android abre o app
+  // pelo link intent:// (esquema do app + pacote) e, sem o app instalado, cai no download do APK.
+  const PACOTE = 'io.github.samuelmsilva2v.trainingapp';
+  const DOWNLOAD = document.getElementById('baixar').href;
+  const token = (/^\/compartilhado\/([A-Za-z0-9_-]{1,64})\/?$/.exec(location.pathname) || [])[1];
+  const abrir = document.getElementById('abrir');
+  if (!token) {
+    abrir.hidden = true;
+    const texto = document.getElementById('texto');
+    texto.textContent = 'Este link está incompleto. Peça a quem compartilhou para enviar de novo.';
+    texto.className = 'erro';
+  } else if (/Android/i.test(navigator.userAgent)) {
+    abrir.href = 'intent://compartilhado/' + token + '#Intent;scheme=' + PACOTE + ';package=' + PACOTE
+      + ';S.browser_fallback_url=' + encodeURIComponent(DOWNLOAD) + ';end';
+  } else {
+    // Fora do Android não há app para abrir: o botão leva ao download.
+    abrir.href = DOWNLOAD;
+    abrir.textContent = 'Baixar o app para Android';
+  }
+</script>
+</body>
+</html>
