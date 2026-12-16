@@ -164,12 +164,12 @@ class PerfilApiTest {
 	}
 
 	@Test
-	void recusaFotoComMaisDe5Mb() throws Exception {
-		byte[] grande = new byte[5 * 1024 * 1024 + 1];
+	void recusaFotoComMaisDe1Mb() throws Exception {
+		byte[] grande = new byte[1_000_001];
 		System.arraycopy(JPEG, 0, grande, 0, JPEG.length);
 		mvc.perform(put("/api/perfil/foto").contentType(MediaType.IMAGE_JPEG).content(grande)).andExpect(status().isBadRequest());
 
-		byte[] noLimite = new byte[5 * 1024 * 1024];
+		byte[] noLimite = new byte[1_000_000];
 		System.arraycopy(JPEG, 0, noLimite, 0, JPEG.length);
 		mvc.perform(put("/api/perfil/foto").contentType(MediaType.IMAGE_JPEG).content(noLimite)).andExpect(status().isOk());
 	}

@@ -17,7 +17,8 @@ import java.time.Instant;
 @Transactional
 public class FotosDePerfil {
 
-	static final int TAMANHO_MAXIMO = 5 * 1024 * 1024;
+	/** O mesmo teto que o Caddy põe em /api/* (`max_size 1MB`, 10^6 bytes); o app manda um JPEG bem menor. */
+	static final int TAMANHO_MAXIMO = 1_000_000;
 
 	private final FotoPerfilRepository fotos;
 	private final Clock relogio;
@@ -29,7 +30,7 @@ public class FotosDePerfil {
 
 	public void salvar(Usuario usuario, byte[] bytes) {
 		if (bytes == null || bytes.length == 0 || bytes.length > TAMANHO_MAXIMO) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A foto precisa ter até 5 MB");
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A foto precisa ter até 1 MB");
 		}
 		String tipo = formato(bytes);
 		if (tipo == null) {

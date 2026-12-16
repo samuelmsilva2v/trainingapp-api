@@ -209,19 +209,10 @@ class SessaoApiTest {
 	}
 
 	@Test
-	void pularAvancaARotacaoSemRegistrarTreino() throws Exception {
-		mvc.perform(post("/api/hoje/pular"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.proximoDia.nome").value("Treino B"));
-		mvc.perform(get("/api/sessoes")).andExpect(jsonPath("$.length()").value(0));
-	}
-
-	@Test
-	void naoPulaComTreinoEmAndamento() throws Exception {
+	void naoTrocaODiaComTreinoEmAndamento() throws Exception {
 		salvar(UUID.randomUUID(), "EM_ANDAMENTO", agora(), null, serie(UUID.randomUUID(), null, null, false))
 				.andExpect(status().isOk());
 
-		mvc.perform(post("/api/hoje/pular")).andExpect(status().isUnprocessableContent());
 		escolherDia("1").andExpect(status().isUnprocessableContent());
 	}
 
@@ -436,13 +427,13 @@ class SessaoApiTest {
 	@Test
 	void doisDropsNaoValemPorDuasSeriesNoMinimoDoTreino() throws Exception {
 		ZonedDateTime agora = ZonedDateTime.now();
-		// shortcut: em 1 e 2 de janeiro o meio-dia recente pode liberar "Ano novo"; travar o Clock se isso incomodar.
 		ZonedDateTime meioDia = agora.with(LocalTime.NOON);
 		Instant inicio = (meioDia.plusMinutes(1).isAfter(agora) ? meioDia.minusDays(1) : meioDia).toInstant();
 		salvar(UUID.randomUUID(), "CONCLUIDA", inicio, inicio.plusSeconds(60), serie(UUID.randomUUID(), 10, "60", true),
 				drop(UUID.randomUUID(), 8, "50", true), drop(UUID.randomUUID(), 6, "40", true))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.xpGanho").value(0));
+				// xpSeries, não xpGanho: em 1º de janeiro o treino libera a conquista "Ano novo", que tem XP próprio.
+				.andExpect(jsonPath("$.xpSeries").value(0));
 	}
 
 	@Test

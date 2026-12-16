@@ -103,15 +103,6 @@ public class AuthController {
 		auth.sair(corpo == null ? null : corpo.refresh());
 	}
 
-	@PostMapping("/sair-todos")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	@Operation(summary = "Sai de todos os aparelhos", description = "Revoga todos os refresh tokens do usuário.")
-	@ApiResponse(responseCode = "204", description = "Saiu de todos")
-	@SecurityRequirement(name = OpenApiConfig.BEARER)
-	public void sairDeTodos() {
-		auth.sairDeTodosOsAparelhos();
-	}
-
 	@PostMapping("/esqueci-senha")
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	@Operation(summary = "Pede o link para redefinir a senha", description = "Responde 202 exista ou não a conta.")

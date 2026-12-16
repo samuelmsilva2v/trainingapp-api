@@ -27,7 +27,7 @@ class OpenApiTest {
 				.andExpect(jsonPath("$.components.securitySchemes.bearer.scheme").value("bearer"))
 				.andExpect(jsonPath("$.tags[*].name", hasItem("Planos")))
 				.andExpect(jsonPath("$.paths['/api/planos'].get.security[0].bearer").exists())
-				.andExpect(jsonPath("$.paths['/api/auth/sair-todos'].post.security[0].bearer").exists())
+				.andExpect(jsonPath("$.paths['/api/auth/trocar-senha'].post.security[0].bearer").exists())
 				.andExpect(jsonPath("$.paths['/api/auth/login'].post.security").doesNotExist())
 				.andExpect(jsonPath("$.paths['/api/planos/{id}'].get.responses['200'].content['application/json'].schema['$ref']")
 						.value("#/components/schemas/PlanoResponse"))

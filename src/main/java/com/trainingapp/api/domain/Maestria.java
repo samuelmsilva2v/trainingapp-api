@@ -20,7 +20,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Nível por grupo muscular e selo por exercício, contados em séries concluídas (api#53). A série vale 1 para o grupo
+ * Séries concluídas por grupo muscular e por exercício (api#53; o nível do grupo e o selo do exercício saíram em 2026-12-15). A série vale 1 para o grupo
  * principal do exercício e o peso do secundário (0,5 ou 0,25) para cada um dos outros: contagem fracionada.
  */
 public final class Maestria {
@@ -31,16 +31,6 @@ public final class Maestria {
 	/** Secundário com peso a partir do qual o grupo conta como treinado na frequência (zera os dias sem treino). */
 	static final double PESO_FREQUENCIA = 0.5;
 
-	public enum Selo {
-		BRONZE(10), PRATA(50), OURO(150), PLATINA(400);
-
-		public final int series;
-
-		Selo(int series) {
-			this.series = series;
-		}
-	}
-
 	@Schema(name = "MaestriaSecundario", description = "Grupo que o exercício também trabalha, com o peso da série")
 	public record Secundario(GrupoMuscular grupo, double peso) {
 	}
@@ -49,9 +39,6 @@ public final class Maestria {
 	public record Grupo(
 			GrupoMuscular grupo,
 			@Schema(description = "Séries do grupo: 1 por série como principal, o peso (0,5 ou 0,25) como secundário") double series,
-			int nivel,
-			@Schema(description = "Séries em que o nível atual começou") long seriesInicioNivel,
-			@Schema(description = "Séries para o próximo nível") long seriesProximoNivel,
 			@Schema(description = "Dias desde o último treino com o grupo (principal ou secundário de 0,5); nulo = nunca treinado") Integer diasSemTreino) {
 	}
 
@@ -62,8 +49,6 @@ public final class Maestria {
 			GrupoMuscular grupo,
 			@Schema(description = "Grupos que ele também trabalha, do que mais trabalha ao que menos") List<Secundario> secundarios,
 			long series,
-			@Schema(description = "Nulo antes do bronze") Selo selo,
-			@Schema(description = "Séries para o próximo selo; nulo na platina") Integer seriesProximoSelo,
 			@Schema(description = "Séries e cargas no período pedido; nulo se não foi feito nele") NoPeriodo periodo) {
 	}
 
@@ -102,29 +87,6 @@ public final class Maestria {
 		return resultado;
 	}
 
-	/** Curva do nível da conta dividida por 10: 10 x n^1,5 séries (nível 2 em 29, 5 em 112, 10 em 317). */
-	static long seriesParaNivel(int nivel) {
-		return nivel <= 1 ? 0 : (long) Math.ceil(10 * Math.pow(nivel, 1.5));
-	}
-
-	static int nivel(double series) {
-		int nivel = 1;
-		while (seriesParaNivel(nivel + 1) <= series) {
-			nivel++;
-		}
-		return nivel;
-	}
-
-	static Selo selo(long series) {
-		Selo atual = null;
-		for (Selo s : Selo.values()) {
-			if (series >= s.series) {
-				atual = s;
-			}
-		}
-		return atual;
-	}
-
 	/** Os 18 grupos, na ordem do enum, mesmo os nunca treinados. {@code secundarios}: por id de exercício. */
 	public static List<Grupo> grupos(List<SeriesDoExercicio> exercicios, Map<UUID, List<Secundario>> secundarios, LocalDate hoje,
 			ZoneId fuso) {
@@ -144,19 +106,16 @@ public final class Maestria {
 		return Arrays.stream(GrupoMuscular.values()).map(g -> {
 			double total = series.getOrDefault(g, 0.0);
 			Integer dias = ultimo.containsKey(g) ? (int) ChronoUnit.DAYS.between(ultimo.get(g), hoje) : null;
-			int nivel = nivel(total);
-			return new Grupo(g, total, nivel, seriesParaNivel(nivel), seriesParaNivel(nivel + 1), dias);
+			return new Grupo(g, total, dias);
 		}).toList();
 	}
 
-	/** Só os exercícios com séries, do mais feito ao menos; o selo conta só as séries do próprio exercício, sempre do histórico todo. */
+	/** Só os exercícios com séries, do mais feito ao menos; as séries são do histórico todo. */
 	public static List<DoExercicio> exercicios(List<SeriesDoExercicio> exercicios, Map<UUID, List<Secundario>> secundarios,
 			Map<UUID, NoPeriodo> periodo) {
 		return exercicios.stream().sorted(Comparator.comparing(SeriesDoExercicio::series).reversed()).map(e -> {
-			Selo selo = selo(e.series());
-			Selo proximo = selo == null ? Selo.BRONZE : selo == Selo.PLATINA ? null : Selo.values()[selo.ordinal() + 1];
 			return new DoExercicio(e.exercicioId(), e.nome(), e.grupo(), secundarios.getOrDefault(e.exercicioId(), List.of()),
-					e.series(), selo, proximo == null ? null : proximo.series, periodo.get(e.exercicioId()));
+					e.series(), periodo.get(e.exercicioId()));
 		}).toList();
 	}
 }

@@ -30,7 +30,7 @@ public class MaestriaController {
 	@GetMapping
 	@Operation(summary = "Maestria por grupo muscular e por exercício",
 			description = "Séries concluídas em treinos concluídos (drop-set conta uma), só o grupo principal do exercício. "
-					+ "Nível do grupo em 10 × n^1,5 séries; selo do exercício em 10, 50, 150 e 400 (sempre do histórico todo). "
+					+ "As séries de cada exercício são do histórico todo. "
 					+ "`de` e `ate` (dias inclusivos, fuso da API) limitam só o `periodo` de cada exercício; 422 se `de` > `ate`.")
 	public MaestriaResponse maestria(
 			@Parameter(description = "Primeiro dia do período") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,

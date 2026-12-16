@@ -204,10 +204,6 @@ public class AuthService {
 		}
 	}
 
-	public void sairDeTodosOsAparelhos() {
-		refreshTokens.deleteByUsuarioId(usuarioAtual.obter().getId());
-	}
-
 	public void esqueciSenha(String emailInformado, String ip) {
 		limite.tentar("esqueci:" + ip);
 		usuarios.findByEmail(normalizar(emailInformado))

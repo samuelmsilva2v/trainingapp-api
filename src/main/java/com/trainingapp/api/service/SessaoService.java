@@ -86,13 +86,6 @@ public class SessaoService {
 		return new HojeResponse(plano.getId(), plano.getNome(), plano.getDias().size(), proximo, emAndamento);
 	}
 
-	/** Mantido para os APKs anteriores à escolha do dia (web#72). */
-	public HojeResponse pular() {
-		Plano plano = planoParaMudarODia();
-		plano.avancarApos(plano.indiceProximoDia());
-		return hoje();
-	}
-
 	public HojeResponse escolherProximoDia(int diaOrdem) {
 		Plano plano = planoParaMudarODia();
 		if (diaOrdem < 0 || diaOrdem >= plano.getDias().size()) {

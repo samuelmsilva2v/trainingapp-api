@@ -37,7 +37,7 @@ public class SegurancaConfig {
 				.cors(c -> c.configurationSource(cors(origens)))
 				.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(a -> a
-						.requestMatchers("/api/auth/sair-todos", "/api/auth/trocar-senha", "/api/auth/excluir-conta").authenticated()
+						.requestMatchers("/api/auth/trocar-senha", "/api/auth/excluir-conta").authenticated()
 						.requestMatchers("/api/auth/**").permitAll()
 						.requestMatchers("/api/**").authenticated()
 						.anyRequest().permitAll())

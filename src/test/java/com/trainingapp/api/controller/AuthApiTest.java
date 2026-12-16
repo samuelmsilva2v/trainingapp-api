@@ -233,7 +233,7 @@ class AuthApiTest {
 	}
 
 	@Test
-	void sairApagaSoOAparelhoESairDeTodosApagaTudo() throws Exception {
+	void sairApagaSoOAparelho() throws Exception {
 		criarContaConfirmada(EMAIL);
 		MvcResult a = login(EMAIL, SENHA).andReturn();
 		MvcResult b = login(EMAIL, SENHA).andReturn();
@@ -241,11 +241,6 @@ class AuthApiTest {
 		post("/api/auth/sair", "{\"refresh\":\"%s\"}".formatted(refresh(a))).andExpect(status().isNoContent());
 		renovar(refresh(a)).andExpect(status().isUnauthorized());
 		renovar(refresh(b)).andExpect(status().isOk());
-
-		mvc.perform(MockMvcRequestBuilders.post("/api/auth/sair-todos")).andExpect(status().isUnauthorized());
-		mvc.perform(MockMvcRequestBuilders.post("/api/auth/sair-todos").header(HttpHeaders.AUTHORIZATION, "Bearer " + acesso(b)))
-				.andExpect(status().isNoContent());
-		renovar(refresh(b)).andExpect(status().isUnauthorized());
 	}
 
 	@Test

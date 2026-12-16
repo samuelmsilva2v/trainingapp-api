@@ -110,8 +110,8 @@ public class PerfilController {
 
 	@PutMapping("/foto")
 	@Transactional
-	@Operation(summary = "Envia a foto de perfil", description = "Corpo com os bytes da imagem (JPEG, PNG ou WebP), até 5 MB.")
-	@ApiResponse(responseCode = "400", description = "Imagem vazia, acima de 5 MB ou em formato não aceito")
+	@Operation(summary = "Envia a foto de perfil", description = "Corpo com os bytes da imagem (JPEG, PNG ou WebP), até 1 MB.")
+	@ApiResponse(responseCode = "400", description = "Imagem vazia, acima de 1 MB ou em formato não aceito")
 	public PerfilResponse enviarFoto(@RequestBody byte[] imagem) {
 		Usuario usuario = usuarioAtual.obter();
 		fotos.salvar(usuario, imagem);
