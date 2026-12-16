@@ -9,7 +9,5 @@ public interface VerificadorGoogle {
 		}
 	}
 
-	Identidade verificarCodigo(String codigo);
-
 	Identidade verificarIdToken(String idToken);
 }

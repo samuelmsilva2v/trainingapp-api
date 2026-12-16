@@ -12,33 +12,19 @@ import com.trainingapp.api.exception.ErroDeAutenticacaoException;
 import com.trainingapp.api.security.VerificadorGoogle.Identidade;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
-import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestClient;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.util.Date;
-import java.util.Map;
 import java.util.function.UnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withBadRequest;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class VerificadorGoogleJwtTest {
 
 	static final String CLIENT_ID = "meu-cliente.apps.googleusercontent.com";
-	static final String SEGREDO = "segredo-do-cliente";
-	static final String ENDPOINT_DE_TOKENS = "https://oauth2.googleapis.com/token";
 
 	static RSAKey chave;
 	static RSAKey outraChave;
@@ -50,15 +36,7 @@ class VerificadorGoogleJwtTest {
 	}
 
 	VerificadorGoogleJwt verificador(String clientId) throws Exception {
-		return new VerificadorGoogleJwt(clientId, SEGREDO, NimbusJwtDecoder.withPublicKey(chave.toRSAPublicKey()).build(),
-				RestClient.create());
-	}
-
-	VerificadorGoogleJwt verificadorComGoogleSimulado(String segredo, MockRestServiceServer[] servidor) throws Exception {
-		RestClient.Builder construtor = RestClient.builder();
-		servidor[0] = MockRestServiceServer.bindTo(construtor).build();
-		return new VerificadorGoogleJwt(CLIENT_ID, segredo, NimbusJwtDecoder.withPublicKey(chave.toRSAPublicKey()).build(),
-				construtor.build());
+		return new VerificadorGoogleJwt(clientId, NimbusJwtDecoder.withPublicKey(chave.toRSAPublicKey()).build());
 	}
 
 	JWTClaimsSet.Builder claimsValidas() {
@@ -84,10 +62,6 @@ class VerificadorGoogleJwtTest {
 	void exigirRecusa(String idToken, HttpStatus status) throws Exception {
 		assertThatThrownBy(() -> verificador(CLIENT_ID).verificar(idToken))
 				.isInstanceOfSatisfying(ErroDeAutenticacaoException.class, e -> assertThat(e.status()).isEqualTo(status));
-	}
-
-	String respostaDeTokensCom(String idToken) {
-		return "{\"access_token\":\"x\",\"id_token\":\"" + idToken + "\"}";
 	}
 
 	@Test
@@ -150,75 +124,5 @@ class VerificadorGoogleJwtTest {
 						e -> assertThat(e.status()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
 		assertThatThrownBy(() -> verificador(null).verificar(token(chave, c -> c)))
 				.isInstanceOf(ErroDeAutenticacaoException.class);
-	}
-
-	@Test
-	void trocaOCodigoPeloIdTokenComOSegredoDoClienteEValidaOToken() throws Exception {
-		MockRestServiceServer[] google = new MockRestServiceServer[1];
-		VerificadorGoogleJwt v = verificadorComGoogleSimulado(SEGREDO, google);
-		google[0].expect(requestTo(ENDPOINT_DE_TOKENS)).andExpect(method(HttpMethod.POST))
-				.andExpect(content().formDataContains(Map.of("code", "codigo-do-popup", "client_id", CLIENT_ID,
-						"client_secret", SEGREDO, "redirect_uri", "postmessage", "grant_type", "authorization_code")))
-				.andRespond(withSuccess(respostaDeTokensCom(token(chave, c -> c)), MediaType.APPLICATION_JSON));
-
-		Identidade g = v.verificarCodigo("codigo-do-popup");
-
-		assertThat(g.email()).isEqualTo("maria@teste.com");
-		assertThat(g.sub()).isEqualTo("1234567890");
-		google[0].verify();
-	}
-
-	@Test
-	void recusaCodigoQueOGoogleRejeita() throws Exception {
-		MockRestServiceServer[] google = new MockRestServiceServer[1];
-		VerificadorGoogleJwt v = verificadorComGoogleSimulado(SEGREDO, google);
-		google[0].expect(requestTo(ENDPOINT_DE_TOKENS))
-				.andRespond(withBadRequest().contentType(MediaType.APPLICATION_JSON).body("{\"error\":\"invalid_grant\"}"));
-
-		assertThatThrownBy(() -> v.verificarCodigo("codigo-ja-usado")).isInstanceOfSatisfying(ErroDeAutenticacaoException.class,
-				e -> assertThat(e.status()).isEqualTo(HttpStatus.UNAUTHORIZED));
-	}
-
-	@Test
-	void recusaRespostaSemIdToken() throws Exception {
-		MockRestServiceServer[] google = new MockRestServiceServer[1];
-		VerificadorGoogleJwt v = verificadorComGoogleSimulado(SEGREDO, google);
-		google[0].expect(requestTo(ENDPOINT_DE_TOKENS)).andRespond(withSuccess("{\"access_token\":\"x\"}", MediaType.APPLICATION_JSON));
-
-		assertThatThrownBy(() -> v.verificarCodigo("c")).isInstanceOfSatisfying(ErroDeAutenticacaoException.class,
-				e -> assertThat(e.status()).isEqualTo(HttpStatus.UNAUTHORIZED));
-	}
-
-	@Test
-	void recusaIdTokenDeOutroAppMesmoVindoDoEndpointDoGoogle() throws Exception {
-		MockRestServiceServer[] google = new MockRestServiceServer[1];
-		VerificadorGoogleJwt v = verificadorComGoogleSimulado(SEGREDO, google);
-		google[0].expect(requestTo(ENDPOINT_DE_TOKENS))
-				.andRespond(withSuccess(respostaDeTokensCom(token(chave, c -> c.audience("outro-app"))), MediaType.APPLICATION_JSON));
-
-		assertThatThrownBy(() -> v.verificarCodigo("c")).isInstanceOfSatisfying(ErroDeAutenticacaoException.class,
-				e -> assertThat(e.status()).isEqualTo(HttpStatus.UNAUTHORIZED));
-	}
-
-	@Test
-	void googleForaDoArDa503() throws Exception {
-		MockRestServiceServer[] google = new MockRestServiceServer[1];
-		VerificadorGoogleJwt v = verificadorComGoogleSimulado(SEGREDO, google);
-		google[0].expect(requestTo(ENDPOINT_DE_TOKENS)).andRespond(withException(new IOException("sem rede")));
-
-		assertThatThrownBy(() -> v.verificarCodigo("c")).isInstanceOfSatisfying(ErroDeAutenticacaoException.class,
-				e -> assertThat(e.status()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
-	}
-
-	@Test
-	void semSegredoDoClienteNemTentaFalarComOGoogle() throws Exception {
-		for (String segredo : new String[] { "", null }) {
-			MockRestServiceServer[] google = new MockRestServiceServer[1];
-			VerificadorGoogleJwt v = verificadorComGoogleSimulado(segredo, google);
-
-			assertThatThrownBy(() -> v.verificarCodigo("c")).isInstanceOfSatisfying(ErroDeAutenticacaoException.class,
-					e -> assertThat(e.status()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
-			google[0].verify();
-		}
 	}
 }

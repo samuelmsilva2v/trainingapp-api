@@ -6,7 +6,6 @@ import com.trainingapp.api.dto.AuthConfigResponse;
 import com.trainingapp.api.dto.CadastroRequest;
 import com.trainingapp.api.dto.EmailRequest;
 import com.trainingapp.api.dto.ExcluirContaRequest;
-import com.trainingapp.api.dto.GoogleRequest;
 import com.trainingapp.api.dto.GoogleTokenRequest;
 import com.trainingapp.api.dto.LoginRequest;
 import com.trainingapp.api.dto.RedefinirSenhaRequest;
@@ -16,36 +15,25 @@ import com.trainingapp.api.dto.TrocarSenhaRequest;
 import com.trainingapp.api.config.OpenApiConfig;
 import com.trainingapp.api.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Duration;
-
 @RestController
 @RequestMapping("/api/auth")
 @Tag(name = "Autenticação", description = "Cadastro, login com senha ou Google, refresh token e conta. "
-		+ "Na web o refresh vai no cookie HttpOnly refresh_token; no app Android (X-Cliente: android), no corpo.")
+		+ "O refresh token vai sempre no corpo (o app o guarda no Keystore do Android).")
 public class AuthController {
-
-	static final String COOKIE = "refresh_token";
-	static final String CLIENTE = "X-Cliente";
 
 	private final AuthService auth;
 	private final AuthProperties props;
@@ -84,66 +72,44 @@ public class AuthController {
 	}
 
 	@PostMapping("/login")
-	@Operation(summary = "Entra com e-mail e senha", description = "Devolve o access token; o refresh vai no cookie ou no corpo (Android).")
+	@Operation(summary = "Entra com e-mail e senha", description = "Devolve o access token e o refresh token no corpo.")
 	@ApiResponse(responseCode = "401", description = "E-mail ou senha incorretos")
 	@ApiResponse(responseCode = "403", description = "E-mail não confirmado ou fora da lista de permitidos")
 	@ApiResponse(responseCode = "429", description = "Muitas tentativas")
-	public ResponseEntity<AcessoResponse> entrar(@Valid @RequestBody LoginRequest request, HttpServletRequest http,
-			@Parameter(description = "\"android\" devolve o refresh no corpo em vez do cookie")
-			@RequestHeader(name = CLIENTE, required = false) String cliente) {
-		return entregar(auth.entrar(request, http.getRemoteAddr()), cliente);
-	}
-
-	@PostMapping("/google")
-	@Operation(summary = "Entra com o Google (código do popup)", description = "Troca o código do fluxo em popup por tokens no Google.")
-	@ApiResponse(responseCode = "403", description = "Conta Google sem e-mail verificado, ligada a outra conta ou fora da lista")
-	@ApiResponse(responseCode = "429", description = "Muitas tentativas deste IP")
-	public ResponseEntity<AcessoResponse> entrarComGoogle(@Valid @RequestBody GoogleRequest request, HttpServletRequest http,
-			@Parameter(description = "\"android\" devolve o refresh no corpo em vez do cookie")
-			@RequestHeader(name = CLIENTE, required = false) String cliente) {
-		return entregar(auth.entrarComGoogle(request.codigo(), http.getRemoteAddr()), cliente);
+	public AcessoResponse entrar(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+		return entregar(auth.entrar(request, http.getRemoteAddr()));
 	}
 
 	@PostMapping("/google/token")
-	@Operation(summary = "Entra com o Google (ID token)", description = "Usado pelo app Android, que obtém o ID token pelo Credential Manager.")
+	@Operation(summary = "Entra com o Google (ID token)", description = "O app obtém o ID token pelo Credential Manager do Android.")
 	@ApiResponse(responseCode = "403", description = "Conta Google sem e-mail verificado, ligada a outra conta ou fora da lista")
 	@ApiResponse(responseCode = "429", description = "Muitas tentativas deste IP")
-	public ResponseEntity<AcessoResponse> entrarComGoogleIdToken(@Valid @RequestBody GoogleTokenRequest request,
-			HttpServletRequest http, @Parameter(description = "\"android\" devolve o refresh no corpo em vez do cookie")
-			@RequestHeader(name = CLIENTE, required = false) String cliente) {
-		return entregar(auth.entrarComGoogleIdToken(request.idToken(), http.getRemoteAddr()), cliente);
+	public AcessoResponse entrarComGoogleIdToken(@Valid @RequestBody GoogleTokenRequest request, HttpServletRequest http) {
+		return entregar(auth.entrarComGoogleIdToken(request.idToken(), http.getRemoteAddr()));
 	}
 
 	@PostMapping("/refresh")
-	@Operation(summary = "Renova o access token", description = "O refresh não rotaciona; cada uso estende o prazo de 1 ano. "
-			+ "Lê o cookie e, sem ele, o corpo.")
+	@Operation(summary = "Renova o access token", description = "O refresh não rotaciona; cada uso estende o prazo de 1 ano.")
 	@ApiResponse(responseCode = "401", description = "Sessão expirada ou revogada")
-	public ResponseEntity<AcessoResponse> renovar(@CookieValue(name = COOKIE, required = false) String refresh,
-			@Valid @RequestBody(required = false) RefreshRequest corpo) {
-		if (refresh == null) {
-			return ResponseEntity.ok(auth.renovar(corpo == null ? null : corpo.refresh()));
-		}
-		AcessoResponse acesso = auth.renovar(refresh);
-		// Reenvia o cookie com prazo novo: o navegador o apagaria no fim do prazo original.
-		return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie(refresh, AuthService.REFRESH_VALIDADE).toString()).body(acesso);
+	public AcessoResponse renovar(@Valid @RequestBody(required = false) RefreshRequest corpo) {
+		return auth.renovar(corpo == null ? null : corpo.refresh());
 	}
 
 	@PostMapping("/sair")
-	@Operation(summary = "Sai deste aparelho", description = "Revoga o refresh token e apaga o cookie.")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Operation(summary = "Sai deste aparelho", description = "Revoga o refresh token.")
 	@ApiResponse(responseCode = "204", description = "Saiu")
-	public ResponseEntity<Void> sair(@CookieValue(name = COOKIE, required = false) String refresh,
-			@Valid @RequestBody(required = false) RefreshRequest corpo) {
-		auth.sair(refresh != null ? refresh : corpo == null ? null : corpo.refresh());
-		return semCookie();
+	public void sair(@Valid @RequestBody(required = false) RefreshRequest corpo) {
+		auth.sair(corpo == null ? null : corpo.refresh());
 	}
 
 	@PostMapping("/sair-todos")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Operation(summary = "Sai de todos os aparelhos", description = "Revoga todos os refresh tokens do usuário.")
 	@ApiResponse(responseCode = "204", description = "Saiu de todos")
 	@SecurityRequirement(name = OpenApiConfig.BEARER)
-	public ResponseEntity<Void> sairDeTodos() {
+	public void sairDeTodos() {
 		auth.sairDeTodosOsAparelhos();
-		return semCookie();
 	}
 
 	@PostMapping("/esqueci-senha")
@@ -169,12 +135,12 @@ public class AuthController {
 	@ApiResponse(responseCode = "422", description = "Senha atual incorreta, conta sem senha ou senha nova fraca")
 	@ApiResponse(responseCode = "429", description = "Muitas tentativas")
 	@SecurityRequirement(name = OpenApiConfig.BEARER)
-	public void trocarSenha(@Valid @RequestBody TrocarSenhaRequest request,
-			@CookieValue(name = COOKIE, required = false) String refresh) {
-		auth.trocarSenha(request.senhaAtual(), request.novaSenha(), refresh != null ? refresh : request.refresh());
+	public void trocarSenha(@Valid @RequestBody TrocarSenhaRequest request) {
+		auth.trocarSenha(request.senhaAtual(), request.novaSenha(), request.refresh());
 	}
 
 	@PostMapping("/excluir-conta")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Operation(summary = "Exclui a conta e todos os dados", description = "Exige a senha ou um novo login Google da mesma conta. "
 			+ "Não tem volta.")
 	@ApiResponse(responseCode = "204", description = "Conta excluída")
@@ -182,25 +148,11 @@ public class AuthController {
 	@ApiResponse(responseCode = "422", description = "Senha incorreta ou nenhuma confirmação enviada")
 	@ApiResponse(responseCode = "429", description = "Muitas tentativas")
 	@SecurityRequirement(name = OpenApiConfig.BEARER)
-	public ResponseEntity<Void> excluirConta(@Valid @RequestBody ExcluirContaRequest request) {
-		auth.excluirConta(request.senha(), request.codigo(), request.idToken());
-		return semCookie();
+	public void excluirConta(@Valid @RequestBody ExcluirContaRequest request) {
+		auth.excluirConta(request.senha(), request.idToken());
 	}
 
-	private ResponseEntity<AcessoResponse> entregar(AuthService.Login login, String cliente) {
-		if ("android".equalsIgnoreCase(cliente)) {
-			return ResponseEntity.ok(login.acesso().comRefresh(login.refresh()));
-		}
-		return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie(login.refresh(), AuthService.REFRESH_VALIDADE).toString())
-				.body(login.acesso());
-	}
-
-	private ResponseEntity<Void> semCookie() {
-		return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO).toString()).build();
-	}
-
-	private ResponseCookie cookie(String valor, Duration idade) {
-		return ResponseCookie.from(COOKIE, valor).httpOnly(true).secure(props.cookieSeguro()).sameSite("Strict")
-				.path("/api/auth").maxAge(idade).build();
+	private AcessoResponse entregar(AuthService.Login login) {
+		return login.acesso().comRefresh(login.refresh());
 	}
 }

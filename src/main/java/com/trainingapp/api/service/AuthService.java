@@ -133,11 +133,6 @@ public class AuthService {
 		return iniciarSessao(u);
 	}
 
-	public Login entrarComGoogle(String codigo, String ip) {
-		limite.tentar("google:" + ip, LIMITE_POR_IP);
-		return entrarComo(google.verificarCodigo(codigo));
-	}
-
 	public Login entrarComGoogleIdToken(String idToken, String ip) {
 		limite.tentar("google:" + ip, LIMITE_POR_IP);
 		return entrarComo(google.verificarIdToken(idToken));
@@ -252,7 +247,7 @@ public class AuthService {
 	}
 
 	// Exige senha ou login Google novo: um access token roubado não pode bastar para apagar a conta.
-	public void excluirConta(String senha, String codigo, String idToken) {
+	public void excluirConta(String senha, String idToken) {
 		Usuario u = usuarioAtual.obter();
 		String chave = "excluir:" + u.getId();
 		limite.tentar(chave);
@@ -261,9 +256,8 @@ public class AuthService {
 				throw new RegraDeNegocioException("Senha incorreta");
 			}
 		}
-		else if ((codigo != null && !codigo.isBlank()) || (idToken != null && !idToken.isBlank())) {
-			VerificadorGoogle.Identidade g = codigo != null && !codigo.isBlank() ? google.verificarCodigo(codigo)
-					: google.verificarIdToken(idToken);
+		else if (idToken != null && !idToken.isBlank()) {
+			VerificadorGoogle.Identidade g = google.verificarIdToken(idToken);
 			if (u.getGoogleSub() == null || !u.getGoogleSub().equals(g.sub())) {
 				throw new ErroDeAutenticacaoException(FORBIDDEN, "Esta não é a conta Google ligada à sua conta");
 			}

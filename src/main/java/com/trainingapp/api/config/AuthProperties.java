@@ -7,7 +7,7 @@ import java.util.Locale;
 
 @ConfigurationProperties("trainingapp.auth")
 public record AuthProperties(String jwtSegredo, List<String> emailsPermitidos, String googleClientId,
-		String googleClientSecret, boolean cookieSeguro, boolean cadastroAberto) {
+		boolean cadastroAberto) {
 
 	public AuthProperties {
 		emailsPermitidos = emailsPermitidos == null ? List.of()
@@ -15,7 +15,7 @@ public record AuthProperties(String jwtSegredo, List<String> emailsPermitidos, S
 	}
 
 	public boolean googleConfigurado() {
-		return googleClientId != null && !googleClientId.isBlank() && googleClientSecret != null && !googleClientSecret.isBlank();
+		return googleClientId != null && !googleClientId.isBlank();
 	}
 
 	public boolean permitido(String email) {

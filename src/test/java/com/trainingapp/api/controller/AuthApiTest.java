@@ -12,7 +12,6 @@ import com.trainingapp.api.repository.UsuarioRepository;
 import com.trainingapp.api.service.AuthService;
 import com.trainingapp.api.security.VerificadorGoogle;
 import com.trainingapp.api.security.VerificadorGoogle.Identidade;
-import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -96,10 +95,8 @@ class AuthApiTest {
 
 		MvcResult entrou = login(EMAIL, SENHA).andExpect(status().isOk())
 				.andExpect(jsonPath("$.expiraEmSegundos").value(900))
-				.andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("refresh_token=")))
-				.andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("HttpOnly")))
-				.andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("SameSite=Strict")))
-				.andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Path=/api/auth")))
+				.andExpect(jsonPath("$.refresh").isNotEmpty())
+				.andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE))
 				.andReturn();
 
 		mvc.perform(get("/api/perfil").header(HttpHeaders.AUTHORIZATION, "Bearer " + acesso(entrou)))
@@ -167,11 +164,11 @@ class AuthApiTest {
 		login("ninguem-a-mais@teste.com", "errada-errada", ip).andExpect(status().isTooManyRequests());
 
 		String ipGoogle = ipNovo();
-		when(google.verificarCodigo("ruim")).thenThrow(new ErroDeAutenticacaoException(HttpStatus.UNAUTHORIZED, "recusado"));
+		when(google.verificarIdToken("ruim")).thenThrow(new ErroDeAutenticacaoException(HttpStatus.UNAUTHORIZED, "recusado"));
 		for (int i = 0; i < AuthService.LIMITE_POR_IP; i++) {
-			mvc.perform(requisicao("/api/auth/google", "{\"codigo\":\"ruim\"}", ipGoogle)).andExpect(status().isUnauthorized());
+			mvc.perform(requisicao("/api/auth/google/token", "{\"idToken\":\"ruim\"}", ipGoogle)).andExpect(status().isUnauthorized());
 		}
-		mvc.perform(requisicao("/api/auth/google", "{\"codigo\":\"ruim\"}", ipGoogle)).andExpect(status().isTooManyRequests());
+		mvc.perform(requisicao("/api/auth/google/token", "{\"idToken\":\"ruim\"}", ipGoogle)).andExpect(status().isTooManyRequests());
 	}
 
 	@Test
@@ -189,7 +186,7 @@ class AuthApiTest {
 
 		MvcResult renovou = renovar(refresh).andExpect(status().isOk())
 				.andExpect(jsonPath("$.acesso").isNotEmpty())
-				.andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Max-Age=31536000")))
+				.andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE))
 				.andReturn();
 		mvc.perform(get("/api/perfil").header(HttpHeaders.AUTHORIZATION, "Bearer " + acesso(renovou))).andExpect(status().isOk());
 
@@ -213,9 +210,7 @@ class AuthApiTest {
 		MvcResult a = login(EMAIL, SENHA).andReturn();
 		MvcResult b = login(EMAIL, SENHA).andReturn();
 
-		mvc.perform(MockMvcRequestBuilders.post("/api/auth/sair").cookie(new Cookie("refresh_token", refresh(a))))
-				.andExpect(status().isNoContent())
-				.andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Max-Age=0")));
+		post("/api/auth/sair", "{\"refresh\":\"%s\"}".formatted(refresh(a))).andExpect(status().isNoContent());
 		renovar(refresh(a)).andExpect(status().isUnauthorized());
 		renovar(refresh(b)).andExpect(status().isOk());
 
@@ -289,7 +284,7 @@ class AuthApiTest {
 	}
 
 	@Test
-	void appRecebeORefreshNoCorpoSemCookieERenovaESaiPeloCorpo() throws Exception {
+	void refreshVemNoCorpoSemCookieERenovaESaiPeloCorpo() throws Exception {
 		criarContaConfirmada(EMAIL);
 		MvcResult app = loginApp(EMAIL, SENHA).andExpect(status().isOk())
 				.andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE))
@@ -307,15 +302,7 @@ class AuthApiTest {
 	}
 
 	@Test
-	void webContinuaSoComOCookie() throws Exception {
-		criarContaConfirmada(EMAIL);
-		login(EMAIL, SENHA).andExpect(status().isOk())
-				.andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("refresh_token=")))
-				.andExpect(jsonPath("$.refresh").doesNotExist());
-	}
-
-	@Test
-	void trocarSenhaNoAppMantemOAparelhoQueMandouORefreshNoCorpo() throws Exception {
+	void trocarSenhaMantemOAparelhoQueMandouORefreshNoCorpo() throws Exception {
 		criarContaConfirmada(EMAIL);
 		MvcResult a = loginApp(EMAIL, SENHA).andReturn();
 		MvcResult b = loginApp(EMAIL, SENHA).andReturn();
@@ -334,7 +321,7 @@ class AuthApiTest {
 
 	@Test
 	void googleCriaContaNovaEReaproveitaNoSegundoLogin() throws Exception {
-		when(google.verificarCodigo("cred")).thenReturn(new Identidade("sub-1", "Maria@Teste.com", true, "Maria Silva"));
+		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", "Maria@Teste.com", true, "Maria Silva"));
 
 		MvcResult primeiro = google("cred").andExpect(status().isOk()).andReturn();
 		google("cred").andExpect(status().isOk());
@@ -352,8 +339,8 @@ class AuthApiTest {
 
 	@Test
 	void googleRespeitaListaEEmailVerificado() throws Exception {
-		when(google.verificarCodigo("fora")).thenReturn(new Identidade("sub-2", "intruso@fora.com", true, "Intruso"));
-		when(google.verificarCodigo("naoverificado")).thenReturn(new Identidade("sub-3", EMAIL, false, "Maria"));
+		when(google.verificarIdToken("fora")).thenReturn(new Identidade("sub-2", "intruso@fora.com", true, "Intruso"));
+		when(google.verificarIdToken("naoverificado")).thenReturn(new Identidade("sub-3", EMAIL, false, "Maria"));
 
 		google("fora").andExpect(status().isForbidden());
 		google("naoverificado").andExpect(status().isForbidden());
@@ -364,7 +351,7 @@ class AuthApiTest {
 	@Test
 	void googleVinculaContaDeSenhaJaConfirmadaEMantemASenha() throws Exception {
 		criarContaConfirmada(EMAIL);
-		when(google.verificarCodigo("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria"));
+		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria"));
 
 		google("cred").andExpect(status().isOk());
 
@@ -392,7 +379,7 @@ class AuthApiTest {
 	@Test
 	void googleDescartaASenhaDeContaQueNuncaConfirmouOEmail() throws Exception {
 		post("/api/auth/cadastro", cadastro("Impostor", EMAIL)).andExpect(status().isCreated());
-		when(google.verificarCodigo("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria"));
+		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria"));
 
 		google("cred").andExpect(status().isOk());
 
@@ -404,14 +391,14 @@ class AuthApiTest {
 
 	@Test
 	void contaCriadaPeloGoogleComecaComAFotoDoGoogleEOLoginAtualizaAUrl() throws Exception {
-		when(google.verificarCodigo("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
+		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
 		google("cred").andExpect(status().isOk());
 		assertThat(usuarios.findByEmail(EMAIL).orElseThrow()).satisfies(u -> {
 			assertThat(u.getFotoTipo()).isEqualTo(FotoTipo.GOOGLE);
 			assertThat(u.getFotoGoogleUrl()).isEqualTo("https://foto/1");
 		});
 
-		when(google.verificarCodigo("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/2"));
+		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/2"));
 		MvcResult segundo = google("cred").andExpect(status().isOk()).andReturn();
 		mvc.perform(get("/api/perfil").header(HttpHeaders.AUTHORIZATION, "Bearer " + acesso(segundo)))
 				.andExpect(jsonPath("$.fotoTipo").value("GOOGLE"))
@@ -423,7 +410,7 @@ class AuthApiTest {
 		criarContaConfirmada(EMAIL);
 		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(FotoTipo.PADRAO);
 
-		when(google.verificarCodigo("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
+		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
 		MvcResult vinculo = google("cred").andExpect(status().isOk()).andReturn();
 		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(FotoTipo.GOOGLE);
 
@@ -441,7 +428,7 @@ class AuthApiTest {
 		u.setFotoTipo(FotoTipo.PROPRIA);
 		usuarios.save(u);
 
-		when(google.verificarCodigo("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
+		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
 		google("cred").andExpect(status().isOk());
 
 		assertThat(usuarios.findByEmail(EMAIL).orElseThrow()).satisfies(conta -> {
@@ -467,11 +454,12 @@ class AuthApiTest {
 		return mvc.perform(requisicao("/api/auth/login", "{\"email\":\"%s\",\"senha\":\"%s\"}".formatted(email, senha), ip));
 	}
 
-	ResultActions google(String codigo) throws Exception {
-		return post("/api/auth/google", "{\"codigo\":\"%s\"}".formatted(codigo));
+	ResultActions google(String idToken) throws Exception {
+		return post("/api/auth/google/token", "{\"idToken\":\"%s\"}".formatted(idToken));
 	}
 
 	ResultActions loginApp(String email, String senha) throws Exception {
+		// APKs antigos mandam o X-Cliente: a API o ignora e segue respondendo igual.
 		return mvc.perform(requisicao("/api/auth/login", "{\"email\":\"%s\",\"senha\":\"%s\"}".formatted(email, senha), ipNovo())
 				.header("X-Cliente", "android"));
 	}
@@ -481,16 +469,14 @@ class AuthApiTest {
 	}
 
 	ResultActions renovar(String refresh) throws Exception {
-		MockHttpServletRequestBuilder req = MockMvcRequestBuilders.post("/api/auth/refresh");
-		return mvc.perform(refresh == null ? req : req.cookie(new Cookie("refresh_token", refresh)));
+		return refresh == null ? mvc.perform(MockMvcRequestBuilders.post("/api/auth/refresh")) : renovarPeloCorpo(refresh);
 	}
 
 	ResultActions trocarSenha(MvcResult sessao, String atual, String nova) throws Exception {
 		return mvc.perform(MockMvcRequestBuilders.post("/api/auth/trocar-senha")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + acesso(sessao))
-				.cookie(new Cookie("refresh_token", refresh(sessao)))
 				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"senhaAtual\":\"%s\",\"novaSenha\":\"%s\"}".formatted(atual, nova)));
+				.content("{\"senhaAtual\":\"%s\",\"novaSenha\":\"%s\",\"refresh\":\"%s\"}".formatted(atual, nova, refresh(sessao))));
 	}
 
 	ResultActions post(String caminho, String corpo) throws Exception {
@@ -513,8 +499,8 @@ class AuthApiTest {
 		return JsonPath.read(r.getResponse().getContentAsString(), "$.acesso");
 	}
 
-	static String refresh(MvcResult r) {
-		return r.getResponse().getCookie("refresh_token").getValue();
+	static String refresh(MvcResult r) throws Exception {
+		return JsonPath.read(r.getResponse().getContentAsString(), "$.refresh");
 	}
 
 	EmailPendente ultimoEmailPara(String destinatario) {

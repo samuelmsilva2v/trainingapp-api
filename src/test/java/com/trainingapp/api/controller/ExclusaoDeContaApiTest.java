@@ -20,7 +20,6 @@ import com.trainingapp.api.repository.UsuarioRepository;
 import com.trainingapp.api.repository.XpEventRepository;
 import com.trainingapp.api.security.VerificadorGoogle;
 import com.trainingapp.api.security.VerificadorGoogle.Identidade;
-import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -112,8 +111,7 @@ class ExclusaoDeContaApiTest {
 		assertThat(compartilhados.findAll()).hasSize(1);
 		assertThat(emails.findAll().stream().filter(e -> EMAIL.equals(e.getResponderPara()))).hasSize(1);
 
-		excluir(maria, "{\"senha\":\"" + SENHA + "\"}").andExpect(status().isNoContent())
-				.andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Max-Age=0")));
+		excluir(maria, "{\"senha\":\"" + SENHA + "\"}").andExpect(status().isNoContent());
 
 		assertThat(usuarios.findById(maria.usuarioId())).isEmpty();
 		assertThat(planos.findByUsuarioIdOrderByCriadoEmDesc(maria.usuarioId())).isEmpty();
@@ -139,7 +137,7 @@ class ExclusaoDeContaApiTest {
 		excluir(maria, "{\"senha\":\"" + SENHA + "\"}").andExpect(status().isNoContent());
 
 		mvc.perform(get("/api/perfil").header(HttpHeaders.AUTHORIZATION, "Bearer " + maria.acesso())).andExpect(status().isUnauthorized());
-		mvc.perform(MockMvcRequestBuilders.post("/api/auth/refresh").cookie(new Cookie("refresh_token", maria.refresh())))
+		post("/api/auth/refresh", "{\"refresh\":\"" + maria.refresh() + "\"}")
 				.andExpect(status().isUnauthorized());
 		post("/api/auth/login", "{\"email\":\"" + EMAIL + "\",\"senha\":\"" + SENHA + "\"}").andExpect(status().isUnauthorized());
 		post("/api/auth/cadastro", "{\"nome\":\"Maria\",\"email\":\"" + EMAIL + "\",\"senha\":\"" + SENHA + "\"}").andExpect(status().isCreated());
@@ -152,7 +150,7 @@ class ExclusaoDeContaApiTest {
 
 		excluir(maria, "{\"senha\":\"errada-errada\"}").andExpect(status().isUnprocessableContent());
 		excluir(maria, "{}").andExpect(status().isUnprocessableContent());
-		excluir(maria, "{\"senha\":\"\",\"codigo\":\"\"}").andExpect(status().isUnprocessableContent());
+		excluir(maria, "{\"senha\":\"\",\"idToken\":\"\"}").andExpect(status().isUnprocessableContent());
 
 		assertThat(usuarios.findById(maria.usuarioId())).isPresent();
 		assertThat(planos.findByUsuarioIdOrderByCriadoEmDesc(maria.usuarioId())).hasSize(1);
@@ -176,31 +174,15 @@ class ExclusaoDeContaApiTest {
 	}
 
 	@Test
-	void contaSoDoGoogleConfirmaComUmLoginNovoNoGoogleDaMesmaConta() throws Exception {
-		when(google.verificarCodigo("entrada")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria"));
-		when(google.verificarCodigo("outra-conta")).thenReturn(new Identidade("sub-2", "maria@teste.com", true, "Outra"));
-		when(google.verificarCodigo("mesma-conta")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria"));
-		MvcResult entrou = post("/api/auth/google", "{\"codigo\":\"entrada\"}").andExpect(status().isOk()).andReturn();
-		Sessao maria = new Sessao(JsonPath.read(entrou.getResponse().getContentAsString(), "$.acesso"),
-				entrou.getResponse().getCookie("refresh_token").getValue(), usuarios.findByEmail(EMAIL).orElseThrow().getId());
-
-		excluir(maria, "{\"senha\":\"" + SENHA + "\"}").andExpect(status().isUnprocessableContent());
-		excluir(maria, "{\"codigo\":\"outra-conta\"}").andExpect(status().isForbidden());
-		assertThat(usuarios.findById(maria.usuarioId())).isPresent();
-
-		excluir(maria, "{\"codigo\":\"mesma-conta\"}").andExpect(status().isNoContent());
-		assertThat(usuarios.findById(maria.usuarioId())).isEmpty();
-	}
-
-	@Test
-	void noAppAContaSoDoGoogleConfirmaComOIdTokenDaMesmaConta() throws Exception {
-		when(google.verificarCodigo("entrada")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria"));
+	void contaSoDoGoogleConfirmaComOIdTokenDeUmLoginNovoDaMesmaConta() throws Exception {
+		when(google.verificarIdToken("entrada")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria"));
 		when(google.verificarIdToken("id-outra")).thenReturn(new Identidade("sub-2", "maria@teste.com", true, "Outra"));
 		when(google.verificarIdToken("id-mesma")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria"));
-		MvcResult entrou = post("/api/auth/google", "{\"codigo\":\"entrada\"}").andExpect(status().isOk()).andReturn();
+		MvcResult entrou = post("/api/auth/google/token", "{\"idToken\":\"entrada\"}").andExpect(status().isOk()).andReturn();
 		Sessao maria = new Sessao(JsonPath.read(entrou.getResponse().getContentAsString(), "$.acesso"),
-				entrou.getResponse().getCookie("refresh_token").getValue(), usuarios.findByEmail(EMAIL).orElseThrow().getId());
+				JsonPath.read(entrou.getResponse().getContentAsString(), "$.refresh"), usuarios.findByEmail(EMAIL).orElseThrow().getId());
 
+		excluir(maria, "{\"senha\":\"" + SENHA + "\"}").andExpect(status().isUnprocessableContent());
 		excluir(maria, "{\"idToken\":\"id-outra\"}").andExpect(status().isForbidden());
 		assertThat(usuarios.findById(maria.usuarioId())).isPresent();
 
@@ -217,7 +199,7 @@ class ExclusaoDeContaApiTest {
 		post("/api/auth/confirmar-email", "{\"token\":\"" + m.group(1) + "\"}").andExpect(status().isNoContent());
 		MvcResult entrou = post("/api/auth/login", "{\"email\":\"" + email + "\",\"senha\":\"" + SENHA + "\"}").andExpect(status().isOk()).andReturn();
 		return new Sessao(JsonPath.read(entrou.getResponse().getContentAsString(), "$.acesso"),
-				entrou.getResponse().getCookie("refresh_token").getValue(), usuarios.findByEmail(email).orElseThrow().getId());
+				JsonPath.read(entrou.getResponse().getContentAsString(), "$.refresh"), usuarios.findByEmail(email).orElseThrow().getId());
 	}
 
 	void popular(Sessao s) throws Exception {

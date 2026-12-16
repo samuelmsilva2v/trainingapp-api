@@ -9,7 +9,7 @@ public record AcessoResponse(
 		String acesso,
 		@Schema(description = "Validade do access token, em segundos", example = "900")
 		long expiraEmSegundos,
-		@Schema(description = "Refresh token; só vem para o app Android (X-Cliente: android), a web o recebe no cookie")
+		@Schema(description = "Refresh token; vem no login (o refresh não rotaciona, então a renovação não traz outro)")
 		@JsonInclude(JsonInclude.Include.NON_NULL) String refresh) {
 
 	public AcessoResponse(String acesso, long expiraEmSegundos) {
