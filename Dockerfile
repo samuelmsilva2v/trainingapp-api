@@ -4,9 +4,12 @@
 FROM maven:3.9-eclipse-temurin-21 AS api
 WORKDIR /api
 COPY pom.xml ./
+# Dependências numa camada só do pom: o cache da esteira (type=gha) a reaproveita e o build não baixa tudo do
+# Maven Central a cada commit (dava 429). Um cache mount não serviria: ele não vai para o cache da esteira.
+RUN mvn -B -q dependency:go-offline
 COPY src src
 # Os testes rodam na esteira, não no servidor.
-RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests package
+RUN mvn -B -q -DskipTests package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
