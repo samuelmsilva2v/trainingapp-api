@@ -122,6 +122,31 @@ class SessaoApiTest {
 	}
 
 	@Test
+	void anterioresDeExercicioRepetidoNaSessaoUsamAPrimeiraOcorrencia() throws Exception {
+		Instant inicio = agora().minus(1, ChronoUnit.HOURS);
+		UUID sessao = UUID.randomUUID();
+		// ids invertidos: a 2ª ocorrência tem o menor id, para a ordem do banco não acertar por acaso
+		String ocorrencia = """
+				{"id":"%s","exercicioId":"%s","metaSeries":3,"metaRepsMin":8,"metaRepsMax":12,"posicaoPlano":%s,
+				 "series":[%s]}""";
+		String corpo = """
+				{"planoId":"%s","planoNome":"ABC","diaNome":"Treino A","diaOrdem":0,"estado":"CONCLUIDA",
+				 "iniciadaEm":"%s","finalizadaEm":"%s","atualizadoEm":"%s","exercicios":[%s,%s]}
+				""".formatted(plano, inicio, inicio.plusSeconds(60), inicio.plusSeconds(60),
+				ocorrencia.formatted("ffffffff-ffff-4fff-bfff-ffffffffffff", exercicio, "0",
+						serie(UUID.randomUUID(), 10, "50", true)),
+				ocorrencia.formatted("00000000-0000-4000-8000-000000000000", exercicio, "null",
+						serie(UUID.randomUUID(), 6, "70", true)));
+		mvc.perform(put("/api/sessoes/" + sessao).contentType(MediaType.APPLICATION_JSON).content(corpo))
+				.andExpect(status().isOk());
+
+		mvc.perform(get("/api/sessoes/anteriores").param("exercicioIds", exercicio))
+				.andExpect(jsonPath("$[0].series[0].reps").value(10));
+		mvc.perform(get("/api/sessoes/anteriores").param("exercicioIds", exercicio).param("planoId", plano))
+				.andExpect(jsonPath("$[0].series[0].reps").value(10));
+	}
+
+	@Test
 	void historicoNaoFazUmaQueryPorTreino() throws Exception {
 		for (int i = 0; i < 10; i++) {
 			concluir(UUID.randomUUID(), 0, "Treino A");
