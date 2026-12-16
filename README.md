@@ -57,7 +57,6 @@ Quem pode entrar e o Google ficam num arquivo local, fora do git, `dev.local.pro
 ```properties
 trainingapp.auth.emails-permitidos=voce@gmail.com
 trainingapp.auth.google-client-id=1234-abc.apps.googleusercontent.com
-trainingapp.auth.google-client-secret=GOCSPX-...
 ```
 
 Sem esse arquivo ninguém consegue se cadastrar (lista vazia = ninguém entra) e o botão do Google não aparece.
@@ -66,28 +65,27 @@ Sem esse arquivo ninguém consegue se cadastrar (lista vazia = ninguém entra) e
 
 Cadastro com e-mail e senha (com confirmação por e-mail), login com Google, "esqueci a senha", troca de senha e sair (deste aparelho ou de todos). Só e-mails da lista `trainingapp.auth.emails-permitidos` entram; para abrir o cadastro a qualquer pessoa, defina `trainingapp.auth.cadastro-aberto=true` (`TRAININGAPP_AUTH_CADASTRO_ABERTO=true`); para fechar de novo, volte a `false`.
 
-- **Sessão:** `POST /api/auth/login` (ou `/google`) devolve um access token (JWT, 15 min) no corpo e grava o refresh token num cookie HttpOnly (`SameSite=Strict`, path `/api/auth`). O refresh é opaco, fica no banco só como hash, não rotaciona e vence após 1 ano **sem uso** (cada renovação recomeça a contagem), então no celular o login não cai sozinho. `POST /api/auth/refresh` troca por um access novo. Sair apaga a linha; o access em uso vale até vencer (15 min).
-- **App Android:** o cookie não vale fora do navegador. Com o header `X-Cliente: android`, o login devolve o refresh no corpo (`"refresh"`) e não grava cookie; `refresh`, `sair` e `trocar-senha` aceitam o token no corpo (`{"refresh": "..."}`). O modelo é o mesmo da web: sem rotação e 1 ano sem uso. O Google no app usa o Credential Manager: `POST /api/auth/google/token` recebe o ID token (destinatário = client id web) no lugar do código do popup, e `excluir-conta` aceita `idToken`. Exige um client OAuth Android no mesmo projeto do Google Cloud, com o pacote do app e o SHA-1 de cada chave que assina o APK (debug de cada PC e release).
-- **Google:** fluxo de código em popup. O botão do app (próprio, no estilo do Stitch) abre o popup do Google Identity Services, que entrega ao front um código de uso único; o front manda o código a `POST /api/auth/google` e a API o troca por tokens no endpoint do Google (com o client id e o **client secret**, `redirect_uri=postmessage`) e valida o ID token recebido: assinatura, emissor, validade e se o `aud` é o nosso client id. Sem o client secret o login com Google fica desligado e o botão nem aparece. Se a troca falhar, o motivo devolvido pelo Google (`invalid_grant`, `redirect_uri_mismatch`, `invalid_client`...) vai para o log da API. O mesmo e-mail com senha e com Google é uma conta só; se a conta de senha nunca confirmou o e-mail, a senha é descartada ao vincular o Google.
+- **Sessão:** `POST /api/auth/login` (ou `/google/token`) devolve no corpo um access token (JWT, 15 min) e o refresh token (`"refresh"`), que o app guarda no Keystore do Android. O refresh é opaco, fica no banco só como hash, não rotaciona e vence após 1 ano **sem uso** (cada renovação recomeça a contagem), então no celular o login não cai sozinho. `POST /api/auth/refresh`, `sair` e `trocar-senha` recebem o refresh no corpo (`{"refresh": "..."}`). Sair apaga a linha; o access em uso vale até vencer (15 min). Não há cookie: o app Android é a única forma de uso (web#56). O header `X-Cliente: android`, que APKs antigos mandam, é ignorado.
+- **Google:** pelo Credential Manager do Android. O app obtém um ID token cujo destinatário é o client id **web** e o manda a `POST /api/auth/google/token`; a API valida assinatura, emissor, validade e se o `aud` é o nosso client id. Basta o client id (sem ele o botão não aparece); não há client secret. Exige também um client OAuth Android no mesmo projeto do Google Cloud, com o pacote do app e o SHA-1 de cada chave que assina o APK (debug de cada PC e release). O mesmo e-mail com senha e com Google é uma conta só; se a conta de senha nunca confirmou o e-mail, a senha é descartada ao vincular o Google.
 - **E-mails:** gravados na tabela `email_pendente` na mesma transação da operação e enviados por um worker agendado, com nova tentativa se o SMTP falhar (1, 2, 4 e 8 min; 5 tentativas). Só liga com `SPRING_MAIL_HOST` definido.
 - **Feedback:** `POST /api/feedback` (autenticado) grava o relato (`nome`, `categoria` `BUG`/`MELHORIA`/`FUNCIONALIDADE`/`OUTRO`, `mensagem` de 10 a 2.000 caracteres e o contexto opcional `plataforma`, `versaoApp`, `tela`, `userAgent`) e enfileira um e-mail para `TRAININGAPP_FEEDBACK_EMAIL` com o e-mail do usuário no Reply-To. Até 5 por usuário por dia (fuso do sistema), contados na tabela `feedback`; acima disso `429`. `GET /api/perfil` traz `feedbackAtivo`.
 - **Senha forte:** ao definir uma senha (cadastro, redefinir e trocar) a API exige 8 ou mais caracteres, com letra maiúscula, letra minúscula, número e símbolo (qualquer caractere que não seja letra nem número), no máximo 72 bytes (limite do bcrypt). Falhou: `422` com a mensagem da regra (`domain/RegrasDeSenha`, espelhada no front em `core/senha.ts`). O login não aplica a regra, então contas criadas antes dela continuam entrando até trocarem a senha.
-- **Excluir conta:** `POST /api/auth/excluir-conta` (autenticado) apaga a conta e tudo dela de uma vez, sem volta: planos, treinos e séries, histórico de XP (exceção à regra "XP nunca é apagado"), exercícios próprios, logins, links de e-mail e e-mails na fila. O catálogo global e os dados de outros usuários não são tocados. Exige provar quem pede, para um access token roubado não bastar: o corpo leva `{"senha": ...}` (conta com senha) ou `{"codigo": ...}` (conta só do Google: o código de um novo popup do Google, que tem de ser da mesma conta Google ligada à conta). Senha errada vale como tentativa do limite abaixo. O front mostra o botão "Excluir conta e apagar dados" no Perfil, acima do "Sair".
+- **Excluir conta:** `POST /api/auth/excluir-conta` (autenticado) apaga a conta e tudo dela de uma vez, sem volta: planos, treinos e séries, histórico de XP (exceção à regra "XP nunca é apagado"), exercícios próprios, logins, links de e-mail e e-mails na fila. O catálogo global e os dados de outros usuários não são tocados. Exige provar quem pede, para um access token roubado não bastar: o corpo leva `{"senha": ...}` (conta com senha) ou `{"idToken": ...}` (conta só do Google: o ID token de um novo login no Credential Manager, que tem de ser da mesma conta Google ligada à conta). Senha errada vale como tentativa do limite abaixo. O front mostra o botão "Excluir conta e apagar dados" no Perfil, acima do "Sair".
 - **Limite de tentativas:** em memória, para uma instância só. A tentativa é contada **antes** de conferir a senha e zerada se ela estiver certa (assim uma rajada em paralelo não passa toda). Estourou: `429` por 15 min.
   - 5 por 15 min: login (por e-mail e IP), cadastro e "esqueci a senha" (por IP), trocar senha e excluir conta (por usuário).
   - 30 por 15 min por IP, somando todos os e-mails, no login e no login com Google.
-- **Tamanho:** e-mail com até 254 caracteres, tokens e código do Google com teto, senha com até 72 bytes. Em produção o Caddy também recusa corpo de requisição acima de 1 MB (a maior real, um treino com todas as séries, tem ~200 KB).
+- **Tamanho:** e-mail com até 254 caracteres, tokens e ID token do Google com teto, senha com até 72 bytes. Em produção o Caddy também recusa corpo de requisição acima de 1 MB (a maior real, um treino com todas as séries, tem ~200 KB).
 
 ### Criar o client id do Google
 
 1. No [Google Cloud Console](https://console.cloud.google.com/) crie um projeto e abra *Google Auth Platform* (antes chamado "Tela de permissão OAuth"). Em *Identidade visual* (Branding) preencha o nome do app e o e-mail de suporte; em *Público* (Audience) escolha **Externo**; em *Acesso a dados* (Data Access) fique com os escopos padrão `openid`, `email` e `profile`, que dispensam verificação do Google.
-2. Em *Clientes* (Clients) > *Criar cliente*, escolha **Aplicativo da Web** e, em *Origens JavaScript autorizadas*, adicione cada endereço do app, só com esquema e host, sem caminho: `http://localhost` **e** `http://localhost:4200` (o Google pede as duas para testes locais), `http://localhost:8080` (perfil `online`) e o endereço do túnel ou do deploy. Não precisa de URI de redirecionamento.
-3. Copie o ID do cliente (`...apps.googleusercontent.com`, é um valor público) para `trainingapp.auth.google-client-id` e o **segredo do cliente** (aparece na página do cliente, em *Segredos do cliente*; é secreto, nunca vai para o git nem para o chat) para `trainingapp.auth.google-client-secret`. Reinicie a API. Enquanto o app estiver em modo *Teste* (em *Público*), só as contas listadas como usuários de teste conseguem entrar; adicione a sua ou publique o app.
-4. Se o botão mostrar erro de origem, o endereço aberto no navegador não está na lista do passo 2. As mudanças no Google podem levar alguns minutos para valer.
+2. Em *Clientes* (Clients) > *Criar cliente*, escolha **Aplicativo da Web** (é o `serverClientId` do Credential Manager; não precisa de origens nem de URI de redirecionamento) e, depois, um cliente **Android** com o pacote `io.github.samuelmsilva2v.trainingapp` e o SHA-1 da chave que assina o APK (README do web).
+3. Copie o ID do cliente **web** (`...apps.googleusercontent.com`, é um valor público) para `trainingapp.auth.google-client-id` e reinicie a API. O segredo do cliente não é usado. Enquanto o app estiver em modo *Teste* (em *Público*), só as contas listadas como usuários de teste conseguem entrar; adicione a sua ou publique o app.
+4. Se o login falhar no app, confira o SHA-1 do cliente Android (passo 2). As mudanças no Google podem levar alguns minutos para valer.
 
 ### Variáveis de ambiente (hm e prod)
 
-Sem o perfil `dev`, valem os padrões de produção de `application.properties`: o Flyway cria o schema, o Hibernate valida, o cookie é `Secure` e o proxy reverso é respeitado (`X-Forwarded-*`). Ative o ambiente com `SPRING_PROFILES_ACTIVE=hm` ou `prod` (hoje só dão nome ao ambiente).
+Sem o perfil `dev`, valem os padrões de produção de `application.properties`: o Flyway cria o schema, o Hibernate valida e o proxy reverso é respeitado (`X-Forwarded-*`). Ative o ambiente com `SPRING_PROFILES_ACTIVE=hm` ou `prod` (hoje só dão nome ao ambiente).
 
 | Variável | Para quê |
 | --- | --- |
@@ -95,65 +93,40 @@ Sem o perfil `dev`, valem os padrões de produção de `application.properties`:
 | `TRAININGAPP_AUTH_JWT_SEGREDO` | Chave do access token (32+ caracteres, secreta); a API não sobe sem ela |
 | `TRAININGAPP_AUTH_EMAILS_PERMITIDOS` | E-mails que podem entrar, separados por vírgula |
 | `TRAININGAPP_AUTH_CADASTRO_ABERTO` | `true` deixa qualquer e-mail se cadastrar e entrar (a lista é ignorada); padrão `false` |
-| `TRAININGAPP_AUTH_GOOGLE_CLIENT_ID`, `TRAININGAPP_AUTH_GOOGLE_CLIENT_SECRET` | Client id e segredo do Google (qualquer um vazio = sem botão do Google) |
+| `TRAININGAPP_AUTH_GOOGLE_CLIENT_ID` | Client id web do Google (vazio = sem botão do Google) |
 | `TRAININGAPP_WEB_URL_BASE` | Endereço do app, usado nos links dos e-mails (ex.: `https://app.exemplo.com`) |
-| `TRAININGAPP_CORS_ORIGENS` | Origens de fora que podem chamar a API (CORS, sem cookies), separadas por vírgula; padrão `https://localhost`, a origem do app Android. A web, na mesma origem, não depende disso |
+| `TRAININGAPP_CORS_ORIGENS` | Origens de fora que podem chamar a API (CORS, sem cookies), separadas por vírgula; padrão `https://localhost`, a origem do app Android |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | SMTP (Gmail com senha de app, Brevo, Resend...) |
 | `TRAININGAPP_EMAIL_REMETENTE` | Remetente, ex.: `TrainingApp <voce@gmail.com>` (obrigatório com SMTP) |
 | `TRAININGAPP_FEEDBACK_EMAIL` | Para onde vão os relatos de bug e sugestões (`POST /api/feedback`); vazio = feedback desligado (o item some do Perfil e o `POST` dá 404) |
 
-## Usar no celular pela internet (túnel)
-
-Com o perfil `online` a própria API serve o front compilado: o app inteiro fica em `http://localhost:8080` (`/` = app, `/api` = API, sem CORS) e um túnel expõe essa única porta com HTTPS. A API continua ouvindo só em `127.0.0.1`. O PC precisa ficar ligado, com o Docker rodando.
-
-```bash
-# 1. compilar o front (a cada mudança no front)
-cd ../trainingapp-web && npm run build
-
-# 2. subir a API com o perfil online (PowerShell: mantenha as aspas)
-cd ../trainingapp-api && ./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev,online"
-```
-
-Túnel (escolha um):
-
-- **Tailscale Funnel**, endereço fixo `https://<pc>.<rede>.ts.net`: `winget install Tailscale.Tailscale`, entre na sua conta, depois `tailscale funnel --bg 8080`. Na primeira vez o comando mostra um link para ativar o HTTPS e o Funnel na sua rede. `tailscale funnel status` mostra o endereço; `tailscale funnel reset` fecha.
-- **Cloudflare Tunnel**, sem conta, mas o endereço muda a cada execução: `winget install Cloudflare.cloudflared`, depois `cloudflared tunnel --url http://localhost:8080` (mostra um `https://….trycloudflare.com`).
-
-Cuidados:
-
-- Só entra quem está em `trainingapp.auth.emails-permitidos`. Defina `TRAININGAPP_WEB_URL_BASE` com o endereço do túnel (os links dos e-mails apontam para ele) e cadastre esse endereço nas origens do client id do Google.
-- Depois de um `npm run build` basta recarregar a página no celular (o `index.html` não fica em cache). Mudanças na API reiniciam sozinhas (devtools).
-- O fuso usado para contar os dias de treino é o do PC onde a API roda.
-
 ## Deploy (VM com Docker)
 
-Uma VM Linux só, com três contêineres (`compose.prod.yaml`): **Caddy** (HTTPS automático com Let's Encrypt), a **API** (que serve também o front, mesma origem) e o **Postgres** (volume `dados`). Só o Caddy expõe portas (80 e 443).
+Uma VM Linux só, com três contêineres (`compose.prod.yaml`): **Caddy** (HTTPS automático com Let's Encrypt; passa `/api/*` para a API, serve as páginas dos links dos e-mails, `publico/confirmar-email.html` e `publico/redefinir-senha.html`, e responde 404 no resto), a **API** e o **Postgres** (volume `dados`). Só o Caddy expõe portas (80 e 443).
 
-1. **VM:** qualquer Linux com Docker (`curl -fsSL https://get.docker.com | sh`) e 2 GB de RAM ou mais (o build do Angular + Maven pede memória). Abra as portas 80 e 443 no firewall do provedor (na Oracle Cloud também na *Security List* da VCN e no `iptables` da imagem).
+1. **VM:** qualquer Linux com Docker (`curl -fsSL https://get.docker.com | sh`) e 2 GB de RAM ou mais para compilar ali (o build do Maven pede memória). Abra as portas 80 e 443 no firewall do provedor (na Oracle Cloud também na *Security List* da VCN e no `iptables` da imagem).
 2. **Domínio:** crie um subdomínio gratuito em [duckdns.org](https://www.duckdns.org) (ex.: `treino.duckdns.org`) apontando para o IP público da VM, ou use um domínio seu com um registro A.
-3. **Código:** clone os dois repositórios lado a lado (o build da imagem usa os dois):
-   ```bash
-   git clone https://github.com/samuelmsilva2v/trainingapp-api.git
-   git clone https://github.com/samuelmsilva2v/trainingapp-web.git
-   ```
-4. **Configuração:** `cd trainingapp-api && cp .env.example .env` e preencha o `.env` (domínio, senha do Postgres, chave JWT, e-mails permitidos, Google e SMTP; veja as variáveis acima). Cadastre `https://<domínio>` nas origens JavaScript do client id do Google.
+3. **Código:** `git clone https://github.com/samuelmsilva2v/trainingapp-api.git` (o front não vai na imagem).
+4. **Configuração:** `cd trainingapp-api && cp .env.example .env` e preencha o `.env` (domínio, senha do Postgres, chave JWT, e-mails permitidos, Google e SMTP; veja as variáveis acima).
 5. **Subir:** `docker compose -f compose.prod.yaml up -d --build`. O Flyway cria o schema na primeira subida e o catálogo é importado em seguida. `docker compose -f compose.prod.yaml logs -f app` mostra o log.
-6. **Atualizar:** a esteira abaixo faz isso a cada push na `master`. À mão, numa VM que compila: `git pull` nos dois repositórios e repetir o comando do passo 5.
+6. **Atualizar:** a esteira abaixo faz isso a cada push na `master`. À mão, numa VM que compila: `git pull` e repetir o comando do passo 5.
 
-**VM pequena (ex.: Oracle AMD Micro, 1 GB):** não compile na VM. Crie 2 GB de swap e copie para ela só `compose.prod.yaml`, `Caddyfile`, `deploy.sh` e `.env`; a imagem vem pronta do GHCR (veja a esteira). No `.env` dessa VM, `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=50 -XX:+UseSerialGC` reduz o uso de memória da JVM.
+**Fim da versão web (web#56):** o login do Google não usa mais o client secret. Na VM, apague a linha `TRAININGAPP_AUTH_GOOGLE_CLIENT_SECRET` do `.env` e revogue o segredo no Google Cloud (*Clientes* > cliente web > *Segredos do cliente*); o client id web continua, é o `serverClientId` do Credential Manager.
+
+**VM pequena (ex.: Oracle AMD Micro, 1 GB):** não compile na VM. Crie 2 GB de swap e copie para ela só `compose.prod.yaml`, `Caddyfile`, `deploy.sh`, a pasta `publico/` e `.env`; a imagem vem pronta do GHCR (veja a esteira). No `.env` dessa VM, `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=50 -XX:+UseSerialGC` reduz o uso de memória da JVM.
 
 ### Esteira (GitHub Actions)
 
 `.github/workflows/deploy.yml`, a cada push na `master` (menos mudança só em `.md`):
 
 1. **secrets:** o gitleaks varre o histórico inteiro atrás de segredos (o binário é conferido pelo SHA-256 do release).
-2. **test:** os testes da API (inclusive os de Postgres, o Docker do runner está ligado) e os do front, com os dois repositórios lado a lado. Guarda o commit do front testado, e o `publish` empacota exatamente esse. Se os testes da API falharem, os `surefire-reports` ficam 7 dias como artefato da execução.
-3. **publish:** monta a imagem (`linux/amd64`) e a envia para `ghcr.io/samuelmsilva2v/trainingapp-app`, com as tags `latest` e o SHA do commit da API. A imagem leva a versão `<sha da API>-<sha do front>-<id da execução>`, que a API devolve em `GET /api/auth/config` (`versao`), e os labels `org.opencontainers.image.revision` (API) e `io.github.samuelmsilva2v.trainingapp.web-revision` (front). O pacote tem de estar **público** (Package settings → Change visibility), senão a VM não consegue baixar.
+2. **test:** os testes da API (inclusive os de Postgres, o Docker do runner está ligado). Se os testes da API falharem, os `surefire-reports` ficam 7 dias como artefato da execução.
+3. **publish:** monta a imagem (`linux/amd64`) e a envia para `ghcr.io/samuelmsilva2v/trainingapp-app`, com as tags `latest` e o SHA do commit da API. A imagem leva a versão `<sha>-<id da execução>`, que a API devolve em `GET /api/auth/config` (`versao`), e o label `org.opencontainers.image.revision`. O pacote tem de estar **público** (Package settings → Change visibility), senão a VM não consegue baixar.
 4. **deploy:** entra na VM por SSH, que roda `~/trainingapp/deploy.sh`: `docker compose pull app`, `up -d --no-build app` e espera o app responder por até 3 min. Se não responder, o script volta para a imagem anterior e falha. Depois a esteira confere, por até 3 min, se `GET /api/auth/config` devolve a versão desta execução: o contêiner antigo também responderia, então só responder não prova o deploy.
 
 As ações vão fixadas pelo SHA do commit, com a versão num comentário; para atualizar uma: `gh api repos/<dono>/<ação>/commits/<tag> --jq .sha`.
 
-O repositório do front tem o próprio `ci.yml` (testes e build). Um push no front **não** implanta: rode `gh workflow run deploy.yml -R samuelmsilva2v/trainingapp-api`.
+O repositório do app tem o próprio `ci.yml` (testes e build) e a esteira de release do APK; ele não entra no deploy.
 
 **Secrets do repositório da API:** `VM_SSH_KEY` (chave privada só do deploy), `VM_HOST`, `VM_USER` e `VM_KNOWN_HOSTS` (a linha do host em `known_hosts`, para o runner não aceitar qualquer servidor). Na VM, a chave pública entra em `~/.ssh/authorized_keys` presa ao script, então um vazamento do secret não dá shell:
 
@@ -161,7 +134,7 @@ O repositório do front tem o próprio `ci.yml` (testes e build). Um push no fro
 restrict,command="/home/ubuntu/trainingapp/deploy.sh" ssh-ed25519 AAAA... github-actions-deploy
 ```
 
-**Voltar a uma versão:** na VM, edite a tag do `image:` do `app` em `compose.prod.yaml` para o SHA desejado e rode `docker compose -f compose.prod.yaml up -d --no-build app`. Enquanto o `image:` estiver fixo num SHA, os deploys seguintes falham no teste de fumaça (a versão no ar não muda): volte para `:latest` depois da correção. Mudanças em `compose.prod.yaml`, no `Caddyfile` ou no `deploy.sh` não vão sozinhas: copie para `~/trainingapp/` na VM à mão (o `deploy.sh` com permissão de execução).
+**Voltar a uma versão:** na VM, edite a tag do `image:` do `app` em `compose.prod.yaml` para o SHA desejado e rode `docker compose -f compose.prod.yaml up -d --no-build app`. Enquanto o `image:` estiver fixo num SHA, os deploys seguintes falham no teste de fumaça (a versão no ar não muda): volte para `:latest` depois da correção. Mudanças em `compose.prod.yaml`, no `Caddyfile`, em `publico/` ou no `deploy.sh` não vão sozinhas: copie para `~/trainingapp/` na VM à mão (o `deploy.sh` com permissão de execução).
 
 **Trocar de VM:** só os secrets `VM_HOST`, `VM_KNOWN_HOSTS` (e a chave, se gerar outra) e o `URL` do teste de fumaça no `deploy.yml`. Se a nova for ARM, troque `platforms` no job `publish`.
 
