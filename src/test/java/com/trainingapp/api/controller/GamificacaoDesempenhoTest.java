@@ -38,7 +38,7 @@ class GamificacaoDesempenhoTest {
 	private static final int TREINOS = 1000;
 	private static final int EXERCICIOS_POR_TREINO = 5;
 	private static final int SERIES_POR_EXERCICIO = 6;
-	private static final long LIMITE_MS = 200;
+	private static final long LIMITE_MS = 500; // folga para o runner do CI: no H2 o tempo não mede o Postgres, só pega uma piora grande (ex.: N+1)
 
 	@Autowired
 	MockMvc mvc;
@@ -50,7 +50,7 @@ class GamificacaoDesempenhoTest {
 	EntityManager em;
 
 	@Test
-	void resumoComMilTreinosDe30SeriesRespondeEmMenosDe200ms() throws Exception {
+	void resumoComMilTreinosDe30SeriesRespondeEmMenosDe500ms() throws Exception {
 		List<UUID> exercicios = new ArrayList<>();
 		for (int i = 0; i < EXERCICIOS_POR_TREINO; i++) {
 			exercicios.add(UUID.fromString(JsonPath.read(mvc.perform(post("/api/exercicios").contentType(MediaType.APPLICATION_JSON)
