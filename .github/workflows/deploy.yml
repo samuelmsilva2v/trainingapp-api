@@ -49,7 +49,6 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      # O Docker do runner roda também os testes com Postgres (Testcontainers), que no PC são ignorados sem Docker.
       - name: Testes da API
         run: ./mvnw -B verify
       - name: Relatórios dos testes da API

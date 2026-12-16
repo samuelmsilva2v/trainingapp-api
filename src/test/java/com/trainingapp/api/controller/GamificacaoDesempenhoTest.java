@@ -2,20 +2,17 @@ package com.trainingapp.api.controller;
 
 import com.jayway.jsonpath.JsonPath;
 import com.trainingapp.api.UsuarioDeTeste;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -35,13 +32,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @WithMockUser(username = UsuarioDeTeste.ID)
-@Testcontainers(disabledWithoutDocker = true)
-@TestPropertySource(properties = { "spring.flyway.enabled=true", "spring.jpa.hibernate.ddl-auto=validate" })
-class GamificacaoDesempenhoPostgresTest {
-
-	@Container
-	@ServiceConnection
-	static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17");
+@Transactional
+class GamificacaoDesempenhoTest {
 
 	private static final int TREINOS = 1000;
 	private static final int EXERCICIOS_POR_TREINO = 5;
@@ -54,6 +46,9 @@ class GamificacaoDesempenhoPostgresTest {
 	@Autowired
 	JdbcTemplate jdbc;
 
+	@Autowired
+	EntityManager em;
+
 	@Test
 	void resumoComMilTreinosDe30SeriesRespondeEmMenosDe200ms() throws Exception {
 		List<UUID> exercicios = new ArrayList<>();
@@ -62,6 +57,7 @@ class GamificacaoDesempenhoPostgresTest {
 					.content("{\"nome\":\"Exercicio %d\",\"grupoMuscular\":\"PEITO\",\"equipamento\":\"BARRA\"}".formatted(i)))
 					.andReturn().getResponse().getContentAsString(), "$.id")));
 		}
+		em.flush();
 		semear(exercicios);
 
 		mvc.perform(get("/api/gamificacao")).andExpect(status().isOk());
@@ -102,9 +98,9 @@ class GamificacaoDesempenhoPostgresTest {
 				insert into sessao (id, usuario_id, plano_nome, dia_nome, dia_ordem, estado, iniciada_em, finalizada_em, atualizado_em)
 				values (?, ?, ?, ?, ?, ?, ?, ?, ?)""", sessoes);
 		jdbc.batchUpdate("""
-				insert into exercicio_sessao (id, sessao_id, exercicio_id, nome, ordem, meta_series, meta_reps_min, meta_reps_max)
-				values (?, ?, ?, ?, ?, 6, 8, 12)""", exerciciosSessao);
-		jdbc.batchUpdate("insert into serie_sessao (id, exercicio_sessao_id, ordem, reps, carga, concluida) values (?, ?, ?, ?, ?, ?)",
+				insert into exercicio_sessao (id, sessao_id, exercicio_id, nome, ordem, meta_series, meta_reps_min, meta_reps_max, meta_drops)
+				values (?, ?, ?, ?, ?, 6, 8, 12, 0)""", exerciciosSessao);
+		jdbc.batchUpdate("insert into serie_sessao (id, exercicio_sessao_id, ordem, reps, carga, concluida, tipo) values (?, ?, ?, ?, ?, ?, 'NORMAL')",
 				series);
 		jdbc.batchUpdate("""
 				insert into xp_event (id, usuario_id, sessao_id, tipo, pontos, dia, dia_unico, criado_em)
