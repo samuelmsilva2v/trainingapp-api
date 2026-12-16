@@ -17,11 +17,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
 	}
 
-	// Corrida entre dois envios: a chave unica barrou um; reenviar resolve (PUT idempotente).
+	// Corrida entre dois envios: a chave única barrou um; reenviar resolve (PUT idempotente).
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	ProblemDetail conflitoConcorrente(DataIntegrityViolationException e) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT,
-				"Conflito com outra requisicao simultanea; tente novamente");
+				"Conflito com outra requisição simultânea; tente de novo");
 	}
 
 	@ExceptionHandler(ErroDeAutenticacaoException.class)

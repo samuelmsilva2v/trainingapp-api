@@ -61,7 +61,7 @@ public class ExclusaoDeConta {
 		xp.deleteAll(xp.findByUsuarioId(id));
 		sessoes.deleteAll(sessoes.findByUsuarioId(id));
 		planos.deleteAll(planos.findByUsuarioIdOrderByCriadoEmDesc(id));
-		// Planos e treinos referenciam os exercicios proprios: precisam sair antes deles.
+		// Planos e treinos referenciam os exercícios próprios: precisam sair antes deles.
 		em.flush();
 		exercicios.deleteAll(exercicios.findByUsuarioId(id));
 		pesos.deleteByUsuarioId(id);

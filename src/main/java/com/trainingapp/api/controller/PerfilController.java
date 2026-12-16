@@ -82,7 +82,7 @@ public class PerfilController {
 		}
 		Usuario usuario = usuarioAtual.obter();
 		if (!Temas.liberado(request.tema(), gamificacao.nivel(usuario))) {
-			throw new RegraDeNegocioException("Tema ainda nao liberado para o seu nivel");
+			throw new RegraDeNegocioException("Tema ainda não liberado para o seu nível");
 		}
 		usuario.setTema(request.tema());
 		return PerfilResponse.de(repository.save(usuario), feedback.ativo());

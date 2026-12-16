@@ -49,7 +49,7 @@ class MaestriaTest {
 		assertThat(grupos).hasSize(GrupoMuscular.values().length);
 		Maestria.Grupo peito = grupos.get(GrupoMuscular.PEITO.ordinal());
 		assertThat(peito).isEqualTo(new Maestria.Grupo(GrupoMuscular.PEITO, 35, 2, 29, 52, 1));
-		// 23:30 em Sao Paulo ja e o dia seguinte em UTC: o dia vem do fuso da API.
+		// 23:30 em São Paulo já é o dia seguinte em UTC: o dia vem do fuso da API.
 		assertThat(grupos.get(GrupoMuscular.COSTAS.ordinal()).diasSemTreino()).isZero();
 		assertThat(grupos.get(GrupoMuscular.PANTURRILHA.ordinal()))
 				.isEqualTo(new Maestria.Grupo(GrupoMuscular.PANTURRILHA, 0, 1, 0, 29, null));
@@ -67,7 +67,7 @@ class MaestriaTest {
 
 		assertThat(grupos.get(GrupoMuscular.PEITO.ordinal()).series()).isEqualTo(30);
 		assertThat(grupos.get(GrupoMuscular.TRICEPS.ordinal())).isEqualTo(new Maestria.Grupo(GrupoMuscular.TRICEPS, 15, 1, 0, 29, 1));
-		// 0,25 soma no nivel, mas o antebraco nao conta como treinado na frequencia.
+		// 0,25 soma no nível, mas o antebraço não conta como treinado na frequência.
 		assertThat(grupos.get(GrupoMuscular.ANTEBRACO.ordinal())).isEqualTo(new Maestria.Grupo(GrupoMuscular.ANTEBRACO, 2, 1, 0, 29, null));
 		assertThat(Maestria.nivel(28.75)).isEqualTo(1);
 		assertThat(Maestria.exercicios(List.of(supino), secundarios, Map.of()).getFirst().secundarios()).hasSize(2);

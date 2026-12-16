@@ -18,7 +18,7 @@ public interface ExercicioRepository extends JpaRepository<Exercicio, UUID> {
 
 	long countByUsuarioId(UUID usuarioId);
 
-	// Grupo e busca filtrados em memoria: o Postgres rejeita parametro nulo no JPQL.
+	// Grupo e busca filtrados em memória: o Postgres rejeita parâmetro nulo no JPQL.
 	@Query("select e from Exercicio e where e.disponivel = true and (e.usuario is null or e.usuario.id = :usuarioId) order by e.nome")
 	List<Exercicio> findDisponiveis(UUID usuarioId);
 }

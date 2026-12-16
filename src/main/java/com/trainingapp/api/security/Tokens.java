@@ -18,7 +18,7 @@ public final class Tokens {
 		return novo(32);
 	}
 
-	/** Token aleatorio em base64url: {@code bytes} bytes viram {@code ceil(bytes * 4 / 3)} caracteres. */
+	/** Token aleatório em base64url: {@code bytes} bytes viram {@code ceil(bytes * 4 / 3)} caracteres. */
 	public static String novo(int tamanhoEmBytes) {
 		byte[] bytes = new byte[tamanhoEmBytes];
 		ALEATORIO.nextBytes(bytes);

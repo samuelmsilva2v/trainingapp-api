@@ -9,7 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.ConcurrentHashMap;
 
-// shortcut: contador em memoria, vale para uma instancia so e zera ao reiniciar; com mais de uma, mover para o banco ou Redis.
+// shortcut: contador em memória, vale para uma instância só e zera ao reiniciar; com mais de uma, mover para o banco ou Redis.
 @Component
 public class LimiteDeTentativas {
 

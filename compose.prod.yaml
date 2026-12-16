@@ -1,4 +1,4 @@
-# Producao numa VM so: Caddy (HTTPS automatico) -> API (serve tambem o front) -> Postgres.
+# Produção numa VM só: Caddy (HTTPS automático) -> API (serve também o front) -> Postgres.
 # Segredos e enderecos vem do .env ao lado (modelo em .env.example). Subir: docker compose -f compose.prod.yaml up -d --build
 services:
   postgres:
@@ -31,7 +31,7 @@ services:
       SPRING_DATASOURCE_USERNAME: trainingapp
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       TRAININGAPP_WEB_URL_BASE: https://${DOMINIO:?defina DOMINIO no .env}
-      # Define o "dia" do treino e do streak (a API usa o fuso do sistema). shortcut: fuso fixo do Brasil, trocar por fuso enviado pelo cliente se houver usuario fora dele.
+      # Define o "dia" do treino e do streak (a API usa o fuso do sistema). shortcut: fuso fixo do Brasil, trocar por fuso enviado pelo cliente se houver usuário fora dele.
       TZ: America/Sao_Paulo
 
   caddy:

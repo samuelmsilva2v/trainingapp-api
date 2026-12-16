@@ -93,7 +93,7 @@ class CompartilhamentoApiTest {
 	@Test
 	void outraPessoaVeAPreviaESalvaUmaCopiaSemCargaComOExercicioProprioCopiado() throws Exception {
 		String token = compartilhar();
-		// Editar o original depois de gerar nao muda o link.
+		// Editar o original depois de gerar não muda o link.
 		mvc.perform(put("/api/planos/" + plano).contentType(MediaType.APPLICATION_JSON).content(planoCom("Mudou")))
 				.andExpect(status().isOk());
 
@@ -122,7 +122,7 @@ class CompartilhamentoApiTest {
 		assertThat(copia).isNotEqualTo(proprio);
 		assertThat(exercicios.findById(UUID.fromString(copia)).orElseThrow().getUsuario().getId()).hasToString(OUTRO_ID);
 
-		// Salvar de novo duplica o plano, reaproveitando o exercicio proprio ja copiado; o segundo nao nasce ativo.
+		// Salvar de novo duplica o plano, reaproveitando o exercício próprio já copiado; o segundo não nasce ativo.
 		mvc.perform(post("/api/compartilhados/" + token + "/salvar").with(outro))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.ativo").value(false))

@@ -57,10 +57,10 @@ public class VerificadorGoogleJwt implements VerificadorGoogle {
 		this.rest = rest;
 		OAuth2TokenValidator<Jwt> emissor = jwt -> EMISSORES.contains(jwt.getClaimAsString("iss"))
 				? OAuth2TokenValidatorResult.success()
-				: OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Emissor invalido", null));
+				: OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Emissor inválido", null));
 		OAuth2TokenValidator<Jwt> destinatario = jwt -> clientId != null && jwt.getAudience().contains(clientId)
 				? OAuth2TokenValidatorResult.success()
-				: OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Destinatario invalido", null));
+				: OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Destinatário inválido", null));
 		this.decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(new JwtTimestampValidator(), emissor, destinatario));
 	}
 
@@ -99,7 +99,7 @@ public class VerificadorGoogleJwt implements VerificadorGoogle {
 			throw recusado();
 		}
 		catch (RestClientResponseException e) {
-			log.warn("O Google recusou a troca do codigo: {} {}", e.getStatusCode(), e.getResponseBodyAsString());
+			log.warn("O Google recusou a troca do código: {} {}", e.getStatusCode(), e.getResponseBodyAsString());
 			throw recusado();
 		}
 		catch (RestClientException e) {

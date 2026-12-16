@@ -7,7 +7,7 @@ public class SessaoDesatualizadaException extends RuntimeException {
 	private final transient SessaoResponse atual;
 
 	public SessaoDesatualizadaException(SessaoResponse atual) {
-		super("A sessao foi alterada depois desta escrita");
+		super("O treino foi alterado em outro aparelho");
 		this.atual = atual;
 	}
 

@@ -50,7 +50,7 @@ public class XpEvent {
 	@Column(nullable = false)
 	private LocalDate dia;
 
-	// So no evento SERIES: a chave unica garante um treino valido por usuario por dia.
+	// Só no evento SERIES: a chave única garante um treino válido por usuário por dia.
 	@Column(name = "dia_unico")
 	private LocalDate diaUnico;
 

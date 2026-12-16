@@ -16,7 +16,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
-// shortcut: assume uma unica instancia da API; com varias, dois workers poderiam enviar o mesmo e-mail (usar SKIP LOCKED).
+// shortcut: assume uma única instância da API; com várias, dois workers poderiam enviar o mesmo e-mail (usar SKIP LOCKED).
 @Component
 @ConditionalOnProperty("spring.mail.host")
 public class EmailWorker {

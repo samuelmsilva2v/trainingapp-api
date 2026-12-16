@@ -87,7 +87,7 @@ class BlocosTest {
 			treino.add(exercicio(1, Equipamento.CABO, feita("10", 10), feita("10", 10), feita("10", 10), feita("10", 10),
 					feita("10", 10), feita("10", 10)));
 		}
-		// 36 series: as 35 primeiras valem 6, a ultima 3.
+		// 36 séries: as 35 primeiras valem 6, a última 3.
 		assertThat(xp(treino, List.of()).values().stream().mapToInt(Blocos.Xp::series).sum()).isEqualTo(35 * 6 + 3);
 	}
 }

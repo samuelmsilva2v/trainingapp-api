@@ -78,7 +78,7 @@ class CatalogoImportadorTest {
 				.containsExactly("GLUTEOS 0.50", "ADUTORES 0.50");
 		assertThat(repository.findBySlug("Barbell_Deadlift").orElseThrow().getGrupoMuscular()).isEqualTo(GrupoMuscular.GLUTEOS);
 		assertThat(repository.findBySlug("Leg_Extensions").orElseThrow().getSecundarios()).isEmpty();
-		// Reimportar sem mudanca nao troca a lista (nada a apagar e regravar).
+		// Reimportar sem mudança não troca a lista (nada a apagar e regravar).
 		var antes = agachamento.getSecundarios();
 		importador.importar();
 		assertThat(repository.findBySlug("Barbell_Squat").orElseThrow().getSecundarios()).isSameAs(antes);

@@ -20,15 +20,15 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Nivel por grupo muscular e selo por exercicio, contados em series concluidas (api#53). A serie vale 1 para o grupo
- * principal do exercicio e o peso do secundario (0,5 ou 0,25) para cada um dos outros: contagem fracionada.
+ * Nível por grupo muscular e selo por exercício, contados em séries concluídas (api#53). A série vale 1 para o grupo
+ * principal do exercício e o peso do secundário (0,5 ou 0,25) para cada um dos outros: contagem fracionada.
  */
 public final class Maestria {
 
 	private Maestria() {
 	}
 
-	/** Secundario com peso a partir do qual o grupo conta como treinado na frequencia (zera os dias sem treino). */
+	/** Secundário com peso a partir do qual o grupo conta como treinado na frequência (zera os dias sem treino). */
 	static final double PESO_FREQUENCIA = 0.5;
 
 	public enum Selo {
@@ -78,7 +78,7 @@ public final class Maestria {
 			boolean pesoCorporal) {
 	}
 
-	/** Agrega os treinos de {@code de} a {@code ate} (dias inclusivos no fuso; nulo = sem limite) por exercicio. */
+	/** Agrega os treinos de {@code de} a {@code ate} (dias inclusivos no fuso; nulo = sem limite) por exercício. */
 	public static Map<UUID, NoPeriodo> noPeriodo(List<SeriesDoTreino> treinos, LocalDate de, LocalDate ate, ZoneId fuso) {
 		Map<UUID, List<SeriesDoTreino>> porExercicio = new HashMap<>();
 		for (SeriesDoTreino t : treinos) {
@@ -102,7 +102,7 @@ public final class Maestria {
 		return resultado;
 	}
 
-	/** Curva do nivel da conta dividida por 10: 10 x n^1,5 series (nivel 2 em 29, 5 em 112, 10 em 317). */
+	/** Curva do nível da conta dividida por 10: 10 x n^1,5 séries (nível 2 em 29, 5 em 112, 10 em 317). */
 	static long seriesParaNivel(int nivel) {
 		return nivel <= 1 ? 0 : (long) Math.ceil(10 * Math.pow(nivel, 1.5));
 	}
@@ -125,7 +125,7 @@ public final class Maestria {
 		return atual;
 	}
 
-	/** Os 18 grupos, na ordem do enum, mesmo os nunca treinados. {@code secundarios}: por id de exercicio. */
+	/** Os 18 grupos, na ordem do enum, mesmo os nunca treinados. {@code secundarios}: por id de exercício. */
 	public static List<Grupo> grupos(List<SeriesDoExercicio> exercicios, Map<UUID, List<Secundario>> secundarios, LocalDate hoje,
 			ZoneId fuso) {
 		Map<GrupoMuscular, Double> series = new HashMap<>();
@@ -149,7 +149,7 @@ public final class Maestria {
 		}).toList();
 	}
 
-	/** So os exercicios com series, do mais feito ao menos; o selo conta so as series do proprio exercicio, sempre do historico todo. */
+	/** Só os exercícios com séries, do mais feito ao menos; o selo conta só as séries do próprio exercício, sempre do histórico todo. */
 	public static List<DoExercicio> exercicios(List<SeriesDoExercicio> exercicios, Map<UUID, List<Secundario>> secundarios,
 			Map<UUID, NoPeriodo> periodo) {
 		return exercicios.stream().sorted(Comparator.comparing(SeriesDoExercicio::series).reversed()).map(e -> {

@@ -84,7 +84,7 @@ class IsolamentoEntreUsuariosApiTest {
 		mvc.perform(put("/api/sessoes/" + UUID.randomUUID()).with(outro).contentType(MediaType.APPLICATION_JSON)
 				.content(sessaoCom(UUID.randomUUID(), exercicio, UUID.randomUUID())))
 				.andExpect(status().isUnprocessableContent())
-				.andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.startsWith("Exercicio nao encontrado")));
+				.andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.startsWith("Exercício não encontrado")));
 
 		mvc.perform(get("/api/planos/" + plano)).andExpect(status().isOk()).andExpect(jsonPath("$.nome").value("ABC"));
 	}

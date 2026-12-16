@@ -22,7 +22,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
-/** Desafios semanais: a cada semana o usuario recebe um sorteado de cada dificuldade. */
+/** Desafios semanais: a cada semana o usuário recebe um sorteado de cada dificuldade. */
 public final class Desafios {
 
 	private Desafios() {
@@ -32,7 +32,7 @@ public final class Desafios {
 		TREINOS, DIAS_SEGUIDOS, SERIES, GRUPOS, TREINOS_COM_PROGRESSO, TONELADAS, TREINOS_COM_PERNAS, EXERCICIOS_NOVOS,
 		MINUTOS, TREINOS_COMPLETOS, FIM_DE_SEMANA, RECORDES, MAIOR_TREINO_SERIES, MAIOR_TREINO_MINUTOS;
 
-		/** Medidas parecidas (tempo, series) sao da mesma familia e nao saem juntas na semana. */
+		/** Medidas parecidas (tempo, séries) são da mesma família e não saem juntas na semana. */
 		Medida familia() {
 			return switch (this) {
 				case MAIOR_TREINO_MINUTOS -> MINUTOS;
@@ -59,7 +59,7 @@ public final class Desafios {
 		return new Desafio(codigo, nome, dificuldade, medida, meta, unidade);
 	}
 
-	// Os codigos sao gravados no xp_event: nao renomear. TRES_TREINOS, UM_RECORDE e DOIS_DIAS_SEGUIDOS sao os da V7.
+	// Os códigos são gravados no xp_event: não renomear. TRES_TREINOS, UM_RECORDE e DOIS_DIAS_SEGUIDOS são os da V7.
 	public static final List<Desafio> TODOS = List.of(
 			d("TRES_TREINOS", "3 treinos na semana", 1, Medida.TREINOS, 3),
 			d("DOIS_DIAS_SEGUIDOS", "Treinar 2 dias seguidos", 1, Medida.DIAS_SEGUIDOS, 2),
@@ -98,10 +98,10 @@ public final class Desafios {
 	private static final Set<GrupoMuscular> PERNAS = Set.of(GrupoMuscular.QUADRICEPS, GrupoMuscular.POSTERIORES, GrupoMuscular.GLUTEOS);
 	private static final LocalDate EPOCA = LocalDate.of(2024, 1, 1);
 
-	/** Um treino valido da semana, resumido para os desafios. */
+	/** Um treino válido da semana, resumido para os desafios. */
 	public record Treino(int series, Set<String> macrogrupos, boolean pernas, BigDecimal volumeKg, long minutos, boolean completo) {
 
-		/** {@code fim} e o fim do treino (o da sessao ainda nao gravado, na previa). */
+		/** {@code fim} é o fim do treino (o da sessão ainda não gravado, na prévia). */
 		public static Treino de(Sessao s, Instant fim) {
 			int series = 0;
 			boolean completo = !s.getExercicios().isEmpty();
@@ -138,9 +138,9 @@ public final class Desafios {
 	}
 
 	/**
-	 * Os tres desafios da semana do usuario, um de cada dificuldade, sempre os mesmos para a mesma semana. Cada dificuldade tira de
-	 * um saco embaralhado (todos saem antes de repetir), sem repetir o da semana anterior nem a familia de outro da mesma semana.
-	 * Nada e gravado: a semana e refeita simulando desde a EPOCA (algumas centenas de passos).
+	 * Os três desafios da semana do usuário, um de cada dificuldade, sempre os mesmos para a mesma semana. Cada dificuldade tira de
+	 * um saco embaralhado (todos saem antes de repetir), sem repetir o da semana anterior nem a família de outro da mesma semana.
+	 * Nada é gravado: a semana é refeita simulando desde a EPOCA (algumas centenas de passos).
 	 */
 	public static List<Desafio> daSemana(UUID usuario, LocalDate dia) {
 		long alvo = Math.max(0, ChronoUnit.WEEKS.between(EPOCA, inicioDaSemana(dia)));

@@ -35,7 +35,7 @@ public final class Blocos {
 		return (int) de(series).stream().filter(b -> b.getFirst().isConcluida()).count();
 	}
 
-	/** XP das series e do progresso de um exercicio do treino. */
+	/** XP das séries e do progresso de um exercício do treino. */
 	public record Xp(int series, int progresso) {
 
 		public static final Xp NENHUM = new Xp(0, 0);
@@ -46,8 +46,8 @@ public final class Blocos {
 	}
 
 	/**
-	 * XP de cada exercicio do treino (chave: id do exercicio da sessao), na ordem de execucao, porque os tetos de series
-	 * contam o treino todo. {@code anterior} da as series do ultimo treino do exercicio (vazio sem historico).
+	 * XP de cada exercício do treino (chave: id do exercício da sessão), na ordem de execução, porque os tetos de séries
+	 * contam o treino todo. {@code anterior} da as séries do último treino do exercício (vazio sem histórico).
 	 */
 	public static Map<UUID, Xp> xpDaSessao(List<ExercicioSessao> exercicios, Function<ExercicioSessao, List<SerieSessao>> anterior) {
 		Map<UUID, Xp> xp = new LinkedHashMap<>();
@@ -83,7 +83,7 @@ public final class Blocos {
 		return xp;
 	}
 
-	/** Series normais concluidas do treino anterior, na ordem: a i-esima e "a mesma serie" do i-esimo bloco de agora. */
+	/** Séries normais concluídas do treino anterior, na ordem: a i-ésima e "a mesma série" do i-esimo bloco de agora. */
 	private static List<SerieSessao> principais(List<SerieSessao> series) {
 		return de(series).stream().map(List::getFirst).filter(SerieSessao::isConcluida).toList();
 	}

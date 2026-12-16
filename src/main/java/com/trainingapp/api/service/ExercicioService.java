@@ -42,7 +42,7 @@ public class ExercicioService {
 	@Transactional(readOnly = true)
 	public List<ExercicioResponse> listar(GrupoMuscular grupo, String busca) {
 		String termo = busca == null || busca.isBlank() ? null : normalizar(busca);
-		// Com grupo: primeiro os que o tem como principal, depois os que o trabalham como secundario (o seletor separa).
+		// Com grupo: primeiro os que o tem como principal, depois os que o trabalham como secundário (o seletor separa).
 		return repository.findDisponiveis(usuarioAtual.obter().getId()).stream()
 				.filter(e -> grupo == null || e.getGrupoMuscular() == grupo || e.getSecundarios().stream().anyMatch(s -> s.getGrupo() == grupo))
 				.filter(e -> termo == null || normalizar(e.getNome()).contains(termo))
@@ -64,7 +64,7 @@ public class ExercicioService {
 		if (secundarios.contains(request.grupoMuscular()) || secundarios.stream().distinct().count() < secundarios.size()) {
 			throw new RegraDeNegocioException("Os grupos secundários precisam ser diferentes entre si e do principal");
 		}
-		// Sem a regra do catalogo para saber o quanto ajudam: cada um vale meia serie (contagem fracionada).
+		// Sem a regra do catálogo para saber o quanto ajudam: cada um vale meia série (contagem fracionada).
 		secundarios.forEach(g -> exercicio.getSecundarios().add(new GrupoSecundario(g, new BigDecimal("0.50"))));
 		exercicio.setUsuario(usuario);
 		return ExercicioResponse.de(repository.save(exercicio), imagens);
@@ -77,7 +77,7 @@ public class ExercicioService {
 				.collect(Collectors.toMap(Exercicio::getId, Function.identity()));
 		for (UUID id : ids) {
 			if (!encontrados.containsKey(id)) {
-				throw new RegraDeNegocioException("Exercicio nao encontrado: " + id);
+				throw new RegraDeNegocioException("Exercício não encontrado: " + id);
 			}
 		}
 		return encontrados;

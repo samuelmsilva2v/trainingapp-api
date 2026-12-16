@@ -31,14 +31,14 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Compartilhar plano por link: gerar guarda uma copia do plano (sem carga alvo) sob um token aleatorio; quem abre o link
- * ve a previa e pode salvar a copia como um plano novo seu.
+ * Compartilhar plano por link: gerar guarda uma copia do plano (sem carga alvo) sob um token aleatório; quem abre o link
+ * ve a prévia e pode salvar a copia como um plano novo seu.
  */
 @Service
 @Transactional
 public class CompartilhamentoDePlano {
 
-	/** O que fica guardado em {@code plano_compartilhado.dados}. {@code exercicioId} so vem em exercicio do catalogo. */
+	/** O que fica guardado em {@code plano_compartilhado.dados}. {@code exercicioId} só vem em exercício do catálogo. */
 	record Dados(String nome, Objetivo objetivo, List<Dia> dias) {
 		record Dia(String nome, List<Item> exercicios) {
 		}
@@ -115,8 +115,8 @@ public class CompartilhamentoDePlano {
 	}
 
 	/**
-	 * Salva a copia como um plano novo de quem abriu o link. Exercicio proprio do dono vira exercicio proprio de quem
-	 * salva (reaproveitando um de mesmo nome que ja exista); a carga alvo fica vazia.
+	 * Salva a copia como um plano novo de quem abriu o link. Exercício próprio do dono vira exercício próprio de quem
+	 * salva (reaproveitando um de mesmo nome que já exista); a carga alvo fica vazia.
 	 */
 	public PlanoResponse salvar(String token, boolean ativar) {
 		Dados dados = ler(buscar(token));
@@ -140,7 +140,7 @@ public class CompartilhamentoDePlano {
 
 	private PlanoCompartilhado buscar(String token) {
 		return compartilhados.findByToken(token)
-				.orElseThrow(() -> new RecursoNaoEncontradoException("Link de plano invalido ou removido"));
+				.orElseThrow(() -> new RecursoNaoEncontradoException("Link de plano inválido ou removido"));
 	}
 
 	private Dados ler(PlanoCompartilhado compartilhado) {

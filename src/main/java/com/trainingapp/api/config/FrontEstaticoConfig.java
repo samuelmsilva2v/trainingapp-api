@@ -35,7 +35,7 @@ public class FrontEstaticoConfig implements WebMvcConfigurer {
 		Resource indice = new FileSystemResource(pasta.resolve("index.html"));
 		registry.addResourceHandler("/**")
 				.addResourceLocations(local.endsWith("/") ? local : local + "/")
-				// Sempre revalida, senao o navegador fica com um index.html velho apontando para hashes que nao existem mais.
+				// Sempre revalida, senão o navegador fica com um index.html velho apontando para hashes que não existem mais.
 				.setCacheControl(CacheControl.noCache())
 				.resourceChain(false)
 				.addResolver(new PathResourceResolver() {

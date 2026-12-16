@@ -1,14 +1,14 @@
 #!/bin/sh
-# Chamado pelo GitHub Actions: a chave de deploy em ~/.ssh/authorized_keys so pode rodar este script (command=).
-# Fica em ~/trainingapp/ na VM, ao lado do compose.prod.yaml; como ele, nao vai sozinho: copie a mao (README, "Deploy").
-# Baixa a imagem nova e recria so o app. Se o pull falhar, nada muda; se o app novo nao responder em 3 min,
+# Chamado pelo GitHub Actions: a chave de deploy em ~/.ssh/authorized_keys só pode rodar este script (command=).
+# Fica em ~/trainingapp/ na VM, ao lado do compose.prod.yaml; como ele, não vai sozinho: copie a mão (README, "Deploy").
+# Baixa a imagem nova e recria só o app. Se o pull falhar, nada muda; se o app novo não responder em 3 min,
 # volta para a imagem anterior e sai com erro (a esteira fica vermelha).
 set -e
 cd "$(dirname "$0")"
 compose() { docker compose -f compose.prod.yaml "$@"; }
 
 responde() {
-	# A imagem do app (JRE) nao tem curl/wget; o Caddy (Alpine) tem e enxerga o app pela rede do compose.
+	# A imagem do app (JRE) não tem curl/wget; o Caddy (Alpine) tem e enxerga o app pela rede do compose.
 	compose exec -T caddy wget -qO /dev/null -T 5 http://app:8080/api/auth/config 2>/dev/null
 }
 

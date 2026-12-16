@@ -1,4 +1,4 @@
-# Imagem unica: a API serve tambem o front compilado (mesma origem, sem CORS).
+# Imagem única: a API serve também o front compilado (mesma origem, sem CORS).
 # O contexto do build e a pasta pai, com trainingapp-api/ e trainingapp-web/ lado a lado:
 #   docker compose -f compose.prod.yaml up -d --build   (rodar dentro de trainingapp-api/)
 
@@ -13,7 +13,7 @@ FROM maven:3.9-eclipse-temurin-21 AS api
 WORKDIR /api
 COPY trainingapp-api/pom.xml ./
 COPY trainingapp-api/src src
-# Os testes rodam na maquina de desenvolvimento, nao no servidor.
+# Os testes rodam na máquina de desenvolvimento, não no servidor.
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests package
 
 FROM eclipse-temurin:21-jre

@@ -87,7 +87,7 @@ public class PlanoService {
 
 	private Plano buscar(UUID id) {
 		return planos.findByIdAndUsuarioId(id, usuarioAtual.obter().getId())
-				.orElseThrow(() -> new RecursoNaoEncontradoException("Plano nao encontrado: " + id));
+				.orElseThrow(() -> new RecursoNaoEncontradoException("Plano não encontrado: " + id));
 	}
 
 	private void aplicar(Plano plano, PlanoRequest request, Usuario usuario) {
@@ -108,7 +108,7 @@ public class PlanoService {
 				PlanoRequest.ItemRequest itemReq = diaReq.exercicios().get(i);
 				if (itemReq.repsMin() > itemReq.repsMax()) {
 					throw new RegraDeNegocioException(
-							"repsMin nao pode ser maior que repsMax (dia '" + dia.getNome() + "', exercicio " + (i + 1) + ")");
+							"As repetições mínimas não podem passar das máximas (dia '" + dia.getNome() + "', exercício " + (i + 1) + ")");
 				}
 				ExercicioPlano item = new ExercicioPlano();
 				item.setDia(dia);

@@ -55,7 +55,7 @@ public final class Regras {
 		return XP_BASE_POR_TIER[Math.clamp(tier, 1, XP_BASE_POR_TIER.length) - 1];
 	}
 
-	/** Alem dos tetos (6 series do exercicio, 35 do treino), a serie vale metade: evita farm de XP com series a mais. */
+	/** Além dos tetos (6 séries do exercício, 35 do treino), a série vale metade: evita farm de XP com séries a mais. */
 	public static double fatorDosTetos(int serieNoExercicio, int serieNoTreino) {
 		return serieNoExercicio <= SERIES_CHEIAS_POR_EXERCICIO && serieNoTreino <= SERIES_CHEIAS_POR_TREINO ? 1 : 0.5;
 	}
@@ -68,7 +68,7 @@ public final class Regras {
 		return (int) Math.round(xpBase(tier) * BONUS_PROGRESSO * fator);
 	}
 
-	/** Progresso contra a mesma serie do ultimo treino: mais carga com reps iguais ou mais, ou mesma carga com mais reps. */
+	/** Progresso contra a mesma série do último treino: mais carga com reps iguais ou mais, ou mesma carga com mais reps. */
 	public static boolean progrediu(BigDecimal carga, int reps, BigDecimal cargaAntes, int repsAntes, boolean pesoCorporal) {
 		if (pesoCorporal) {
 			return reps > repsAntes;

@@ -66,14 +66,14 @@ function lerTraducoes() {
 
 // Erros de equipamento do dataset (api#49): movimentos de peso corporal marcados com o aparelho de apoio.
 const CORRECOES_EQUIPAMENTO = {
-  Bodyweight_Flyes: 'PESO_CORPORAL', // rola sobre duas barras no chao; o dataset diz "barbell"
+  Bodyweight_Flyes: 'PESO_CORPORAL', // rola sobre duas barras no chão; o dataset diz "barbell"
   Bodyweight_Mid_Row: 'PESO_CORPORAL', // remada invertida numa barra; o dataset diz "other"
 };
 
-// Categorias do dataset que nao cabem em series x reps x kg; o importador as deixa indisponiveis (api#42).
+// Categorias do dataset que não cabem em séries x reps x kg; o importador as deixa indisponiveis (api#42).
 const CATEGORIAS_OCULTAS = new Set(['cardio', 'stretching', 'plyometrics', 'strongman']);
 
-// Tier (demanda fisica, 1 a 3): regra por mechanic e grupo, com as excecoes de tiers.txt ("slug | tier").
+// Tier (demanda física, 1 a 3): regra por mechanic e grupo, com as exceções de tiers.txt ("slug | tier").
 const GRUPOS_GRANDES = new Set(['PEITO', 'COSTAS', 'QUADRICEPS', 'POSTERIORES', 'GLUTEOS', 'LOMBAR']);
 
 function tierPelaRegra(e, grupo) {
@@ -95,10 +95,10 @@ function lerTiers() {
   return mapa;
 }
 
-// Grupos secundarios (api#53, web#84): ate 2 alem do principal, com peso 0.5 (sinergista com crescimento
+// Grupos secundários (api#53, web#84): até 2 além do principal, com peso 0.5 (sinergista com crescimento
 // documentado ou papel grande) ou 0.25 (sinergista menor); estabilizadores ficam de fora. Regra por grupo e mechanic,
-// revisada contra a ExRx e estudos de hipertrofia (testes/amostra-grupamentos.md na pasta raiz), com as excecoes de
-// grupos.txt ("slug | PRINCIPAL, GRUPO:0.5, GRUPO:0.25"). Os secundarios do dataset so decidem o padrao do movimento.
+// revisada contra a ExRx e estudos de hipertrofia (testes/amostra-grupamentos.md na pasta raiz), com as exceções de
+// grupos.txt ("slug | PRINCIPAL, GRUPO:0.5, GRUPO:0.25"). Os secundários do dataset só decidem o padrão do movimento.
 function secundariosPelaRegra(e, grupo) {
   const s = new Set(e.secondaryMuscles.map((m) => GRUPO[m]));
   const olimpico = e.category === 'olympic weightlifting';
@@ -167,7 +167,7 @@ function lerGrupos() {
   return mapa;
 }
 
-// Repetidos ou quase iguais a outro exercicio (repetidos.txt, "slug oculto | slug que fica"); o importador os oculta.
+// Repetidos ou quase iguais a outro exercício (repetidos.txt, "slug oculto | slug que fica"); o importador os oculta.
 function lerRepetidos() {
   const mapa = new Map();
   readFileSync(join(aqui, 'repetidos.txt'), 'utf8').split(/\r?\n/).forEach((linha, i) => {

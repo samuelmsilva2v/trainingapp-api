@@ -81,7 +81,7 @@ public class AuthService {
 		this.props = props;
 		this.relogio = relogio;
 		this.urlBase = urlBase.endsWith("/") ? urlBase.substring(0, urlBase.length() - 1) : urlBase;
-		// Comparado quando o e-mail nao existe, para o tempo de resposta nao revelar quem tem conta.
+		// Comparado quando o e-mail não existe, para o tempo de resposta não revelar quem tem conta.
 		this.hashFalso = encoder.encode("senha-que-ninguem-usa");
 	}
 
@@ -91,7 +91,7 @@ public class AuthService {
 		exigirPermitido(email);
 		validarSenha(r.senha());
 		String senhaHash = encoder.encode(r.senha());
-		// Responde igual exista a conta ou nao (sem 409), para nao revelar quem tem cadastro.
+		// Responde igual exista a conta ou não (sem 409), para não revelar quem tem cadastro.
 		Usuario existente = usuarios.findByEmail(email).orElse(null);
 		if (existente != null) {
 			fila.enfileirar(email, "Você já tem conta no TrainingApp", ("Olá, %s!%n%nAlguém tentou criar uma conta no TrainingApp "
@@ -105,7 +105,7 @@ public class AuthService {
 		u.setNome(r.nome().trim());
 		u.setEmail(email);
 		u.setSenhaHash(senhaHash);
-		// Com o id ja atribuido o save faz merge: so a copia devolvida e gerenciada.
+		// Com o id já atribuído o save faz merge: só a cópia devolvida é gerenciada.
 		enviarLink(usuarios.save(u), TipoTokenEmail.CONFIRMACAO);
 	}
 
@@ -159,7 +159,7 @@ public class AuthService {
 		return iniciarSessao(u);
 	}
 
-	// Senha de e-mail nunca confirmado foi definida por quem nao provou ser o dono: e descartada.
+	// Senha de e-mail nunca confirmado foi definida por quem não provou ser o dono: é descartada.
 	private Usuario vincularGoogle(Usuario u, String sub) {
 		if (u.getGoogleSub() != null) {
 			throw new ErroDeAutenticacaoException(FORBIDDEN, "Este e-mail já está ligado a outra conta Google");
@@ -251,7 +251,7 @@ public class AuthService {
 		}
 	}
 
-	// Exige senha ou login Google novo: um access token roubado nao pode bastar para apagar a conta.
+	// Exige senha ou login Google novo: um access token roubado não pode bastar para apagar a conta.
 	public void excluirConta(String senha, String codigo, String idToken) {
 		Usuario u = usuarioAtual.obter();
 		String chave = "excluir:" + u.getId();

@@ -34,7 +34,7 @@ public class Sessao {
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	private Usuario usuario;
 
-	// Sem FK: o plano pode ser excluido e o historico continua.
+	// Sem FK: o plano pode ser excluído e o histórico continua.
 	private UUID planoId;
 
 	@Column(nullable = false, length = 100)
@@ -50,7 +50,7 @@ public class Sessao {
 	@Column(nullable = false, length = 20)
 	private EstadoSessao estado;
 
-	// Preenchido so EM_ANDAMENTO: a chave unica garante uma sessao em andamento por usuario.
+	// Preenchido só EM_ANDAMENTO: a chave única garante uma sessão em andamento por usuário.
 	@Column(name = "andamento_usuario_id")
 	private UUID andamentoUsuarioId;
 

@@ -56,11 +56,11 @@ public class Exercicio {
 	@Column(nullable = false)
 	private boolean disponivel = true;
 
-	/** Demanda fisica, 1 a 3 estrelas: define o XP base da serie (Regras.xpBase). */
+	/** Demanda física, 1 a 3 estrelas: define o XP base da série (Regras.xpBase). */
 	@Column(nullable = false)
 	private int tier = 2;
 
-	/** Ate 2 grupos alem do principal, do que mais trabalha ao que menos (api#53). Uma consulta carrega os da lista. */
+	/** Até 2 grupos além do principal, do que mais trabalha ao que menos (api#53). Uma consulta carrega os da lista. */
 	@ElementCollection(fetch = FetchType.EAGER)
 	@Fetch(FetchMode.SUBSELECT)
 	@CollectionTable(name = "exercicio_grupo", joinColumns = @JoinColumn(name = "exercicio_id"))
