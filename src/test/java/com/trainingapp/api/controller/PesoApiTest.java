@@ -48,7 +48,12 @@ class PesoApiTest {
 
 	@Test
 	void dataFuturaDa422() throws Exception {
-		registrar(hoje.plusDays(1), "80").andExpect(status().isUnprocessableContent());
+		registrar(hoje.plusDays(2), "80").andExpect(status().isUnprocessableContent());
+	}
+
+	@Test
+	void aceitaOHojeDeUmAparelhoNumFusoAdiantado() throws Exception {
+		registrar(java.time.LocalDate.now(java.time.ZoneOffset.ofHours(14)), "80").andExpect(status().isOk());
 	}
 
 	@Test

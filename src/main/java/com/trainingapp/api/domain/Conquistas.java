@@ -25,10 +25,10 @@ public final class Conquistas {
 		List<ConquistaResponse> lista = new ArrayList<>();
 		familia(lista, "Constância", t.treinos(),
 				new Faixa("PRIMEIRO_TREINO", "Primeiro treino", "Conclua seu primeiro treino.", 1),
-				new Faixa("TREINOS_10", "Constância", "Conclua 10 treinos.", 10),
-				new Faixa("TREINOS_50", "Rotina de ferro", "Conclua 50 treinos.", 50),
-				new Faixa("TREINOS_100", "Centenário", "Conclua 100 treinos.", 100),
-				new Faixa("TREINOS_250", "Veterano", "Conclua 250 treinos.", 250));
+				new Faixa("TREINOS_10", "Constância", "Treine em 10 dias diferentes (3 séries ou mais).", 10),
+				new Faixa("TREINOS_50", "Rotina de ferro", "Treine em 50 dias diferentes (3 séries ou mais).", 50),
+				new Faixa("TREINOS_100", "Centenário", "Treine em 100 dias diferentes (3 séries ou mais).", 100),
+				new Faixa("TREINOS_250", "Veterano", "Treine em 250 dias diferentes (3 séries ou mais).", 250));
 		familia(lista, "Sequência", t.melhorStreak(),
 				new Faixa("STREAK_7", "Uma semana de fogo", "Alcance uma sequência de 7 dias.", 7),
 				new Faixa("STREAK_30", "Hábito formado", "Alcance uma sequência de 30 dias.", 30),

@@ -59,8 +59,9 @@ public class PesoController {
 	public PesoResponse registrar(
 			@Parameter(description = "Data da pesagem (AAAA-MM-DD)") @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
 			@Valid @RequestBody PesoRequest request) {
-		if (data.isAfter(LocalDate.now(relogio))) {
-			throw new RegraDeNegocioException("A data da pesagem nao pode ser futura");
+		// O "hoje" vem do aparelho, que pode estar num fuso adiantado (até UTC+14) em relação ao da API.
+		if (data.isAfter(LocalDate.now(relogio.withZone(java.time.ZoneOffset.ofHours(14))))) {
+			throw new RegraDeNegocioException("A data da pesagem não pode ser futura");
 		}
 		Usuario usuario = usuarioAtual.obter();
 		PesoRegistro registro = repository.findByUsuarioIdAndData(usuario.getId(), data).orElseGet(() -> {

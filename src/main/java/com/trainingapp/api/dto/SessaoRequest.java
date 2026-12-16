@@ -53,8 +53,8 @@ public record SessaoRequest(
 			@Min(0) @Max(Blocos.MAX_DROPS) Integer metaDrops,
 			@Schema(description = "Posição do item no dia do plano de onde veio; vazio = adicionado durante o treino")
 			@Min(0) Integer posicaoPlano,
-			@Schema(description = "Séries na ordem; cada drop vem logo depois da série normal a que pertence")
-			@NotNull @Size(max = 50) @Valid List<SerieRequest> series) {
+			@Schema(description = "Séries na ordem (até 20 com 3 drops cada); cada drop vem logo depois da série normal a que pertence")
+			@NotNull @Size(max = 80) @Valid List<SerieRequest> series) {
 	}
 
 	@Schema(name = "SessaoSerieRequest", description = "Série ou etapa de drop-set")

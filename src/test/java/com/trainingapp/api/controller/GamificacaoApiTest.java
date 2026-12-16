@@ -50,7 +50,7 @@ class GamificacaoApiTest {
 	private static final String FUSO_ADIANTADO = "Pacific/Kiritimati";
 	private static final String FUSO_ATRASADO = "Pacific/Pago_Pago";
 
-	// Relogio parado numa quarta: os desafios semanais dependem do dia da semana.
+	// Relógio parado numa quarta: os desafios semanais dependem do dia da semana.
 	static class RelogioMutavel extends Clock {
 		static final Instant AGORA = Instant.parse("2026-10-28T20:00:00Z");
 
@@ -106,7 +106,7 @@ class GamificacaoApiTest {
 		supino = JsonPath.read(mvc.perform(post("/api/exercicios").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"nome\":\"Supino\",\"grupoMuscular\":\"PEITO\",\"equipamento\":\"BARRA\"}"))
 				.andReturn().getResponse().getContentAsString(), "$.id");
-		// Os desafios sao sorteados: fora dos testes deles, ja creditados (com 0 XP) para nao mexer nas somas.
+		// Os desafios são sorteados: fora dos testes deles, já creditados (com 0 XP) para não mexer nas somas.
 		for (Desafios.Desafio d : Desafios.daSemana(UUID.fromString(UsuarioDeTeste.ID), LocalDate.now(relogio))) {
 			XpEvent e = new XpEvent();
 			e.setUsuario(usuarios.getReferenceById(UUID.fromString(UsuarioDeTeste.ID)));
@@ -178,6 +178,20 @@ class GamificacaoApiTest {
 				.andExpect(jsonPath("$.xpTotal").value(52))
 				.andExpect(jsonPath("$.treinos").value(1))
 				.andExpect(jsonPath("$.recordes").value(0));
+	}
+
+	@Test
+	void apagarOPrimeiroTreinoDoDiaPassaOXpEOODiaParaOSeguinteValido() throws Exception {
+		String primeiro = idDe(concluir(3, "60"));
+		concluir(4, "60").andExpect(jsonPath("$.xpGanho").value(0));
+
+		mvc.perform(delete("/api/sessoes/" + primeiro)).andExpect(status().isNoContent());
+
+		mvc.perform(get("/api/gamificacao"))
+				.andExpect(jsonPath("$.treinos").value(1))
+				.andExpect(jsonPath("$.streakAtual").value(1))
+				.andExpect(jsonPath("$.treinouHoje").value(true));
+		mvc.perform(get("/api/sessoes")).andExpect(jsonPath("$[0].xpGanho").value(36));
 	}
 
 	@Test
@@ -435,7 +449,7 @@ class GamificacaoApiTest {
 	void desafiosSorteadosDaSemanaCreditamUmaVezEAparecemNoResumo() throws Exception {
 		liberarDesafios();
 		LocalDate quarta = LocalDate.now(relogio);
-		// Usuario de teste na semana de 28/10/2026: COMPLETO_1, TONELADAS_10 e TRES_RECORDES.
+		// Usuário de teste na semana de 28/10/2026: COMPLETO_1, TONELADAS_10 e TRES_RECORDES.
 		assertThat(Desafios.daSemana(UUID.fromString(UsuarioDeTeste.ID), quarta)).extracting(Desafios.Desafio::codigo)
 				.containsExactly("COMPLETO_1", "TONELADAS_10", "TRES_RECORDES");
 

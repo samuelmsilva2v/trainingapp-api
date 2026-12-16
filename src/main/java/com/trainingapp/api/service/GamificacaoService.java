@@ -44,7 +44,7 @@ import java.util.stream.Collectors;
 @Transactional
 public class GamificacaoService {
 
-	// O Postgres rejeita parametro nulo no JPQL.
+	// O Postgres rejeita parâmetro nulo no JPQL.
 	private static final UUID SEM_TREINO_ATUAL = new UUID(0, 0);
 
 	private final XpEventRepository eventos;
@@ -83,7 +83,7 @@ public class GamificacaoService {
 		List<XpEvent> novos = new ArrayList<>(eventosDoTreino(sessao, fim));
 		List<XpEvent> todos = new ArrayList<>(eventos.findByUsuarioId(sessao.getUsuario().getId()));
 		todos.addAll(novos);
-		// Desafios antes das conquistas: o XP deles pode liberar uma conquista de nivel.
+		// Desafios antes das conquistas: o XP deles pode liberar uma conquista de nível.
 		List<XpEvent> desafios = desafiosNovos(sessao, dia, todos);
 		novos.addAll(desafios);
 		todos.addAll(desafios);
@@ -106,7 +106,7 @@ public class GamificacaoService {
 		return novos;
 	}
 
-	/** Os treinos validos da semana de {@code dia}; {@code atual} e o treino sendo concluido (ou nulo), que ainda pode nao estar gravado. */
+	/** Os treinos válidos da semana de {@code dia}; {@code atual} é o treino sendo concluído (ou nulo), que ainda pode não estar gravado. */
 	private Desafios.Semana semana(UUID usuarioId, Sessao atual, LocalDate dia, List<XpEvent> todos) {
 		Set<UUID> validos = sessoesDaSemana(todos, TipoXp.SERIES, dia);
 		List<Sessao> treinos = new ArrayList<>(sessoes.findAllById(validos.stream().filter(id -> atual == null || !id.equals(atual.getId())).toList()));
@@ -117,7 +117,7 @@ public class GamificacaoService {
 		List<Desafios.Treino> resumidos = treinos.stream()
 				.map(s -> Desafios.Treino.de(s, s.getFinalizadaEm() == null ? agora : s.getFinalizadaEm())).toList();
 
-		// Exercicio novo: a primeira vez dele (em qualquer treino concluido) cai nesta semana, num treino valido dela.
+		// Exercício novo: a primeira vez dele (em qualquer treino concluído) cai nesta semana, num treino válido dela.
 		UUID idAtual = atual == null ? SEM_TREINO_ATUAL : atual.getId();
 		java.util.Map<UUID, LocalDate> diaDoTreino = new java.util.HashMap<>();
 		sessoes.treinosDaConta(usuarioId, idAtual)
@@ -219,7 +219,7 @@ public class GamificacaoService {
 		return novos;
 	}
 
-	/** XP de cada exercicio do treino; o progresso compara com o ultimo treino concluido antes deste. */
+	/** XP de cada exercício do treino; o progresso compara com o último treino concluído antes deste. */
 	public java.util.Map<UUID, Blocos.Xp> xpDosExercicios(Sessao sessao) {
 		java.util.Map<UUID, List<SerieSessao>> anteriores = new java.util.HashMap<>();
 		return Blocos.xpDaSessao(sessao.getExercicios(), e -> anteriores.computeIfAbsent(e.getExercicio().getId(),
@@ -238,16 +238,48 @@ public class GamificacaoService {
 
 	public void estornar(UUID sessaoId) {
 		List<XpEvent> estornos = new ArrayList<>();
+		LocalDate diaDoTreino = null;
+		Usuario usuario = null;
 		for (XpEvent original : eventos.findBySessaoIdIn(List.of(sessaoId))) {
 			if (original.getPontos() <= 0 || original.getTipo() == TipoXp.CONQUISTA || original.getTipo() == TipoXp.DESAFIO) {
 				continue;
+			}
+			if (original.getTipo() == TipoXp.SERIES) {
+				diaDoTreino = original.getDia();
+				usuario = original.getUsuario();
 			}
 			XpEvent estorno = evento(original.getUsuario(), original.getSessaoId(), original.getTipo(),
 					-original.getPontos(), original.getExercicioId(), original.getDia());
 			estornos.add(estorno);
 			original.setDiaUnico(null);
 		}
-		eventos.saveAll(estornos);
+		// Flush antes de promover: o Hibernate insere antes de atualizar, e o dia_único do novo treino colidiria com o antigo.
+		eventos.saveAllAndFlush(estornos);
+		if (diaDoTreino != null) {
+			promoverOutroTreinoDoDia(usuario, diaDoTreino, sessaoId);
+		}
+	}
+
+	/**
+	 * Apagado o treino que rendeu o XP do dia, o próximo treino válido do mesmo dia passa a ser o primeiro: ganha o XP de
+	 * séries, progresso, recordes e sequência, e o dia continua contando na sequência.
+	 */
+	private void promoverOutroTreinoDoDia(Usuario usuario, LocalDate dia, UUID apagada) {
+		Instant de = dia.atStartOfDay(relogio.getZone()).toInstant();
+		Instant ate = dia.plusDays(1).atStartOfDay(relogio.getZone()).toInstant().minusNanos(1);
+		for (Sessao outra : sessoes.findByUsuarioIdAndEstadoAndFinalizadaEmBetweenOrderByFinalizadaEmAsc(usuario.getId(),
+				com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA, de, ate)) {
+			boolean jaRendeu = eventos.findBySessaoIdIn(List.of(outra.getId())).stream()
+					.anyMatch(e -> e.getTipo() == TipoXp.SERIES);
+			if (outra.getId().equals(apagada) || jaRendeu) {
+				continue;
+			}
+			List<XpEvent> novos = eventosDoTreino(outra, outra.getFinalizadaEm());
+			if (!novos.isEmpty()) {
+				eventos.saveAllAndFlush(novos);
+				return;
+			}
+		}
 	}
 
 	private boolean bateuRecorde(Usuario usuario, Sessao sessao, ExercicioSessao exercicio) {

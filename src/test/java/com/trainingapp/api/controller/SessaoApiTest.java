@@ -70,7 +70,7 @@ class SessaoApiTest {
 		salvar(UUID.randomUUID(), "EM_ANDAMENTO", agora(), null, serie(repetido, 8, "60", true), serie(repetido, 8, "60", true))
 				.andExpect(status().isUnprocessableContent());
 
-		String[] muitas = new String[51];
+		String[] muitas = new String[81];
 		for (int i = 0; i < muitas.length; i++) {
 			muitas[i] = serie(UUID.randomUUID(), 8, "60", true);
 		}

@@ -22,6 +22,9 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 
 	Optional<Sessao> findFirstByUsuarioIdAndEstado(UUID usuarioId, EstadoSessao estado);
 
+	List<Sessao> findByUsuarioIdAndEstadoAndFinalizadaEmBetweenOrderByFinalizadaEmAsc(UUID usuarioId, EstadoSessao estado,
+			java.time.Instant de, java.time.Instant ate);
+
 	List<Sessao> findByUsuarioIdAndEstadoInOrderByIniciadaEmDesc(UUID usuarioId, Collection<EstadoSessao> estados,
 			Pageable pageable);
 
@@ -91,7 +94,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			""")
 	List<ExercicioDoTreino> exerciciosDaConta(@Param("usuarioId") UUID usuarioId, @Param("atual") UUID atual);
 
-	// So a serie normal: o drop-set conta uma.
+	// Só a série normal: o drop-set conta uma.
 	@Query("""
 			select new com.trainingapp.api.repository.SeriesDoExercicio(x.id, x.nome, x.grupoMuscular, count(r), max(s.finalizadaEm))
 			from SerieSessao r join r.exercicioSessao e join e.sessao s join e.exercicio x
@@ -101,7 +104,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			""")
 	List<SeriesDoExercicio> seriesPorExercicio(@Param("usuarioId") UUID usuarioId);
 
-	// Por treino, para o periodo da visao Corpo (filtrado em memoria) e as cargas; so a serie normal, como acima.
+	// Por treino, para o período da visão Corpo (filtrado em memória) e as cargas; só a série normal, como acima.
 	@Query("""
 			select new com.trainingapp.api.repository.SeriesDoTreino(x.id, x.equipamento, s.finalizadaEm, count(r), max(r.carga), max(r.reps))
 			from SerieSessao r join r.exercicioSessao e join e.sessao s join e.exercicio x

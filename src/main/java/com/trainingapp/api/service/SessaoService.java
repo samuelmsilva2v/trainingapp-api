@@ -92,9 +92,9 @@ public class SessaoService {
 			throw new RegraDeNegocioException("Conclua ou abandone o treino em andamento antes de pular o dia");
 		}
 		Plano plano = planos.findFirstByUsuarioIdAndAtivoTrue(usuarioId)
-				.orElseThrow(() -> new RegraDeNegocioException("Nao ha plano ativo"));
+				.orElseThrow(() -> new RegraDeNegocioException("Não há plano ativo"));
 		if (plano.getDias().isEmpty()) {
-			throw new RegraDeNegocioException("O plano ativo nao tem dias de treino");
+			throw new RegraDeNegocioException("O plano ativo não tem dias de treino");
 		}
 		plano.avancarApos(plano.indiceProximoDia());
 		return hoje();
@@ -113,7 +113,7 @@ public class SessaoService {
 	@Transactional(readOnly = true)
 	public SessaoResponse obter(UUID id) {
 		Sessao sessao = sessoes.findByIdAndUsuarioId(id, usuarioAtual.obter().getId())
-				.orElseThrow(() -> new RecursoNaoEncontradoException("Sessao nao encontrada: " + id));
+				.orElseThrow(() -> new RecursoNaoEncontradoException("Treino não encontrado: " + id));
 		return sessao.getEstado() == EstadoSessao.EM_ANDAMENTO
 				? resposta(sessao, gamificacao.previa(sessao))
 				: resposta(sessao);
@@ -135,23 +135,25 @@ public class SessaoService {
 
 	public void excluir(UUID id) {
 		Sessao sessao = sessoes.findByIdAndUsuarioId(id, usuarioAtual.obter().getId())
-				.orElseThrow(() -> new RecursoNaoEncontradoException("Sessao nao encontrada: " + id));
+				.orElseThrow(() -> new RecursoNaoEncontradoException("Treino não encontrado: " + id));
 		if (sessao.getEstado() == EstadoSessao.EM_ANDAMENTO) {
 			throw new RegraDeNegocioException("Abandone o treino em andamento antes de apagar");
 		}
-		gamificacao.estornar(id);
+		// Apaga antes de estornar: o treino promovido no lugar dele não deve comparar recordes com o apagado.
 		sessoes.delete(sessao);
+		sessoes.flush();
+		gamificacao.estornar(id);
 	}
 
 	public SessaoResponse salvar(UUID id, SessaoRequest request) {
 		Usuario usuario = usuarioAtual.obter();
 		Sessao existente = sessoes.findByIdAndUsuarioId(id, usuario.getId()).orElse(null);
 		if (existente == null && sessoes.existsById(id)) {
-			throw new RegraDeNegocioException("Id de sessao ja utilizado: " + id);
+			throw new RegraDeNegocioException("Id de sessão já utilizado: " + id);
 		}
 		if (existente != null) {
 			if (existente.getEstado() != EstadoSessao.EM_ANDAMENTO) {
-				// Reenviar o encerramento e idempotente; seguir editando um treino ja encerrado (em outro aparelho) perderia as series.
+				// Reenviar o encerramento é idempotente; seguir editando um treino já encerrado (em outro aparelho) perderia as séries.
 				if (request.estado() == EstadoSessao.EM_ANDAMENTO) {
 					throw new SessaoDesatualizadaException(resposta(existente));
 				}
@@ -162,7 +164,7 @@ public class SessaoService {
 			}
 		}
 
-		// O inicio so vale o da criacao: muda-lo furaria a janela do retroativo.
+		// O início só vale o da criação: muda-lo furaria a janela do retroativo.
 		Instant iniciadaEm = existente != null ? existente.getIniciadaEm() : request.iniciadaEm();
 		validar(request, iniciadaEm, existente == null);
 		validarIdsLivres(id, request);
@@ -197,8 +199,8 @@ public class SessaoService {
 	}
 
 	/**
-	 * Sobe a carga alvo do plano pela dupla progressao ({@link Alvos}). So mexe no item de onde o exercicio veio, se ainda
-	 * e o mesmo exercicio com o mesmo alvo do inicio do treino (troca ou edicao do plano no meio do treino ficam de fora).
+	 * Sobe a carga alvo do plano pela dupla progressão ({@link Alvos}). Só mexe no item de onde o exercício veio, se ainda
+	 * é o mesmo exercício com o mesmo alvo do início do treino (troca ou edição do plano no meio do treino ficam de fora).
 	 */
 	private void subirAlvos(Plano plano, Sessao sessao) {
 		if (sessao.getDiaOrdem() < 0 || sessao.getDiaOrdem() >= plano.getDias().size()) {
@@ -238,52 +240,52 @@ public class SessaoService {
 	private void validar(SessaoRequest request, Instant iniciadaEm, boolean criacao) {
 		boolean encerrada = request.estado() != EstadoSessao.EM_ANDAMENTO;
 		if (encerrada && request.finalizadaEm() == null) {
-			throw new RegraDeNegocioException("finalizadaEm e obrigatorio em sessao concluida ou abandonada");
+			throw new RegraDeNegocioException("finalizadaEm é obrigatório em sessão concluída ou abandonada");
 		}
 		if (!encerrada && request.finalizadaEm() != null) {
-			throw new RegraDeNegocioException("finalizadaEm so vale para sessao concluida ou abandonada");
+			throw new RegraDeNegocioException("finalizadaEm só vale para sessão concluída ou abandonada");
 		}
 		if (request.finalizadaEm() != null && request.finalizadaEm().isBefore(iniciadaEm)) {
-			throw new RegraDeNegocioException("finalizadaEm nao pode ser anterior a iniciadaEm");
+			throw new RegraDeNegocioException("finalizadaEm não pode ser anterior a iniciadaEm");
 		}
 		Instant agora = Instant.now(relogio);
 		if (iniciadaEm.isAfter(agora.plus(TOLERANCIA_RELOGIO))) {
-			throw new RegraDeNegocioException("iniciadaEm nao pode estar no futuro");
+			throw new RegraDeNegocioException("O início do treino não pode estar no futuro. Confira a data e a hora do aparelho.");
 		}
 		if (request.atualizadoEm().isAfter(agora.plus(TOLERANCIA_RELOGIO))) {
-			throw new RegraDeNegocioException("atualizadoEm nao pode estar no futuro");
+			throw new RegraDeNegocioException("A hora do aparelho está adiantada. Confira a data e a hora do aparelho.");
 		}
 		if (request.finalizadaEm() != null && request.finalizadaEm().isAfter(agora.plus(TOLERANCIA_RELOGIO))) {
-			throw new RegraDeNegocioException("finalizadaEm nao pode estar no futuro");
+			throw new RegraDeNegocioException("O fim do treino não pode estar no futuro. Confira a data e a hora do aparelho.");
 		}
 		if (criacao && iniciadaEm.isBefore(agora.minus(JANELA_INICIO))) {
-			throw new RegraDeNegocioException("Nao e possivel registrar treino retroativo");
+			throw new RegraDeNegocioException("Não é possível registrar um treino de mais de 24 horas atrás");
 		}
 		Set<UUID> ids = new HashSet<>();
 		for (SessaoRequest.ExercicioRequest e : request.exercicios()) {
 			if (!ids.add(e.id())) {
-				throw new RegraDeNegocioException("Id repetido na sessao: " + e.id());
+				throw new RegraDeNegocioException("Id repetido no treino: " + e.id());
 			}
 			if (e.metaRepsMin() > e.metaRepsMax()) {
-				throw new RegraDeNegocioException("metaRepsMin nao pode ser maior que metaRepsMax");
+				throw new RegraDeNegocioException("As repetições mínimas não podem passar das máximas");
 			}
 			int dropsSeguidos = -1;
 			for (SessaoRequest.SerieRequest s : e.series()) {
 				if (!ids.add(s.id())) {
-					throw new RegraDeNegocioException("Id repetido na sessao: " + s.id());
+					throw new RegraDeNegocioException("Id repetido no treino: " + s.id());
 				}
 				if (s.tipoOuNormal() == TipoSerie.DROP) {
 					if (dropsSeguidos < 0) {
-						throw new RegraDeNegocioException("Drop precisa vir logo depois de uma serie");
+						throw new RegraDeNegocioException("O drop precisa vir logo depois de uma série");
 					}
 					if (++dropsSeguidos > Blocos.MAX_DROPS) {
-						throw new RegraDeNegocioException("No maximo " + Blocos.MAX_DROPS + " drops por serie");
+						throw new RegraDeNegocioException("No máximo " + Blocos.MAX_DROPS + " drops por série");
 					}
 					continue;
 				}
 				dropsSeguidos = 0;
 				if (s.concluida() && (s.reps() == null || s.reps() < 1)) {
-					throw new RegraDeNegocioException("Serie concluida precisa de pelo menos 1 repeticao");
+					throw new RegraDeNegocioException("Série concluída precisa de pelo menos 1 repetição");
 				}
 			}
 		}
@@ -293,10 +295,10 @@ public class SessaoService {
 		List<UUID> exercicioIds = request.exercicios().stream().map(SessaoRequest.ExercicioRequest::id).toList();
 		List<UUID> serieIds = request.exercicios().stream().flatMap(e -> e.series().stream())
 				.map(SessaoRequest.SerieRequest::id).toList();
-		// "in ()" e invalido no Postgres.
+		// "in ()" é inválido no Postgres.
 		if ((!exercicioIds.isEmpty() && sessoes.contarExerciciosDeOutraSessao(exercicioIds, id) > 0)
 				|| (!serieIds.isEmpty() && sessoes.contarSeriesDeOutraSessao(serieIds, id) > 0)) {
-			throw new RegraDeNegocioException("Id de exercicio ou serie ja utilizado em outra sessao");
+			throw new RegraDeNegocioException("Id de exercício ou série já utilizado em outra sessão");
 		}
 	}
 
@@ -307,11 +309,11 @@ public class SessaoService {
 		sessoes.findFirstByUsuarioIdAndEstado(usuario.getId(), EstadoSessao.EM_ANDAMENTO)
 				.filter(outra -> !outra.getId().equals(id))
 				.ifPresent(outra -> {
-					throw new RegraDeNegocioException("Ja existe um treino em andamento");
+					throw new RegraDeNegocioException("Já existe um treino em andamento");
 				});
 	}
 
-	// Atualiza no lugar: recriar as colecoes faria o Hibernate inserir antes de apagar e estourar a PK dos ids reaproveitados.
+	// Atualiza no lugar: recriar as coleções faria o Hibernate inserir antes de apagar e estourar a PK dos ids reaproveitados.
 	private void reconciliar(Sessao sessao, SessaoRequest request, Usuario usuario) {
 		Map<UUID, Exercicio> catalogo = exercicios.disponiveis(request.exercicios().stream()
 				.map(SessaoRequest.ExercicioRequest::exercicioId).distinct().toList(), usuario);
