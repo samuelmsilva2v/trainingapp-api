@@ -64,6 +64,10 @@ public class Plano {
 		return dias.isEmpty() ? 0 : proximoDia % dias.size();
 	}
 
+	public void irPara(int diaOrdem) {
+		proximoDia = diaOrdem;
+	}
+
 	public void avancarApos(int diaOrdem) {
 		proximoDia = dias.isEmpty() ? 0 : (diaOrdem + 1) % dias.size();
 	}

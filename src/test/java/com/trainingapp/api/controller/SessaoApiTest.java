@@ -197,6 +197,29 @@ class SessaoApiTest {
 				.andExpect(status().isOk());
 
 		mvc.perform(post("/api/hoje/pular")).andExpect(status().isUnprocessableContent());
+		escolherDia("1").andExpect(status().isUnprocessableContent());
+	}
+
+	@Test
+	void escolheOProximoDiaEVoltaSemRegistrarTreino() throws Exception {
+		escolherDia("1").andExpect(status().isOk()).andExpect(jsonPath("$.proximoDia.nome").value("Treino B"));
+		escolherDia("0").andExpect(status().isOk()).andExpect(jsonPath("$.proximoDia.nome").value("Treino A"));
+		mvc.perform(get("/api/sessoes")).andExpect(jsonPath("$.length()").value(0));
+
+		concluir(UUID.randomUUID(), 0, "Treino A");
+		mvc.perform(get("/api/hoje")).andExpect(jsonPath("$.proximoDia.nome").value("Treino B"));
+	}
+
+	@Test
+	void recusaDiaForaDoPlanoOuAusente() throws Exception {
+		escolherDia("2").andExpect(status().isUnprocessableContent());
+		escolherDia("-1").andExpect(status().isUnprocessableContent());
+		escolherDia("null").andExpect(status().isBadRequest());
+	}
+
+	private org.springframework.test.web.servlet.ResultActions escolherDia(String diaOrdem) throws Exception {
+		return mvc.perform(put("/api/hoje/proximo-dia").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"diaOrdem\":" + diaOrdem + "}"));
 	}
 
 	@Test

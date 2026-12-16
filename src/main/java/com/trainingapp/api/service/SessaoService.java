@@ -86,18 +86,33 @@ public class SessaoService {
 		return new HojeResponse(plano.getId(), plano.getNome(), plano.getDias().size(), proximo, emAndamento);
 	}
 
+	/** Mantido para os APKs anteriores à escolha do dia (web#72). */
 	public HojeResponse pular() {
+		Plano plano = planoParaMudarODia();
+		plano.avancarApos(plano.indiceProximoDia());
+		return hoje();
+	}
+
+	public HojeResponse escolherProximoDia(int diaOrdem) {
+		Plano plano = planoParaMudarODia();
+		if (diaOrdem < 0 || diaOrdem >= plano.getDias().size()) {
+			throw new RegraDeNegocioException("Esse dia não existe no plano ativo");
+		}
+		plano.irPara(diaOrdem);
+		return hoje();
+	}
+
+	private Plano planoParaMudarODia() {
 		UUID usuarioId = usuarioAtual.obter().getId();
 		if (sessoes.findFirstByUsuarioIdAndEstado(usuarioId, EstadoSessao.EM_ANDAMENTO).isPresent()) {
-			throw new RegraDeNegocioException("Conclua ou abandone o treino em andamento antes de pular o dia");
+			throw new RegraDeNegocioException("Conclua ou abandone o treino em andamento antes de trocar o dia");
 		}
 		Plano plano = planos.findFirstByUsuarioIdAndAtivoTrue(usuarioId)
 				.orElseThrow(() -> new RegraDeNegocioException("Não há plano ativo"));
 		if (plano.getDias().isEmpty()) {
 			throw new RegraDeNegocioException("O plano ativo não tem dias de treino");
 		}
-		plano.avancarApos(plano.indiceProximoDia());
-		return hoje();
+		return plano;
 	}
 
 	@Transactional(readOnly = true)

@@ -2,6 +2,7 @@ package com.trainingapp.api.controller;
 
 import com.trainingapp.api.dto.AnteriorResponse;
 import com.trainingapp.api.dto.HojeResponse;
+import com.trainingapp.api.dto.ProximoDiaRequest;
 import com.trainingapp.api.dto.SessaoRequest;
 import com.trainingapp.api.dto.SessaoResponse;
 import com.trainingapp.api.dto.SessaoResumoResponse;
@@ -57,6 +58,14 @@ public class SessaoController {
 	@ApiResponse(responseCode = "422", description = "Há treino em andamento, não há plano ativo ou o plano não tem dias")
 	public HojeResponse pular() {
 		return service.pular();
+	}
+
+	@PutMapping("/hoje/proximo-dia")
+	@Operation(summary = "Escolhe o próximo dia", description = "Grava o dia informado como o próximo da rotação do plano ativo, sem registrar sessão.")
+	@ApiResponse(responseCode = "400", description = "Sem diaOrdem")
+	@ApiResponse(responseCode = "422", description = "Há treino em andamento, não há plano ativo ou o dia não existe no plano")
+	public HojeResponse escolherProximoDia(@Valid @RequestBody ProximoDiaRequest request) {
+		return service.escolherProximoDia(request.diaOrdem());
 	}
 
 	@GetMapping("/sessoes")

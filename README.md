@@ -30,7 +30,7 @@ Tudo em `/api/**` exige `Authorization: Bearer <access token>`, menos `/api/auth
 | `GET/PUT /api/perfil` | Nome do usuário (a resposta traz também `email` e `temSenha`) |
 | `GET /api/exercicios?grupo=&busca=`, `POST /api/exercicios` | Catálogo (a busca ignora acento e caixa) e exercício próprio (até 200 por conta; acima disso `422`) |
 | `GET/POST /api/planos`, `GET/PUT/DELETE /api/planos/{id}`, `POST /api/planos/{id}/ativar` | Planos: dias de treino (rotação A/B/C) com exercícios, séries, reps e carga. Criar e atualizar enviam o plano inteiro; um ativo por vez; até 50 planos por conta (`422`) |
-| `GET /api/hoje`, `POST /api/hoje/pular` | Plano ativo, próximo dia da rotação e treino em andamento; pular o dia |
+| `GET /api/hoje`, `PUT /api/hoje/proximo-dia`, `POST /api/hoje/pular` | Plano ativo, próximo dia da rotação e treino em andamento; escolher o próximo dia (o `pular` fica para os APKs antigos) |
 | `PUT /api/sessoes/{id}` | Salva o treino (upsert idempotente, com os ids gerados no cliente). Treino encerrado não muda mais; só um em andamento; sem registro além de 24 h atrás; concluir avança a rotação e credita o XP |
 | `GET /api/sessoes?pagina=&tamanho=`, `GET /api/sessoes/{id}`, `DELETE /api/sessoes/{id}` | Histórico, detalhe e apagar um treino encerrado (estorna o XP e os recordes; a rotação não volta) |
 | `GET /api/sessoes/anteriores?exercicioIds=&planoId=` | Séries do último treino concluído de cada exercício (até 30 ids), de preferência no plano informado; sem treino do exercício nele (ou sem `planoId`), o último de qualquer plano |
