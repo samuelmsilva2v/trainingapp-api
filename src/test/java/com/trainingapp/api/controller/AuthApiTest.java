@@ -128,6 +128,8 @@ class AuthApiTest {
 		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getSenhaHash()).isEqualTo(senhaHash);
 		assertThat(emails.findAll().stream().filter(e -> e.getDestinatario().equals(EMAIL)).map(EmailPendente::getAssunto))
 				.containsExactlyInAnyOrder("Confirme seu e-mail no TrainingApp", "Você já tem conta no TrainingApp");
+		// Sem a versão web não há tela /entrar para linkar: o e-mail manda abrir o app.
+		assertThat(ultimoEmailPara(EMAIL).getCorpo()).contains("Abra o app TrainingApp").doesNotContain("/entrar");
 	}
 
 	@Test

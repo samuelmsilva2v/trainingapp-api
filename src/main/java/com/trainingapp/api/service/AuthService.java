@@ -95,9 +95,9 @@ public class AuthService {
 		Usuario existente = usuarios.findByEmail(email).orElse(null);
 		if (existente != null) {
 			fila.enfileirar(email, "Você já tem conta no TrainingApp", ("Olá, %s!%n%nAlguém tentou criar uma conta no TrainingApp "
-					+ "com este e-mail, mas você já tem uma. Entre com seu e-mail e senha ou com o Google; se não lembra a senha, "
-					+ "use \"Esqueci a senha\" na tela de entrada:%n%n%s/entrar%n%n"
-					+ "Se não foi você, ignore este e-mail.").formatted(existente.getNome(), urlBase));
+					+ "com este e-mail, mas você já tem uma. Abra o app TrainingApp e entre com seu e-mail e senha ou com o Google; "
+					+ "se não lembra a senha, toque em \"Esqueceu a senha?\" na tela de entrada.%n%n"
+					+ "Se não foi você, ignore este e-mail.").formatted(existente.getNome()));
 			return;
 		}
 		Usuario u = new Usuario();
