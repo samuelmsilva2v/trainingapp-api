@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.samuelmsilva2v.trainingapp",
+      "sha256_cert_fingerprints": ["94:A8:0E:F0:66:6D:F0:CE:DB:3C:48:60:97:08:1F:2C:5C:20:F1:32:78:B3:58:86:85:B0:BB:32:77:E4:28:D3"]
+    }
+  }
+]

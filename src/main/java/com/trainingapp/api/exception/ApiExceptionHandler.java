@@ -26,7 +26,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(ErroDeAutenticacaoException.class)
 	ProblemDetail autenticacao(ErroDeAutenticacaoException e) {
-		return ProblemDetail.forStatusAndDetail(e.status(), e.getMessage());
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(e.status(), e.getMessage());
+		if (e.codigo() != null) {
+			problema.setProperty("codigo", e.codigo());
+		}
+		return problema;
 	}
 
 	@ExceptionHandler(SessaoDesatualizadaException.class)

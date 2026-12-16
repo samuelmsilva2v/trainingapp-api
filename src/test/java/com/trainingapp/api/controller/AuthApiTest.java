@@ -133,6 +133,32 @@ class AuthApiTest {
 	}
 
 	@Test
+	void loginDeContaNaoConfirmadaDizOCodigoEReenviarTrocaOLink() throws Exception {
+		post("/api/auth/cadastro", cadastro("Maria", EMAIL)).andExpect(status().isCreated());
+		String antigo = token(ultimoEmailPara(EMAIL));
+
+		login(EMAIL, SENHA).andExpect(status().isForbidden()).andExpect(jsonPath("$.codigo").value("EMAIL_NAO_CONFIRMADO"));
+		post("/api/auth/reenviar-confirmacao", "{\"email\":\"MARIA@teste.com\"}").andExpect(status().isAccepted());
+
+		String novo = token(ultimoEmailPara(EMAIL));
+		assertThat(novo).isNotEqualTo(antigo);
+		post("/api/auth/confirmar-email", "{\"token\":\"%s\"}".formatted(antigo)).andExpect(status().isBadRequest());
+		post("/api/auth/confirmar-email", "{\"token\":\"%s\"}".formatted(novo)).andExpect(status().isNoContent());
+		login(EMAIL, SENHA).andExpect(status().isOk());
+	}
+
+	@Test
+	void reenviarConfirmacaoNaoRevelaContasNemEnviaParaContaConfirmada() throws Exception {
+		criarContaConfirmada(EMAIL);
+		long antes = emails.count();
+
+		post("/api/auth/reenviar-confirmacao", "{\"email\":\"%s\"}".formatted(EMAIL)).andExpect(status().isAccepted());
+		post("/api/auth/reenviar-confirmacao", "{\"email\":\"ninguem@teste.com\"}").andExpect(status().isAccepted());
+
+		assertThat(emails.count()).isEqualTo(antes);
+	}
+
+	@Test
 	void linkDeConfirmacaoVencidoNaoFunciona() throws Exception {
 		post("/api/auth/cadastro", cadastro("Maria", EMAIL)).andExpect(status().isCreated());
 		String token = token(ultimoEmailPara(EMAIL));

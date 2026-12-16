@@ -19,6 +19,14 @@
 		file_server
 	}
 
+	# App Links (web#71): o Android só abre os links dos e-mails direto no app se este arquivo lista a chave que assina o APK.
+	handle /.well-known/assetlinks.json {
+		root * /srv/publico
+		rewrite * /assetlinks.json
+		header Content-Type application/json
+		file_server
+	}
+
 	# Link de plano compartilhado: a página manda abrir o app (ou baixar o APK). O token é validado no app e na API.
 	@compartilhado path_regexp ^/compartilhado/[A-Za-z0-9_-]+/?$
 	handle @compartilhado {

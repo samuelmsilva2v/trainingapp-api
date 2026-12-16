@@ -120,6 +120,15 @@ public class AuthController {
 		auth.esqueciSenha(request.email(), http.getRemoteAddr());
 	}
 
+	@PostMapping("/reenviar-confirmacao")
+	@ResponseStatus(HttpStatus.ACCEPTED)
+	@Operation(summary = "Reenvia o link de confirmação do e-mail", description = "Só para conta de senha ainda não "
+			+ "confirmada; o link anterior deixa de valer. Responde 202 exista ou não a conta.")
+	@ApiResponse(responseCode = "429", description = "Muitas tentativas deste IP")
+	public void reenviarConfirmacao(@Valid @RequestBody EmailRequest request, HttpServletRequest http) {
+		auth.reenviarConfirmacao(request.email(), http.getRemoteAddr());
+	}
+
 	@PostMapping("/redefinir-senha")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Operation(summary = "Redefine a senha pelo token do link", description = "Também confirma o e-mail e derruba todos os aparelhos.")

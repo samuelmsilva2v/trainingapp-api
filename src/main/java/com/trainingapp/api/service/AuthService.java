@@ -126,8 +126,8 @@ public class AuthService {
 		}
 		limite.limpar(chave);
 		if (!u.isEmailVerificado()) {
-			throw new ErroDeAutenticacaoException(FORBIDDEN,
-					"Confirme seu e-mail pelo link que enviamos. Perdeu o link? Use \"Esqueci a senha\".");
+			throw new ErroDeAutenticacaoException(FORBIDDEN, "Confirme seu e-mail pelo link que enviamos.",
+					ErroDeAutenticacaoException.EMAIL_NAO_CONFIRMADO);
 		}
 		exigirPermitido(u.getEmail());
 		return iniciarSessao(u);
@@ -213,6 +213,14 @@ public class AuthService {
 		usuarios.findByEmail(normalizar(emailInformado))
 				.filter(u -> props.permitido(u.getEmail()))
 				.ifPresent(u -> enviarLink(u, TipoTokenEmail.REDEFINICAO));
+	}
+
+	/** Novo link de confirmação para conta de senha ainda não confirmada; não diz se a conta existe. */
+	public void reenviarConfirmacao(String emailInformado, String ip) {
+		limite.tentar("reenviar:" + ip);
+		usuarios.findByEmail(normalizar(emailInformado))
+				.filter(u -> !u.isEmailVerificado() && u.getSenhaHash() != null && props.permitido(u.getEmail()))
+				.ifPresent(u -> enviarLink(u, TipoTokenEmail.CONFIRMACAO));
 	}
 
 	public void redefinirSenha(String token, String novaSenha) {

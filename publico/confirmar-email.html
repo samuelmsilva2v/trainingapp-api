@@ -39,7 +39,7 @@
           titulo.textContent = 'E-mail confirmado';
           texto.textContent = 'Agora é só abrir o app TrainingApp e entrar com seu e-mail e senha.';
         } else if (r.status === 400) {
-          falhar('Este link é inválido ou já venceu. No app, toque em "Esqueceu a senha?" para receber um link novo.');
+          falhar('Este link é inválido ou já venceu. No app, entre com seu e-mail e senha e toque em "Reenviar link".');
         } else {
           falhar('O servidor não respondeu agora. Tente abrir o link de novo em alguns minutos.');
         }
