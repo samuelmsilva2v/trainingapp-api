@@ -1,4 +1,4 @@
-# Produção numa VM só: Caddy (HTTPS automático) -> API (serve também o front) -> Postgres.
+# Produção numa VM só: Caddy (HTTPS automático, páginas dos links dos e-mails) -> API -> Postgres.
 # Segredos e enderecos vem do .env ao lado (modelo em .env.example). Subir: docker compose -f compose.prod.yaml up -d --build
 services:
   postgres:
@@ -17,9 +17,7 @@ services:
 
   app:
     image: ghcr.io/samuelmsilva2v/trainingapp-app:latest
-    build:
-      context: ..
-      dockerfile: trainingapp-api/Dockerfile
+    build: .
     restart: unless-stopped
     depends_on:
       postgres:
@@ -46,6 +44,7 @@ services:
       DOMINIO: ${DOMINIO}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./publico:/srv/publico:ro
       - caddy_dados:/data
 
 volumes:

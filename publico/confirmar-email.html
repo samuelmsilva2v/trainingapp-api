@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Confirmar e-mail · TrainingApp</title>
+<style>
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+         background: #0b0c10; color: #e6e8eb; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 360px; text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  .marca { color: #d4ff00; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 24px; }
+  .erro { color: #ff8a80; }
+</style>
+</head>
+<body>
+<main>
+  <p class="marca">TRAININGAPP</p>
+  <h1 id="titulo">Confirmando seu e-mail…</h1>
+  <p id="texto" role="status"></p>
+</main>
+<script>
+  // Página dos links dos e-mails (o domínio só serve a API e estas páginas; o uso é pelo app Android).
+  const titulo = document.getElementById('titulo');
+  const texto = document.getElementById('texto');
+  const falhar = mensagem => {
+    titulo.textContent = 'Não foi possível confirmar';
+    texto.textContent = mensagem;
+    texto.className = 'erro';
+  };
+  const token = new URLSearchParams(location.search).get('token');
+  if (!token) {
+    falhar('Este link está incompleto. Abra de novo o link do e-mail.');
+  } else {
+    fetch('/api/auth/confirmar-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) })
+      .then(r => {
+        if (r.ok) {
+          titulo.textContent = 'E-mail confirmado';
+          texto.textContent = 'Agora é só abrir o app TrainingApp e entrar com seu e-mail e senha.';
+        } else if (r.status === 400) {
+          falhar('Este link é inválido ou já venceu. No app, toque em "Esqueceu a senha?" para receber um link novo.');
+        } else {
+          falhar('O servidor não respondeu agora. Tente abrir o link de novo em alguns minutos.');
+        }
+      })
+      .catch(() => falhar('Sem conexão. Confira a internet e abra o link de novo.'));
+  }
+</script>
+</body>
+</html>

@@ -5,8 +5,6 @@ on:
     branches: [master]
     # Mexer só em documentação não reinicia o app em produção.
     paths-ignore: ['**.md']
-  # Também dispara a mão, para publicar quando só o front (outro repositório) mudou: gh workflow run deploy.yml
-  workflow_dispatch:
 
 # Uma esteira por vez: a que está rodando termina antes da próxima começar.
 concurrency:
@@ -44,48 +42,23 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    outputs:
-      # O commit do front testado aqui é o mesmo que o publish empacota (a master do front pode andar no meio).
-      web-sha: ${{ steps.web.outputs.sha }}
     steps:
-      # Os dois repositórios lado a lado, como o Dockerfile espera.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: trainingapp-api
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: samuelmsilva2v/trainingapp-web
-          path: trainingapp-web
-      - name: Commit do front
-        id: web
-        run: echo "sha=$(git -C trainingapp-web rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
           cache: maven
-          cache-dependency-path: trainingapp-api/pom.xml
       # O Docker do runner roda também os testes com Postgres (Testcontainers), que no PC são ignorados sem Docker.
       - name: Testes da API
-        working-directory: trainingapp-api
         run: ./mvnw -B verify
       - name: Relatórios dos testes da API
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: surefire-reports
-          path: trainingapp-api/target/surefire-reports/
+          path: target/surefire-reports/
           retention-days: 7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: trainingapp-web/package-lock.json
-      - name: Testes do front
-        working-directory: trainingapp-web
-        run: |
-          npm ci
-          npx ng test --watch=false
 
   publish:
     needs: [secrets, test]
@@ -98,19 +71,10 @@ jobs:
       versao: ${{ steps.versao.outputs.versao }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: trainingapp-api
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: samuelmsilva2v/trainingapp-web
-          path: trainingapp-web
-          ref: ${{ needs.test.outputs.web-sha }}
-      # Única por execução: um deploy só do front (mesmo commit da API) também muda a versão, e o teste de fumaça a reconhece.
+      # Única por execução: rodar de novo o mesmo commit também muda a versão, e o teste de fumaça a reconhece.
       - name: Versão
         id: versao
-        env:
-          WEB_SHA: ${{ needs.test.outputs.web-sha }}
-        run: echo "versao=${GITHUB_SHA::7}-${WEB_SHA::7}-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+        run: echo "versao=${GITHUB_SHA::7}-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -121,7 +85,6 @@ jobs:
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          file: trainingapp-api/Dockerfile
           platforms: linux/amd64
           push: true
           build-args: VERSAO=${{ steps.versao.outputs.versao }}
@@ -132,7 +95,6 @@ jobs:
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ steps.versao.outputs.versao }}
-            io.github.samuelmsilva2v.trainingapp.web-revision=${{ needs.test.outputs.web-sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

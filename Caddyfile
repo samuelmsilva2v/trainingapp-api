@@ -1,8 +1,25 @@
 {$DOMINIO} {
 	encode zstd gzip
-	# A maior requisição real (um treino com todas as séries) tem ~200 KB; sem teto, o corpo inteiro vai para a memória da API.
-	request_body {
-		max_size 1MB
+
+	# Só a API e as páginas dos links dos e-mails: o app Android é a única forma de uso (web#56).
+	handle /api/* {
+		# A maior requisição real (um treino com todas as séries) tem ~200 KB; sem teto, o corpo inteiro vai para a memória da API.
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy app:8080
 	}
-	reverse_proxy app:8080
+
+	# Mesmos caminhos dos e-mails já enviados (?token=...), por isso links antigos continuam valendo.
+	@paginas path /confirmar-email /redefinir-senha
+	handle @paginas {
+		root * /srv/publico
+		rewrite * {path}.html
+		header Cache-Control no-cache
+		file_server
+	}
+
+	handle {
+		respond 404
+	}
 }

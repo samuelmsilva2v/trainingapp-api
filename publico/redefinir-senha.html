@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Redefinir senha · TrainingApp</title>
+<style>
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+         background: #0b0c10; color: #e6e8eb; font: 16px/1.5 system-ui, sans-serif; }
+  main { width: 100%; max-width: 360px; }
+  h1 { font-size: 22px; margin: 0 0 16px; }
+  .marca { color: #d4ff00; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 24px; }
+  label { display: block; font-size: 13px; color: #a9aeb5; margin: 16px 0 6px; }
+  input { width: 100%; box-sizing: border-box; height: 48px; padding: 0 14px; border: 0; border-radius: 10px;
+          background: #1e232a; color: inherit; font: inherit; }
+  input:focus { outline: 2px solid #d4ff00; }
+  ul { list-style: none; padding: 0; margin: 10px 0 0; font-size: 13px; color: #a9aeb5; }
+  li::before { content: '○ '; }
+  li.ok { color: #d4ff00; }
+  li.ok::before { content: '✓ '; }
+  button { width: 100%; height: 52px; margin-top: 24px; border: 0; border-radius: 12px; background: #d4ff00;
+           color: #0b0c10; font: 700 16px system-ui, sans-serif; }
+  button:disabled { opacity: 0.6; }
+  .erro { color: #ff8a80; }
+  .ok-msg { color: #d4ff00; }
+</style>
+</head>
+<body>
+<main>
+  <p class="marca">TRAININGAPP</p>
+  <h1 id="titulo">Nova senha</h1>
+  <form id="form" novalidate>
+    <label for="senha">Nova senha</label>
+    <input id="senha" type="password" autocomplete="new-password" maxlength="72" required>
+    <ul id="criterios" aria-live="polite">
+      <li data-c="tamanho">8+ caracteres</li>
+      <li data-c="caixa">Maiúscula e minúscula</li>
+      <li data-c="numero">Número</li>
+      <li data-c="simbolo">Símbolo</li>
+    </ul>
+    <label for="confirmacao">Confirmar nova senha</label>
+    <input id="confirmacao" type="password" autocomplete="new-password" maxlength="72" required>
+    <button id="enviar" type="submit">Salvar nova senha</button>
+  </form>
+  <p id="texto" role="status"></p>
+</main>
+<script>
+  // Página dos links dos e-mails (o domínio só serve a API e estas páginas; o uso é pelo app Android).
+  // Os critérios espelham RegrasDeSenha da API e core/senha.ts do app; quem decide de verdade é a API.
+  const criterios = s => ({
+    tamanho: [...s].length >= 8,
+    caixa: /\p{Lu}/u.test(s) && /\p{Ll}/u.test(s),
+    numero: /\p{Nd}/u.test(s),
+    simbolo: /[^\p{L}\p{Nd}]/u.test(s),
+  });
+  const $ = id => document.getElementById(id);
+  const token = new URLSearchParams(location.search).get('token');
+  const mostrar = (mensagem, classe) => { $('texto').textContent = mensagem; $('texto').className = classe; };
+
+  $('senha').addEventListener('input', () => {
+    const c = criterios($('senha').value);
+    document.querySelectorAll('#criterios li').forEach(li => li.classList.toggle('ok', c[li.dataset.c]));
+  });
+
+  if (!token) {
+    $('form').hidden = true;
+    mostrar('Este link está incompleto. Abra de novo o link do e-mail.', 'erro');
+  }
+
+  $('form').addEventListener('submit', evento => {
+    evento.preventDefault();
+    const senha = $('senha').value;
+    if (!Object.values(criterios(senha)).every(Boolean)) return mostrar('A senha ainda não atende a todos os requisitos.', 'erro');
+    if (senha !== $('confirmacao').value) return mostrar('As senhas não conferem.', 'erro');
+    $('enviar').disabled = true;
+    mostrar('', '');
+    fetch('/api/auth/redefinir-senha', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, senha }) })
+      .then(async r => {
+        if (r.ok) {
+          $('form').hidden = true;
+          $('titulo').textContent = 'Senha alterada';
+          mostrar('Abra o app TrainingApp e entre com a nova senha. Os outros aparelhos foram desconectados.', 'ok-msg');
+          return;
+        }
+        $('enviar').disabled = false;
+        if (r.status === 400) return mostrar('Este link é inválido ou já venceu. No app, toque em "Esqueceu a senha?" para receber outro.', 'erro');
+        const corpo = await r.json().catch(() => null);
+        mostrar(corpo?.detail ?? 'O servidor não respondeu agora. Tente de novo em alguns minutos.', 'erro');
+      })
+      .catch(() => {
+        $('enviar').disabled = false;
+        mostrar('Sem conexão. Confira a internet e tente de novo.', 'erro');
+      });
+  });
+</script>
+</body>
+</html>
