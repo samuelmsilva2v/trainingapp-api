@@ -1,6 +1,6 @@
 package com.trainingapp.api.security;
 
-import com.trainingapp.api.exception.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.ErroAutenticacaoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 // shortcut: contador em memória, vale para uma instância só e zera ao reiniciar; com mais de uma, mover para o banco ou Redis.
 @Component
-public class LimiteDeTentativas {
+public class LimiteTentativas {
 
 	static final int MAXIMO = 5;
 	static final Duration JANELA = Duration.ofMinutes(15);
@@ -22,7 +22,7 @@ public class LimiteDeTentativas {
 	private final ConcurrentHashMap<String, Contagem> contagens = new ConcurrentHashMap<>();
 	private final Clock relogio;
 
-	public LimiteDeTentativas(Clock relogio) {
+	public LimiteTentativas(Clock relogio) {
 		this.relogio = relogio;
 	}
 
@@ -38,7 +38,7 @@ public class LimiteDeTentativas {
 		}
 		contagens.compute(chave, (k, atual) -> {
 			if (atual != null && atual.bloqueadoAte() != null && atual.bloqueadoAte().isAfter(agora)) {
-				throw new ErroDeAutenticacaoException(HttpStatus.TOO_MANY_REQUESTS,
+				throw new ErroAutenticacaoException(HttpStatus.TOO_MANY_REQUESTS,
 						"Muitas tentativas. Aguarde alguns minutos e tente de novo.");
 			}
 			if (atual == null || atual.desde().plus(JANELA).isBefore(agora)) {

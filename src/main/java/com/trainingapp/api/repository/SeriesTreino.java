@@ -7,6 +7,6 @@ import java.time.Instant;
 import java.util.UUID;
 
 /** Séries normais concluídas de um exercício num treino concluído, com a maior carga e as mais reps delas. */
-public record SeriesDoTreino(UUID exercicioId, Equipamento equipamento, Instant finalizadaEm, Long series, BigDecimal maiorCarga,
+public record SeriesTreino(UUID exercicioId, Equipamento equipamento, Instant finalizadaEm, Long series, BigDecimal maiorCarga,
 		Integer maisReps) {
 }

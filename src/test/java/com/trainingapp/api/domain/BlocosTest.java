@@ -43,7 +43,7 @@ class BlocosTest {
 	}
 
 	private static Map<UUID, Blocos.Xp> xp(List<ExercicioSessao> exercicios, List<SerieSessao> anterior) {
-		return Blocos.xpDaSessao(exercicios, e -> anterior);
+		return Blocos.xpSessao(exercicios, e -> anterior);
 	}
 
 	@Test

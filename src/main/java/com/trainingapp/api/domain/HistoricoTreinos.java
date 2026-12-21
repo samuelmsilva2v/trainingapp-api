@@ -3,8 +3,8 @@ package com.trainingapp.api.domain;
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.enums.GrupoMuscular;
 import com.trainingapp.api.model.enums.TipoSerie;
-import com.trainingapp.api.repository.ExercicioDoTreino;
-import com.trainingapp.api.repository.TreinoDaConta;
+import com.trainingapp.api.repository.ExercicioTreino;
+import com.trainingapp.api.repository.TreinoConta;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,9 +23,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public final class HistoricoDeTreinos {
+public final class HistoricoTreinos {
 
-	private HistoricoDeTreinos() {
+	private HistoricoTreinos() {
 	}
 
 	public record Totais(long toneladas, boolean treinoPesado, int variedade, boolean corpoCompleto, boolean rotacaoCompleta,
@@ -51,15 +51,15 @@ public final class HistoricoDeTreinos {
 		};
 	}
 
-	public static Totais de(List<TreinoDaConta> treinos, Set<UUID> validos, List<ExercicioDoTreino> exercicios, List<UUID> blocosComDrop,
+	public static Totais totais(List<TreinoConta> treinos, Set<UUID> validos, List<ExercicioTreino> exercicios, List<UUID> blocosComDrop,
 			NavigableMap<LocalDate, BigDecimal> pesoAte, Map<UUID, Integer> diasPorPlano, ZoneId fuso) {
 		Map<UUID, LocalDate> diaDoTreino = new HashMap<>();
-		for (TreinoDaConta t : treinos) {
+		for (TreinoConta t : treinos) {
 			if (t.finalizadaEm() != null) {
 				diaDoTreino.put(t.id(), t.finalizadaEm().atZone(fuso).toLocalDate());
 			}
 		}
-		List<ExercicioDoTreino> validosEx = exercicios.stream().filter(e -> validos.contains(e.sessaoId())).toList();
+		List<ExercicioTreino> validosEx = exercicios.stream().filter(e -> validos.contains(e.sessaoId())).toList();
 
 		BigDecimal volume = BigDecimal.ZERO;
 		Map<UUID, BigDecimal> volumePorTreino = new HashMap<>();
@@ -69,7 +69,7 @@ public final class HistoricoDeTreinos {
 		boolean maisForte = false;
 		long repsPesoCorporal = 0;
 		int serieLonga = 0;
-		for (ExercicioDoTreino e : validosEx) {
+		for (ExercicioTreino e : validosEx) {
 			boolean pesoCorporal = e.equipamento() == Equipamento.PESO_CORPORAL;
 			if (pesoCorporal) {
 				repsPesoCorporal += e.reps() == null ? 0 : e.reps();
@@ -82,7 +82,7 @@ public final class HistoricoDeTreinos {
 			LocalDate dia = diaDoTreino.get(e.sessaoId());
 			String macro = macrogrupo(e.grupo());
 			if (dia != null && macro != null) {
-				macrogruposPorSemana.computeIfAbsent(Desafios.inicioDaSemana(dia), s -> new HashSet<>()).add(macro);
+				macrogruposPorSemana.computeIfAbsent(Desafios.primeiroDiaSemana(dia), s -> new HashSet<>()).add(macro);
 			}
 			if (e.equipamento() == Equipamento.BARRA && e.maiorCarga() != null) {
 				clube100 |= e.maiorCarga().compareTo(CLUBE_KG) >= 0;
@@ -94,7 +94,7 @@ public final class HistoricoDeTreinos {
 		boolean madrugador = false;
 		boolean coruja = false;
 		boolean anoNovo = false;
-		for (TreinoDaConta t : treinos) {
+		for (TreinoConta t : treinos) {
 			if (t.finalizadaEm() == null) {
 				continue;
 			}
@@ -114,10 +114,10 @@ public final class HistoricoDeTreinos {
 				madrugador, coruja, anoNovo, maisForte, repsPesoCorporal, serieLonga);
 	}
 
-	static boolean rotacaoCompleta(List<TreinoDaConta> validos, Map<UUID, Integer> diasPorPlano) {
+	static boolean rotacaoCompleta(List<TreinoConta> validos, Map<UUID, Integer> diasPorPlano) {
 		UUID plano = null;
 		int esperado = 0;
-		for (TreinoDaConta t : validos.stream().sorted(Comparator.comparing(TreinoDaConta::finalizadaEm)).toList()) {
+		for (TreinoConta t : validos.stream().sorted(Comparator.comparing(TreinoConta::finalizadaEm)).toList()) {
 			Integer dias = t.planoId() == null ? null : diasPorPlano.get(t.planoId());
 			if (dias == null || dias < 2) {
 				plano = null;

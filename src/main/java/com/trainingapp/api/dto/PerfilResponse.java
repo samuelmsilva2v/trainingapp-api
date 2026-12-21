@@ -1,6 +1,6 @@
 package com.trainingapp.api.dto;
 
-import com.trainingapp.api.model.enums.FotoTipo;
+import com.trainingapp.api.model.enums.TipoFoto;
 import com.trainingapp.api.model.enums.ModeloCorpo;
 import com.trainingapp.api.model.Usuario;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -13,7 +13,7 @@ public record PerfilResponse(String nome, String email,
 		Integer lembretePesoDias,
 		@Schema(description = "O envio de feedback está ligado neste ambiente")
 		boolean feedbackAtivo,
-		FotoTipo fotoTipo,
+		TipoFoto fotoTipo,
 		@Schema(description = "Foto da conta Google; nula se a conta nunca entrou pelo Google")
 		String fotoGoogleUrl,
 		@Schema(description = "Código do tema escolhido", example = "escuro")

@@ -2,7 +2,7 @@ package com.trainingapp.api.service;
 
 import com.trainingapp.api.security.UsuarioAtual;
 import com.trainingapp.api.exception.RecursoNaoEncontradoException;
-import com.trainingapp.api.exception.RegraDeNegocioException;
+import com.trainingapp.api.exception.RegraNegocioException;
 import com.trainingapp.api.dto.PlanoRequest;
 import com.trainingapp.api.dto.PlanoResponse;
 import com.trainingapp.api.dto.PlanoResumoResponse;
@@ -28,10 +28,10 @@ public class PlanoService {
 	private final PlanoRepository planos;
 	private final ExercicioService exercicios;
 	private final UsuarioAtual usuarioAtual;
-	private final ImagensExercicio imagens;
+	private final ImagemExercicioService imagens;
 
 	public PlanoService(PlanoRepository planos, ExercicioService exercicios, UsuarioAtual usuarioAtual,
-			ImagensExercicio imagens) {
+			ImagemExercicioService imagens) {
 		this.planos = planos;
 		this.exercicios = exercicios;
 		this.usuarioAtual = usuarioAtual;
@@ -53,7 +53,7 @@ public class PlanoService {
 	public PlanoResponse criar(PlanoRequest request) {
 		Usuario usuario = usuarioAtual.obter();
 		if (planos.countByUsuarioId(usuario.getId()) >= LIMITE_POR_USUARIO) {
-			throw new RegraDeNegocioException("Limite de " + LIMITE_POR_USUARIO + " planos atingido. Exclua um plano antigo para criar outro.");
+			throw new RegraNegocioException("Limite de " + LIMITE_POR_USUARIO + " planos atingido. Exclua um plano antigo para criar outro.");
 		}
 		Plano plano = new Plano();
 		plano.setUsuario(usuario);
@@ -107,7 +107,7 @@ public class PlanoService {
 			for (int i = 0; i < diaReq.exercicios().size(); i++) {
 				PlanoRequest.ItemRequest itemReq = diaReq.exercicios().get(i);
 				if (itemReq.repsMin() > itemReq.repsMax()) {
-					throw new RegraDeNegocioException(
+					throw new RegraNegocioException(
 							"As repetições mínimas não podem passar das máximas (dia '" + dia.getNome() + "', exercício " + (i + 1) + ")");
 				}
 				ExercicioPlano item = new ExercicioPlano();

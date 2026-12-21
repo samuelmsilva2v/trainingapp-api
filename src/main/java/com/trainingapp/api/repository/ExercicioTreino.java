@@ -6,6 +6,6 @@ import com.trainingapp.api.model.enums.GrupoMuscular;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-public record ExercicioDoTreino(UUID sessaoId, UUID exercicioId, GrupoMuscular grupo, Equipamento equipamento,
+public record ExercicioTreino(UUID sessaoId, UUID exercicioId, GrupoMuscular grupo, Equipamento equipamento,
 		BigDecimal volume, BigDecimal maiorCarga, Long reps, Integer maisReps) {
 }

@@ -3,7 +3,7 @@ package com.trainingapp.api.controller;
 import com.trainingapp.api.config.OpenApiConfig;
 import com.trainingapp.api.dto.PlanoCompartilhadoResponse;
 import com.trainingapp.api.dto.PlanoResponse;
-import com.trainingapp.api.service.CompartilhamentoDePlano;
+import com.trainingapp.api.service.CompartilhamentoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -24,9 +24,9 @@ import java.util.UUID;
 @SecurityRequirement(name = OpenApiConfig.BEARER)
 public class CompartilhamentoController {
 
-	private final CompartilhamentoDePlano service;
+	private final CompartilhamentoService service;
 
-	public CompartilhamentoController(CompartilhamentoDePlano service) {
+	public CompartilhamentoController(CompartilhamentoService service) {
 		this.service = service;
 	}
 

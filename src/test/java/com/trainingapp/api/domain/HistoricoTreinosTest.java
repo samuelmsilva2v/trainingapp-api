@@ -3,8 +3,8 @@ package com.trainingapp.api.domain;
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.enums.GrupoMuscular;
 import com.trainingapp.api.model.enums.TipoSerie;
-import com.trainingapp.api.repository.ExercicioDoTreino;
-import com.trainingapp.api.repository.TreinoDaConta;
+import com.trainingapp.api.repository.ExercicioTreino;
+import com.trainingapp.api.repository.TreinoConta;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -20,28 +20,28 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class HistoricoDeTreinosTest {
+class HistoricoTreinosTest {
 
 	private static final ZoneId SP = ZoneId.of("America/Sao_Paulo");
 	private static final UUID PLANO = UUID.randomUUID();
 	private static final UUID OUTRO_PLANO = UUID.randomUUID();
-	private final List<TreinoDaConta> treinos = new ArrayList<>();
-	private final List<ExercicioDoTreino> exercicios = new ArrayList<>();
+	private final List<TreinoConta> treinos = new ArrayList<>();
+	private final List<ExercicioTreino> exercicios = new ArrayList<>();
 	private final TreeMap<LocalDate, BigDecimal> pesos = new TreeMap<>();
 
 	private UUID treino(String fimLocal, UUID plano, int diaOrdem) {
 		UUID id = UUID.randomUUID();
-		treinos.add(new TreinoDaConta(id, java.time.LocalDateTime.parse(fimLocal).atZone(SP).toInstant(), plano, diaOrdem));
+		treinos.add(new TreinoConta(id, java.time.LocalDateTime.parse(fimLocal).atZone(SP).toInstant(), plano, diaOrdem));
 		return id;
 	}
 
 	private void exercicio(UUID treino, GrupoMuscular grupo, Equipamento equip, String volume, String maior) {
-		exercicios.add(new ExercicioDoTreino(treino, UUID.randomUUID(), grupo, equip, new BigDecimal(volume), new BigDecimal(maior),
+		exercicios.add(new ExercicioTreino(treino, UUID.randomUUID(), grupo, equip, new BigDecimal(volume), new BigDecimal(maior),
 				0L, 0));
 	}
 
 	private void pesoCorporal(UUID treino, String volume, long reps, int maisReps) {
-		exercicios.add(new ExercicioDoTreino(treino, UUID.randomUUID(), GrupoMuscular.COSTAS, Equipamento.PESO_CORPORAL,
+		exercicios.add(new ExercicioTreino(treino, UUID.randomUUID(), GrupoMuscular.COSTAS, Equipamento.PESO_CORPORAL,
 				new BigDecimal(volume), new BigDecimal("80"), reps, maisReps));
 	}
 
@@ -61,8 +61,8 @@ class HistoricoDeTreinosTest {
 		assertThat(t.serieLonga()).isEqualTo(25);
 	}
 
-	private HistoricoDeTreinos.Totais totais(Set<UUID> validos) {
-		return HistoricoDeTreinos.de(treinos, validos, exercicios, List.of(), pesos, Map.of(PLANO, 3, OUTRO_PLANO, 1), SP);
+	private HistoricoTreinos.Totais totais(Set<UUID> validos) {
+		return HistoricoTreinos.totais(treinos, validos, exercicios, List.of(), pesos, Map.of(PLANO, 3, OUTRO_PLANO, 1), SP);
 	}
 
 	@Test
@@ -79,7 +79,7 @@ class HistoricoDeTreinosTest {
 		assertThat(t.treinoPesado()).isTrue();
 		assertThat(t.variedade()).isEqualTo(3);
 
-		var abaixo = HistoricoDeTreinos.de(treinos, Set.of(b), exercicios, List.of(), pesos, Map.of(), SP);
+		var abaixo = HistoricoTreinos.totais(treinos, Set.of(b), exercicios, List.of(), pesos, Map.of(), SP);
 		assertThat(abaixo.treinoPesado()).isFalse();
 	}
 
@@ -183,9 +183,9 @@ class HistoricoDeTreinosTest {
 				new Object[] { sessao, ex, 4, TipoSerie.DROP, false },
 				new Object[] { sessao, ex, 5, TipoSerie.NORMAL, true },
 				new Object[] { sessao, ex, 6, TipoSerie.DROP, true });
-		assertThat(HistoricoDeTreinos.blocosComDrop(linhas)).hasSize(2);
+		assertThat(HistoricoTreinos.blocosComDrop(linhas)).hasSize(2);
 		UUID valido = UUID.randomUUID();
-		var t = HistoricoDeTreinos.de(List.of(), Set.of(valido), List.of(), List.of(valido, valido, UUID.randomUUID()), new TreeMap<>(),
+		var t = HistoricoTreinos.totais(List.of(), Set.of(valido), List.of(), List.of(valido, valido, UUID.randomUUID()), new TreeMap<>(),
 				Map.of(), SP);
 		assertThat(t.dropSets()).isEqualTo(2);
 	}
@@ -194,6 +194,6 @@ class HistoricoDeTreinosTest {
 	void validosSaoAsSessoesComSaldoPositivoDeSeries() {
 		UUID ok = UUID.randomUUID();
 		UUID estornada = UUID.randomUUID();
-		assertThat(HistoricoDeTreinos.validos(Map.of(ok, 36, estornada, 0))).containsExactly(ok);
+		assertThat(HistoricoTreinos.validos(Map.of(ok, 36, estornada, 0))).containsExactly(ok);
 	}
 }

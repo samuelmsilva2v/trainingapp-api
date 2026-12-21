@@ -5,7 +5,7 @@ import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.enums.GrupoMuscular;
 import com.trainingapp.api.model.enums.Objetivo;
 import com.trainingapp.api.model.Plano;
-import com.trainingapp.api.service.ImagensExercicio;
+import com.trainingapp.api.service.ImagemExercicioService;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.List;
@@ -55,13 +55,13 @@ public record PlanoResponse(
 			int drops) {
 	}
 
-	public static PlanoResponse de(Plano plano, ImagensExercicio imagens) {
+	public static PlanoResponse de(Plano plano, ImagemExercicioService imagens) {
 		List<DiaResponse> dias = plano.getDias().stream()
 				.map(dia -> new DiaResponse(dia.getId(), dia.getNome(), dia.getOrdem(),
 						dia.getExercicios().stream()
 								.map(i -> new ItemResponse(i.getId(), i.getExercicio().getId(),
 										i.getExercicio().getNome(), i.getExercicio().getGrupoMuscular(), SecundarioResponse.de(i.getExercicio().getSecundarios()),
-										i.getExercicio().getEquipamento(), imagens.de(i.getExercicio()), i.getExercicio().getTier(), i.getOrdem(), i.getSeries(),
+										i.getExercicio().getEquipamento(), imagens.urls(i.getExercicio()), i.getExercicio().getTier(), i.getOrdem(), i.getSeries(),
 										i.getRepsMin(), i.getRepsMax(), i.getCargaAlvo(), i.getDescansoSegundos(), i.getDrops()))
 								.toList()))
 				.toList();

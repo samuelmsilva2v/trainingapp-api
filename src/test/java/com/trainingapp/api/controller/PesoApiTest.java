@@ -1,6 +1,6 @@
 package com.trainingapp.api.controller;
 
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
 class PesoApiTest {
 

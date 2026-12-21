@@ -8,7 +8,7 @@ import com.trainingapp.api.repository.ExercicioRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
 class CatalogoImportadorTest {
 

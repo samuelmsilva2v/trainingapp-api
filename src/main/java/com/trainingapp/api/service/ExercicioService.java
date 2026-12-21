@@ -1,7 +1,7 @@
 package com.trainingapp.api.service;
 
 import com.trainingapp.api.security.UsuarioAtual;
-import com.trainingapp.api.exception.RegraDeNegocioException;
+import com.trainingapp.api.exception.RegraNegocioException;
 import com.trainingapp.api.dto.ExercicioRequest;
 import com.trainingapp.api.dto.ExercicioResponse;
 import com.trainingapp.api.model.Exercicio;
@@ -31,9 +31,9 @@ public class ExercicioService {
 
 	private final ExercicioRepository repository;
 	private final UsuarioAtual usuarioAtual;
-	private final ImagensExercicio imagens;
+	private final ImagemExercicioService imagens;
 
-	public ExercicioService(ExercicioRepository repository, UsuarioAtual usuarioAtual, ImagensExercicio imagens) {
+	public ExercicioService(ExercicioRepository repository, UsuarioAtual usuarioAtual, ImagemExercicioService imagens) {
 		this.repository = repository;
 		this.usuarioAtual = usuarioAtual;
 		this.imagens = imagens;
@@ -43,7 +43,7 @@ public class ExercicioService {
 	public List<ExercicioResponse> listar(GrupoMuscular grupo, String busca) {
 		String termo = busca == null || busca.isBlank() ? null : normalizar(busca);
 		// Com grupo: primeiro os que o tem como principal, depois os que o trabalham como secundário (o seletor separa).
-		return repository.findDisponiveis(usuarioAtual.obter().getId()).stream()
+		return repository.disponiveis(usuarioAtual.obter().getId()).stream()
 				.filter(e -> grupo == null || e.getGrupoMuscular() == grupo || e.getSecundarios().stream().anyMatch(s -> s.getGrupo() == grupo))
 				.filter(e -> termo == null || normalizar(e.getNome()).contains(termo))
 				.sorted(Comparator.comparing((Exercicio e) -> grupo != null && e.getGrupoMuscular() != grupo))
@@ -54,7 +54,7 @@ public class ExercicioService {
 	public ExercicioResponse criar(ExercicioRequest request) {
 		Usuario usuario = usuarioAtual.obter();
 		if (repository.countByUsuarioId(usuario.getId()) >= LIMITE_POR_USUARIO) {
-			throw new RegraDeNegocioException("Limite de " + LIMITE_POR_USUARIO + " exercícios próprios atingido");
+			throw new RegraNegocioException("Limite de " + LIMITE_POR_USUARIO + " exercícios próprios atingido");
 		}
 		Exercicio exercicio = new Exercicio();
 		exercicio.setNome(request.nome().trim());
@@ -62,7 +62,7 @@ public class ExercicioService {
 		exercicio.setEquipamento(request.equipamento());
 		List<GrupoMuscular> secundarios = request.secundarios() == null ? List.of() : request.secundarios();
 		if (secundarios.contains(request.grupoMuscular()) || secundarios.stream().distinct().count() < secundarios.size()) {
-			throw new RegraDeNegocioException("Os grupos secundários precisam ser diferentes entre si e do principal");
+			throw new RegraNegocioException("Os grupos secundários precisam ser diferentes entre si e do principal");
 		}
 		// Sem a regra do catálogo para saber o quanto ajudam: cada um vale meia série (contagem fracionada).
 		secundarios.forEach(g -> exercicio.getSecundarios().add(new GrupoSecundario(g, new BigDecimal("0.50"))));
@@ -77,7 +77,7 @@ public class ExercicioService {
 				.collect(Collectors.toMap(Exercicio::getId, Function.identity()));
 		for (UUID id : ids) {
 			if (!encontrados.containsKey(id)) {
-				throw new RegraDeNegocioException("Exercício não encontrado: " + id);
+				throw new RegraNegocioException("Exercício não encontrado: " + id);
 			}
 		}
 		return encontrados;

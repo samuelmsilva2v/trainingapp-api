@@ -1,7 +1,7 @@
 package com.trainingapp.api.security;
 
 import com.trainingapp.api.config.AuthProperties;
-import com.trainingapp.api.exception.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.ErroAutenticacaoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -66,11 +66,11 @@ public class VerificadorGoogleJwt implements VerificadorGoogle {
 				jwt.getClaimAsString("name"), jwt.getClaimAsString("picture"));
 	}
 
-	private static ErroDeAutenticacaoException recusado() {
-		return new ErroDeAutenticacaoException(HttpStatus.UNAUTHORIZED, "Não foi possível validar o login com o Google");
+	private static ErroAutenticacaoException recusado() {
+		return new ErroAutenticacaoException(HttpStatus.UNAUTHORIZED, "Não foi possível validar o login com o Google");
 	}
 
-	private static ErroDeAutenticacaoException naoConfigurado() {
-		return new ErroDeAutenticacaoException(HttpStatus.SERVICE_UNAVAILABLE, "Login com Google não está configurado");
+	private static ErroAutenticacaoException naoConfigurado() {
+		return new ErroAutenticacaoException(HttpStatus.SERVICE_UNAVAILABLE, "Login com Google não está configurado");
 	}
 }

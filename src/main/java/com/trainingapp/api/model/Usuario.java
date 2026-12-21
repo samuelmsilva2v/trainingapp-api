@@ -1,6 +1,6 @@
 package com.trainingapp.api.model;
 
-import com.trainingapp.api.model.enums.FotoTipo;
+import com.trainingapp.api.model.enums.TipoFoto;
 import com.trainingapp.api.model.enums.ModeloCorpo;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -48,7 +48,7 @@ public class Usuario {
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 10)
-	private FotoTipo fotoTipo = FotoTipo.PADRAO;
+	private TipoFoto fotoTipo = TipoFoto.PADRAO;
 
 	/** Desenho do mapa do corpo; vale em qualquer aparelho, como o tema. */
 	@Enumerated(EnumType.STRING)

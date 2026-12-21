@@ -43,16 +43,16 @@ class DesafiosTest {
 	@Test
 	void codigoDoEventoIdentificaDesafioESemana() {
 		assertThat(Desafios.codigo(desafio("TRES_TREINOS"), QUARTA)).isEqualTo("TRES_TREINOS:2026-W44");
-		assertThat(Desafios.deCodigo("TRES_TREINOS:2026-W44")).isEqualTo(desafio("TRES_TREINOS"));
-		assertThat(Desafios.fimDaSemana(QUARTA)).isEqualTo(LocalDate.of(2026, 11, 1));
+		assertThat(Desafios.porCodigo("TRES_TREINOS:2026-W44")).isEqualTo(desafio("TRES_TREINOS"));
+		assertThat(Desafios.ultimoDiaSemana(QUARTA)).isEqualTo(LocalDate.of(2026, 11, 1));
 	}
 
 	@Test
 	void sorteioTrazUmDeCadaDificuldadeEEFixoNaSemana() {
-		List<Desafios.Desafio> semana = Desafios.daSemana(USUARIO, QUARTA);
+		List<Desafios.Desafio> semana = Desafios.sortear(USUARIO, QUARTA);
 		assertThat(semana).extracting(Desafios.Desafio::dificuldade).containsExactly(1, 2, 3);
-		assertThat(Desafios.daSemana(USUARIO, LocalDate.of(2026, 10, 26))).isEqualTo(semana);
-		assertThat(Desafios.daSemana(USUARIO, LocalDate.of(2026, 11, 1))).isEqualTo(semana);
+		assertThat(Desafios.sortear(USUARIO, LocalDate.of(2026, 10, 26))).isEqualTo(semana);
+		assertThat(Desafios.sortear(USUARIO, LocalDate.of(2026, 11, 1))).isEqualTo(semana);
 	}
 
 	@Test
@@ -61,7 +61,7 @@ class DesafiosTest {
 			UUID usuario = UUID.randomUUID();
 			List<List<Desafios.Desafio>> semanas = new ArrayList<>();
 			for (int w = 0; w < 120; w++) {
-				semanas.add(Desafios.daSemana(usuario, QUARTA.plusWeeks(w)));
+				semanas.add(Desafios.sortear(usuario, QUARTA.plusWeeks(w)));
 			}
 			for (List<Desafios.Desafio> semana : semanas) {
 				assertThat(semana.stream().map(d -> d.medida().familia()).distinct()).hasSize(3);
@@ -82,7 +82,7 @@ class DesafiosTest {
 	void usuariosDiferentesRecebemSorteiosDiferentes() {
 		Set<List<Desafios.Desafio>> sorteios = new HashSet<>();
 		for (int u = 0; u < 30; u++) {
-			sorteios.add(Desafios.daSemana(UUID.randomUUID(), QUARTA));
+			sorteios.add(Desafios.sortear(UUID.randomUUID(), QUARTA));
 		}
 		assertThat(sorteios.size()).isGreaterThan(10);
 	}

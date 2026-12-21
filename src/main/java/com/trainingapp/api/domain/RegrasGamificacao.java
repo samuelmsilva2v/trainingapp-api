@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-public final class Regras {
+public final class RegrasGamificacao {
 
 	// XP por esforco: base fixa pelo tier (1 a 3 estrelas), sem olhar carga nem reps.
 	private static final int[] XP_BASE_POR_TIER = {6, 9, 12};
@@ -31,10 +31,10 @@ public final class Regras {
 	public static final int XP_POR_DIA_DE_SEQUENCIA = 5;
 	public static final int XP_MAXIMO_SEQUENCIA = 50;
 
-	private Regras() {
+	private RegrasGamificacao() {
 	}
 
-	public static int xpDaConquista(int faixa, boolean faixaUnica) {
+	public static int xpConquista(int faixa, boolean faixaUnica) {
 		if (faixaUnica) {
 			return 50;
 		}
@@ -47,7 +47,7 @@ public final class Regras {
 		};
 	}
 
-	public static int xpDaSequencia(int dias) {
+	public static int xpSequencia(int dias) {
 		return Math.min(XP_MAXIMO_SEQUENCIA, XP_POR_DIA_DE_SEQUENCIA * Math.max(0, dias - 1));
 	}
 
@@ -56,15 +56,15 @@ public final class Regras {
 	}
 
 	/** Além dos tetos (6 séries do exercício, 35 do treino), a série vale metade: evita farm de XP com séries a mais. */
-	public static double fatorDosTetos(int serieNoExercicio, int serieNoTreino) {
+	public static double fatorTetos(int serieNoExercicio, int serieNoTreino) {
 		return serieNoExercicio <= SERIES_CHEIAS_POR_EXERCICIO && serieNoTreino <= SERIES_CHEIAS_POR_TREINO ? 1 : 0.5;
 	}
 
-	public static int xpDoBloco(int tier, int drops, double fator) {
+	public static int xpBloco(int tier, int drops, double fator) {
 		return (int) Math.round(xpBase(tier) * (1 + BONUS_POR_DROP * drops) * fator);
 	}
 
-	public static int xpDoProgresso(int tier, double fator) {
+	public static int xpProgresso(int tier, double fator) {
 		return (int) Math.round(xpBase(tier) * BONUS_PROGRESSO * fator);
 	}
 
@@ -108,7 +108,7 @@ public final class Regras {
 		return nivel;
 	}
 
-	public static long xpInicioDoNivel(int nivel) {
+	public static long xpInicioNivel(int nivel) {
 		return nivel <= 1 ? 0 : xpParaNivel(nivel);
 	}
 
@@ -175,7 +175,7 @@ public final class Regras {
 		return melhor;
 	}
 
-	public static boolean voltouDepoisDePausa(Collection<LocalDate> diasDeTreino) {
+	public static boolean voltouAposPausa(Collection<LocalDate> diasDeTreino) {
 		LocalDate anterior = null;
 		for (LocalDate dia : new TreeSet<>(diasDeTreino)) {
 			if (anterior != null && ChronoUnit.DAYS.between(anterior, dia) > DIAS_PARADO_DE_VOLTA) {

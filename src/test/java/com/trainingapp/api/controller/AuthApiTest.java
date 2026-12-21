@@ -1,9 +1,9 @@
 package com.trainingapp.api.controller;
 
 import com.jayway.jsonpath.JsonPath;
-import com.trainingapp.api.exception.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.ErroAutenticacaoException;
 import com.trainingapp.api.model.EmailPendente;
-import com.trainingapp.api.model.enums.FotoTipo;
+import com.trainingapp.api.model.enums.TipoFoto;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.EmailPendenteRepository;
 import com.trainingapp.api.repository.RefreshTokenRepository;
@@ -192,7 +192,7 @@ class AuthApiTest {
 		login("ninguem-a-mais@teste.com", "errada-errada", ip).andExpect(status().isTooManyRequests());
 
 		String ipGoogle = ipNovo();
-		when(google.verificarIdToken("ruim")).thenThrow(new ErroDeAutenticacaoException(HttpStatus.UNAUTHORIZED, "recusado"));
+		when(google.verificarIdToken("ruim")).thenThrow(new ErroAutenticacaoException(HttpStatus.UNAUTHORIZED, "recusado"));
 		for (int i = 0; i < AuthService.LIMITE_POR_IP; i++) {
 			mvc.perform(requisicao("/api/auth/google/token", "{\"idToken\":\"ruim\"}", ipGoogle)).andExpect(status().isUnauthorized());
 		}
@@ -386,7 +386,7 @@ class AuthApiTest {
 	void appEntraComOIdTokenDoGoogleVinculandoAContaDeSenhaERecebeORefreshNoCorpo() throws Exception {
 		criarContaConfirmada(EMAIL);
 		when(google.verificarIdToken("id-bom")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria"));
-		when(google.verificarIdToken("id-ruim")).thenThrow(new ErroDeAutenticacaoException(HttpStatus.UNAUTHORIZED, "recusado"));
+		when(google.verificarIdToken("id-ruim")).thenThrow(new ErroAutenticacaoException(HttpStatus.UNAUTHORIZED, "recusado"));
 
 		mvc.perform(requisicao("/api/auth/google/token", "{\"idToken\":\"id-bom\"}", ipNovo()).header("X-Cliente", "android"))
 				.andExpect(status().isOk())
@@ -417,7 +417,7 @@ class AuthApiTest {
 		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
 		google("cred").andExpect(status().isOk());
 		assertThat(usuarios.findByEmail(EMAIL).orElseThrow()).satisfies(u -> {
-			assertThat(u.getFotoTipo()).isEqualTo(FotoTipo.GOOGLE);
+			assertThat(u.getFotoTipo()).isEqualTo(TipoFoto.GOOGLE);
 			assertThat(u.getFotoGoogleUrl()).isEqualTo("https://foto/1");
 		});
 
@@ -431,31 +431,31 @@ class AuthApiTest {
 	@Test
 	void contaDeEmailComecaSemFotoEPassaAoGoogleSoNoPrimeiroVinculo() throws Exception {
 		criarContaConfirmada(EMAIL);
-		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(FotoTipo.PADRAO);
+		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(TipoFoto.PADRAO);
 
 		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
 		MvcResult vinculo = google("cred").andExpect(status().isOk()).andReturn();
-		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(FotoTipo.GOOGLE);
+		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(TipoFoto.GOOGLE);
 
 		mvc.perform(MockMvcRequestBuilders.delete("/api/perfil/foto").header(HttpHeaders.AUTHORIZATION, "Bearer " + acesso(vinculo)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.fotoTipo").value("PADRAO"));
 		google("cred").andExpect(status().isOk());
-		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(FotoTipo.PADRAO);
+		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(TipoFoto.PADRAO);
 	}
 
 	@Test
 	void contaComFotoPropriaContinuaComElaAoVincularOGoogle() throws Exception {
 		criarContaConfirmada(EMAIL);
 		Usuario u = usuarios.findByEmail(EMAIL).orElseThrow();
-		u.setFotoTipo(FotoTipo.PROPRIA);
+		u.setFotoTipo(TipoFoto.PROPRIA);
 		usuarios.save(u);
 
 		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
 		google("cred").andExpect(status().isOk());
 
 		assertThat(usuarios.findByEmail(EMAIL).orElseThrow()).satisfies(conta -> {
-			assertThat(conta.getFotoTipo()).isEqualTo(FotoTipo.PROPRIA);
+			assertThat(conta.getFotoTipo()).isEqualTo(TipoFoto.PROPRIA);
 			assertThat(conta.getFotoGoogleUrl()).isEqualTo("https://foto/1");
 		});
 	}

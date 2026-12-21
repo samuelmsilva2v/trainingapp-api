@@ -9,12 +9,12 @@ import java.time.Clock;
 import java.time.Instant;
 
 @Service
-public class FilaDeEmail {
+public class FilaEmailService {
 
 	private final EmailPendenteRepository repository;
 	private final Clock relogio;
 
-	public FilaDeEmail(EmailPendenteRepository repository, Clock relogio) {
+	public FilaEmailService(EmailPendenteRepository repository, Clock relogio) {
 		this.repository = repository;
 		this.relogio = relogio;
 	}

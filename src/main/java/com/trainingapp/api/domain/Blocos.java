@@ -18,7 +18,7 @@ public final class Blocos {
 	private Blocos() {
 	}
 
-	public static List<List<SerieSessao>> de(List<SerieSessao> series) {
+	public static List<List<SerieSessao>> agrupar(List<SerieSessao> series) {
 		List<List<SerieSessao>> blocos = new ArrayList<>();
 		for (SerieSessao s : series) {
 			if (s.getTipo() == TipoSerie.DROP && !blocos.isEmpty()) {
@@ -32,7 +32,7 @@ public final class Blocos {
 	}
 
 	public static int concluidos(List<SerieSessao> series) {
-		return (int) de(series).stream().filter(b -> b.getFirst().isConcluida()).count();
+		return (int) agrupar(series).stream().filter(b -> b.getFirst().isConcluida()).count();
 	}
 
 	/** XP das séries e do progresso de um exercício do treino. */
@@ -49,7 +49,7 @@ public final class Blocos {
 	 * XP de cada exercício do treino (chave: id do exercício da sessão), na ordem de execução, porque os tetos de séries
 	 * contam o treino todo. {@code anterior} da as séries do último treino do exercício (vazio sem histórico).
 	 */
-	public static Map<UUID, Xp> xpDaSessao(List<ExercicioSessao> exercicios, Function<ExercicioSessao, List<SerieSessao>> anterior) {
+	public static Map<UUID, Xp> xpSessao(List<ExercicioSessao> exercicios, Function<ExercicioSessao, List<SerieSessao>> anterior) {
 		Map<UUID, Xp> xp = new LinkedHashMap<>();
 		int noTreino = 0;
 		for (ExercicioSessao exercicio : exercicios) {
@@ -59,22 +59,22 @@ public final class Blocos {
 			int noExercicio = 0;
 			int series = 0;
 			int progresso = 0;
-			List<List<SerieSessao>> blocos = de(exercicio.getSeries());
+			List<List<SerieSessao>> blocos = agrupar(exercicio.getSeries());
 			for (int i = 0; i < blocos.size(); i++) {
 				SerieSessao principal = blocos.get(i).getFirst();
 				if (!principal.isConcluida() || reps(principal) < 1) {
 					continue;
 				}
 				int drops = (int) blocos.get(i).stream().skip(1).filter(s -> s.isConcluida() && reps(s) >= 1).count();
-				double fator = Regras.fatorDosTetos(++noExercicio, ++noTreino);
-				series += Regras.xpDoBloco(tier, drops, fator);
+				double fator = RegrasGamificacao.fatorTetos(++noExercicio, ++noTreino);
+				series += RegrasGamificacao.xpBloco(tier, drops, fator);
 				if (antes == null) {
 					antes = principais(anterior.apply(exercicio));
 				}
 				if (i < antes.size()) {
 					SerieSessao a = antes.get(i);
-					if (Regras.progrediu(principal.getCarga(), reps(principal), a.getCarga(), reps(a), pesoCorporal)) {
-						progresso += Regras.xpDoProgresso(tier, fator);
+					if (RegrasGamificacao.progrediu(principal.getCarga(), reps(principal), a.getCarga(), reps(a), pesoCorporal)) {
+						progresso += RegrasGamificacao.xpProgresso(tier, fator);
 					}
 				}
 			}
@@ -85,7 +85,7 @@ public final class Blocos {
 
 	/** Séries normais concluídas do treino anterior, na ordem: a i-ésima e "a mesma série" do i-esimo bloco de agora. */
 	private static List<SerieSessao> principais(List<SerieSessao> series) {
-		return de(series).stream().map(List::getFirst).filter(SerieSessao::isConcluida).toList();
+		return agrupar(series).stream().map(List::getFirst).filter(SerieSessao::isConcluida).toList();
 	}
 
 	private static int reps(SerieSessao s) {

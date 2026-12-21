@@ -1,7 +1,7 @@
 package com.trainingapp.api.job;
 
 import com.trainingapp.api.service.AuthService;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import com.trainingapp.api.model.EmailPendente;
 import com.trainingapp.api.model.RefreshToken;
 import com.trainingapp.api.model.enums.TipoTokenEmail;
@@ -54,7 +54,7 @@ class LimpezaDiariaTest {
 	@Test
 	void apagaSoOQueVenceu() {
 		Instant agora = Instant.now(relogio);
-		Usuario u = usuarios.findById(UUID.fromString(UsuarioDeTeste.ID)).orElseThrow();
+		Usuario u = usuarios.findById(UUID.fromString(UsuarioTeste.ID)).orElseThrow();
 
 		UUID emailVelho = email(agora.minus(Duration.ofDays(8)));
 		UUID emailNovo = email(agora.minus(Duration.ofDays(6)));

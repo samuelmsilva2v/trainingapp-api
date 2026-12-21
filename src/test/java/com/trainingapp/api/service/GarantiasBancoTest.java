@@ -5,14 +5,14 @@ import com.trainingapp.api.model.enums.EstadoSessao;
 import com.trainingapp.api.model.Sessao;
 import com.trainingapp.api.model.enums.TipoXp;
 import com.trainingapp.api.model.Usuario;
-import com.trainingapp.api.model.XpEvent;
+import com.trainingapp.api.model.EventoXp;
 import com.trainingapp.api.repository.SessaoRepository;
-import com.trainingapp.api.repository.XpEventRepository;
+import com.trainingapp.api.repository.EventoXpRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,15 +25,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
-class GarantiasDoBancoTest {
+class GarantiasBancoTest {
 
 	@Autowired
 	UsuarioAtual usuarioAtual;
 
 	@Autowired
-	XpEventRepository eventos;
+	EventoXpRepository eventos;
 
 	@Autowired
 	SessaoRepository sessoes;
@@ -54,8 +54,8 @@ class GarantiasDoBancoTest {
 		assertThrows(DataIntegrityViolationException.class, () -> sessoes.saveAndFlush(emAndamento(usuario)));
 	}
 
-	private static XpEvent eventoSessao(Usuario usuario) {
-		XpEvent e = new XpEvent();
+	private static EventoXp eventoSessao(Usuario usuario) {
+		EventoXp e = new EventoXp();
 		e.setUsuario(usuario);
 		e.setSessaoId(UUID.randomUUID());
 		e.setTipo(TipoXp.SERIES);

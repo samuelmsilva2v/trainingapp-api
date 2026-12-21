@@ -22,7 +22,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class PesoRegistro {
+public class RegistroPeso {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)

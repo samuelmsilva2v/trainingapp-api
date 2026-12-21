@@ -1,11 +1,11 @@
 package com.trainingapp.api.controller;
 
-import com.trainingapp.api.exception.RegraDeNegocioException;
+import com.trainingapp.api.exception.RegraNegocioException;
 import com.trainingapp.api.dto.PesoRequest;
 import com.trainingapp.api.dto.PesoResponse;
-import com.trainingapp.api.model.PesoRegistro;
+import com.trainingapp.api.model.RegistroPeso;
 import com.trainingapp.api.model.Usuario;
-import com.trainingapp.api.repository.PesoRegistroRepository;
+import com.trainingapp.api.repository.RegistroPesoRepository;
 import com.trainingapp.api.config.OpenApiConfig;
 import com.trainingapp.api.security.UsuarioAtual;
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,10 +37,10 @@ import java.util.List;
 public class PesoController {
 
 	private final UsuarioAtual usuarioAtual;
-	private final PesoRegistroRepository repository;
+	private final RegistroPesoRepository repository;
 	private final Clock relogio;
 
-	public PesoController(UsuarioAtual usuarioAtual, PesoRegistroRepository repository, Clock relogio) {
+	public PesoController(UsuarioAtual usuarioAtual, RegistroPesoRepository repository, Clock relogio) {
 		this.usuarioAtual = usuarioAtual;
 		this.repository = repository;
 		this.relogio = relogio;
@@ -61,11 +61,11 @@ public class PesoController {
 			@Valid @RequestBody PesoRequest request) {
 		// O "hoje" vem do aparelho, que pode estar num fuso adiantado (até UTC+14) em relação ao da API.
 		if (data.isAfter(LocalDate.now(relogio.withZone(java.time.ZoneOffset.ofHours(14))))) {
-			throw new RegraDeNegocioException("A data da pesagem não pode ser futura");
+			throw new RegraNegocioException("A data da pesagem não pode ser futura");
 		}
 		Usuario usuario = usuarioAtual.obter();
-		PesoRegistro registro = repository.findByUsuarioIdAndData(usuario.getId(), data).orElseGet(() -> {
-			PesoRegistro novo = new PesoRegistro();
+		RegistroPeso registro = repository.findByUsuarioIdAndData(usuario.getId(), data).orElseGet(() -> {
+			RegistroPeso novo = new RegistroPeso();
 			novo.setUsuario(usuario);
 			novo.setData(data);
 			return novo;

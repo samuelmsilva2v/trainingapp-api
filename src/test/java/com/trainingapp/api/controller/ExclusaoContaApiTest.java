@@ -1,7 +1,7 @@
 package com.trainingapp.api.controller;
 
 import com.jayway.jsonpath.JsonPath;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.EmailPendente;
 import com.trainingapp.api.model.Exercicio;
@@ -10,14 +10,14 @@ import com.trainingapp.api.repository.EmailPendenteRepository;
 import com.trainingapp.api.repository.ExercicioRepository;
 import com.trainingapp.api.repository.FeedbackRepository;
 import com.trainingapp.api.repository.FotoPerfilRepository;
-import com.trainingapp.api.repository.PesoRegistroRepository;
+import com.trainingapp.api.repository.RegistroPesoRepository;
 import com.trainingapp.api.repository.PlanoCompartilhadoRepository;
 import com.trainingapp.api.repository.PlanoRepository;
 import com.trainingapp.api.repository.RefreshTokenRepository;
 import com.trainingapp.api.repository.SessaoRepository;
 import com.trainingapp.api.repository.TokenEmailRepository;
 import com.trainingapp.api.repository.UsuarioRepository;
-import com.trainingapp.api.repository.XpEventRepository;
+import com.trainingapp.api.repository.EventoXpRepository;
 import com.trainingapp.api.security.VerificadorGoogle;
 import com.trainingapp.api.security.VerificadorGoogle.Identidade;
 import org.junit.jupiter.api.Test;
@@ -54,7 +54,7 @@ import static org.hamcrest.Matchers.containsString;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
-class ExclusaoDeContaApiTest {
+class ExclusaoContaApiTest {
 
 	static final String SENHA = "Senha-Forte-123!";
 	static final String EMAIL = "maria@teste.com";
@@ -72,7 +72,7 @@ class ExclusaoDeContaApiTest {
 	@Autowired
 	SessaoRepository sessoes;
 	@Autowired
-	XpEventRepository xp;
+	EventoXpRepository xp;
 	@Autowired
 	ExercicioRepository exercicios;
 	@Autowired
@@ -80,7 +80,7 @@ class ExclusaoDeContaApiTest {
 	@Autowired
 	TokenEmailRepository tokensEmail;
 	@Autowired
-	PesoRegistroRepository pesos;
+	RegistroPesoRepository pesos;
 	@Autowired
 	FeedbackRepository feedbacks;
 	@Autowired
@@ -97,7 +97,7 @@ class ExclusaoDeContaApiTest {
 	@Test
 	void apagaTudoDoUsuarioSemTocarNoCatalogoNemEmOutrosUsuarios() throws Exception {
 		Exercicio global = exercicioDe(null, "Agachamento do catalogo");
-		Exercicio deOutro = exercicioDe(usuarios.findById(UUID.fromString(UsuarioDeTeste.ID)).orElseThrow(), "Exercicio de outro usuario");
+		Exercicio deOutro = exercicioDe(usuarios.findById(UUID.fromString(UsuarioTeste.ID)).orElseThrow(), "Exercicio de outro usuario");
 		Sessao maria = criarContaComSenha(EMAIL);
 		popular(maria);
 		assertThat(planos.findByUsuarioIdOrderByCriadoEmDesc(maria.usuarioId())).hasSize(1);
@@ -128,7 +128,7 @@ class ExclusaoDeContaApiTest {
 		assertThat(compartilhados.findAll()).isEmpty();
 		assertThat(exercicios.findById(global.getId())).isPresent();
 		assertThat(exercicios.findById(deOutro.getId())).isPresent();
-		assertThat(usuarios.findById(UUID.fromString(UsuarioDeTeste.ID))).isPresent();
+		assertThat(usuarios.findById(UUID.fromString(UsuarioTeste.ID))).isPresent();
 	}
 
 	@Test

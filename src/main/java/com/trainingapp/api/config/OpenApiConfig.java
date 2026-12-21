@@ -33,7 +33,7 @@ public class OpenApiConfig {
 	 * Aqui os 4xx passam a mostrar o ProblemDetail do ApiExceptionHandler e o 200 volta com o schema que foi parar neles.
 	 */
 	@Bean
-	OperationCustomizer respostasDeErro() {
+	OperationCustomizer respostasErro() {
 		return (operation, handlerMethod) -> {
 			ApiResponses respostas = operation.getResponses();
 			Set<String> comContent = Arrays.stream(handlerMethod.getMethod().getAnnotationsByType(ApiResponse.class))

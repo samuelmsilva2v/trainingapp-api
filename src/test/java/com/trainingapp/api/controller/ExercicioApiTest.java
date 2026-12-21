@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
 class ExercicioApiTest {
 
@@ -137,7 +137,7 @@ class ExercicioApiTest {
 
 	@Test
 	void exercicioAlemDoLimiteRetorna422() throws Exception {
-		var usuario = usuarios.findById(UUID.fromString(UsuarioDeTeste.ID)).orElseThrow();
+		var usuario = usuarios.findById(UUID.fromString(UsuarioTeste.ID)).orElseThrow();
 		exercicios.saveAll(IntStream.range(0, ExercicioService.LIMITE_POR_USUARIO).mapToObj(i -> {
 			Exercicio e = new Exercicio();
 			e.setNome("Proprio " + i);

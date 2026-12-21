@@ -8,7 +8,7 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.trainingapp.api.exception.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.ErroAutenticacaoException;
 import com.trainingapp.api.security.VerificadorGoogle.Identidade;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -61,7 +61,7 @@ class VerificadorGoogleJwtTest {
 
 	void exigirRecusa(String idToken, HttpStatus status) throws Exception {
 		assertThatThrownBy(() -> verificador(CLIENT_ID).verificar(idToken))
-				.isInstanceOfSatisfying(ErroDeAutenticacaoException.class, e -> assertThat(e.status()).isEqualTo(status));
+				.isInstanceOfSatisfying(ErroAutenticacaoException.class, e -> assertThat(e.status()).isEqualTo(status));
 	}
 
 	@Test
@@ -120,9 +120,9 @@ class VerificadorGoogleJwtTest {
 	@Test
 	void semClientIdConfiguradoOLoginComGoogleFicaIndisponivel() throws Exception {
 		assertThatThrownBy(() -> verificador("").verificar(token(chave, c -> c)))
-				.isInstanceOfSatisfying(ErroDeAutenticacaoException.class,
+				.isInstanceOfSatisfying(ErroAutenticacaoException.class,
 						e -> assertThat(e.status()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
 		assertThatThrownBy(() -> verificador(null).verificar(token(chave, c -> c)))
-				.isInstanceOf(ErroDeAutenticacaoException.class);
+				.isInstanceOf(ErroAutenticacaoException.class);
 	}
 }

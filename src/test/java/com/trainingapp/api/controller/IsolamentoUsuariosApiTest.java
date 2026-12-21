@@ -1,7 +1,7 @@
 package com.trainingapp.api.controller;
 
 import com.jayway.jsonpath.JsonPath;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,9 +31,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
-class IsolamentoEntreUsuariosApiTest {
+class IsolamentoUsuariosApiTest {
 
 	static final String OUTRO_ID = "00000000-0000-0000-0000-000000000002";
 

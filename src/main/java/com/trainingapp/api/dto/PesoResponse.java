@@ -1,6 +1,6 @@
 package com.trainingapp.api.dto;
 
-import com.trainingapp.api.model.PesoRegistro;
+import com.trainingapp.api.model.RegistroPeso;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
@@ -11,7 +11,7 @@ public record PesoResponse(LocalDate data,
 		@Schema(description = "Peso corporal em kg", example = "78.4")
 		BigDecimal kg) {
 
-	public static PesoResponse de(PesoRegistro registro) {
+	public static PesoResponse de(RegistroPeso registro) {
 		return new PesoResponse(registro.getData(), registro.getKg());
 	}
 }

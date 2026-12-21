@@ -10,14 +10,14 @@ import java.util.UUID;
 
 @Component
 @Profile("test")
-public class UsuarioDeTeste implements SmartInitializingSingleton {
+public class UsuarioTeste implements SmartInitializingSingleton {
 
 	public static final String ID = "00000000-0000-0000-0000-000000000001";
 	public static final String EMAIL = "atleta@teste.com";
 
 	private final UsuarioRepository repository;
 
-	public UsuarioDeTeste(UsuarioRepository repository) {
+	public UsuarioTeste(UsuarioRepository repository) {
 		this.repository = repository;
 	}
 

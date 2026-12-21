@@ -3,9 +3,9 @@ package com.trainingapp.api.controller;
 import com.trainingapp.api.domain.Desafios;
 import com.trainingapp.api.model.Plano;
 import com.trainingapp.api.model.enums.TipoXp;
-import com.trainingapp.api.model.XpEvent;
+import com.trainingapp.api.model.EventoXp;
 import com.trainingapp.api.repository.UsuarioRepository;
-import com.trainingapp.api.repository.XpEventRepository;
+import com.trainingapp.api.repository.EventoXpRepository;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -42,9 +42,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
-@Import(GamificacaoApiTest.RelogioDeTeste.class)
+@Import(GamificacaoApiTest.RelogioTeste.class)
 class GamificacaoApiTest {
 
 	private static final String FUSO_ADIANTADO = "Pacific/Kiritimati";
@@ -77,7 +77,7 @@ class GamificacaoApiTest {
 	}
 
 	@TestConfiguration(proxyBeanMethods = false)
-	static class RelogioDeTeste {
+	static class RelogioTeste {
 		@Bean
 		@Primary
 		RelogioMutavel relogioDeTeste() {
@@ -92,7 +92,7 @@ class GamificacaoApiTest {
 	RelogioMutavel relogio;
 
 	@Autowired
-	XpEventRepository eventos;
+	EventoXpRepository eventos;
 
 	@Autowired
 	UsuarioRepository usuarios;
@@ -107,9 +107,9 @@ class GamificacaoApiTest {
 				.content("{\"nome\":\"Supino\",\"grupoMuscular\":\"PEITO\",\"equipamento\":\"BARRA\"}"))
 				.andReturn().getResponse().getContentAsString(), "$.id");
 		// Os desafios são sorteados: fora dos testes deles, já creditados (com 0 XP) para não mexer nas somas.
-		for (Desafios.Desafio d : Desafios.daSemana(UUID.fromString(UsuarioDeTeste.ID), LocalDate.now(relogio))) {
-			XpEvent e = new XpEvent();
-			e.setUsuario(usuarios.getReferenceById(UUID.fromString(UsuarioDeTeste.ID)));
+		for (Desafios.Desafio d : Desafios.sortear(UUID.fromString(UsuarioTeste.ID), LocalDate.now(relogio))) {
+			EventoXp e = new EventoXp();
+			e.setUsuario(usuarios.getReferenceById(UUID.fromString(UsuarioTeste.ID)));
 			e.setSessaoId(UUID.randomUUID());
 			e.setTipo(TipoXp.DESAFIO);
 			e.setDia(LocalDate.now(relogio));
@@ -119,7 +119,7 @@ class GamificacaoApiTest {
 	}
 
 	private void liberarDesafios() {
-		eventos.deleteAll(eventos.findByUsuarioId(UUID.fromString(UsuarioDeTeste.ID)).stream()
+		eventos.deleteAll(eventos.findByUsuarioId(UUID.fromString(UsuarioTeste.ID)).stream()
 				.filter(e -> e.getTipo() == TipoXp.DESAFIO).toList());
 	}
 
@@ -450,7 +450,7 @@ class GamificacaoApiTest {
 		liberarDesafios();
 		LocalDate quarta = LocalDate.now(relogio);
 		// Usuário de teste na semana de 28/10/2026: COMPLETO_1, TONELADAS_10 e TRES_RECORDES.
-		assertThat(Desafios.daSemana(UUID.fromString(UsuarioDeTeste.ID), quarta)).extracting(Desafios.Desafio::codigo)
+		assertThat(Desafios.sortear(UUID.fromString(UsuarioTeste.ID), quarta)).extracting(Desafios.Desafio::codigo)
 				.containsExactly("COMPLETO_1", "TONELADAS_10", "TRES_RECORDES");
 
 		concluir(3, "60")
@@ -478,8 +478,8 @@ class GamificacaoApiTest {
 		liberarDesafios();
 		LocalDate quarta = LocalDate.now(relogio);
 		for (int i = 0; i < 3; i++) {
-			XpEvent recorde = new XpEvent();
-			recorde.setUsuario(usuarios.getReferenceById(UUID.fromString(UsuarioDeTeste.ID)));
+			EventoXp recorde = new EventoXp();
+			recorde.setUsuario(usuarios.getReferenceById(UUID.fromString(UsuarioTeste.ID)));
 			recorde.setSessaoId(UUID.randomUUID());
 			recorde.setTipo(TipoXp.RECORDE);
 			recorde.setPontos(25);
@@ -650,8 +650,8 @@ class GamificacaoApiTest {
 
 	private void treinouEm(int pontos, LocalDate... dias) {
 		for (LocalDate dia : dias) {
-			XpEvent e = new XpEvent();
-			e.setUsuario(usuarios.getReferenceById(UUID.fromString(UsuarioDeTeste.ID)));
+			EventoXp e = new EventoXp();
+			e.setUsuario(usuarios.getReferenceById(UUID.fromString(UsuarioTeste.ID)));
 			e.setSessaoId(UUID.randomUUID());
 			e.setTipo(TipoXp.SERIES);
 			e.setPontos(pontos);

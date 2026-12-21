@@ -1,6 +1,6 @@
 package com.trainingapp.api.controller;
 
-import com.trainingapp.api.exception.RegraDeNegocioException;
+import com.trainingapp.api.exception.RegraNegocioException;
 import com.trainingapp.api.dto.PerfilRequest;
 import com.trainingapp.api.dto.PerfilResponse;
 import com.trainingapp.api.dto.ModeloCorpoRequest;
@@ -9,7 +9,7 @@ import com.trainingapp.api.model.FotoPerfil;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.UsuarioRepository;
 import com.trainingapp.api.service.FeedbackService;
-import com.trainingapp.api.service.FotosDePerfil;
+import com.trainingapp.api.service.FotoPerfilService;
 import com.trainingapp.api.service.GamificacaoService;
 import com.trainingapp.api.domain.Temas;
 import com.trainingapp.api.config.OpenApiConfig;
@@ -42,10 +42,10 @@ public class PerfilController {
 	private final UsuarioAtual usuarioAtual;
 	private final UsuarioRepository repository;
 	private final FeedbackService feedback;
-	private final FotosDePerfil fotos;
+	private final FotoPerfilService fotos;
 	private final GamificacaoService gamificacao;
 
-	public PerfilController(UsuarioAtual usuarioAtual, UsuarioRepository repository, FeedbackService feedback, FotosDePerfil fotos,
+	public PerfilController(UsuarioAtual usuarioAtual, UsuarioRepository repository, FeedbackService feedback, FotoPerfilService fotos,
 			GamificacaoService gamificacao) {
 		this.usuarioAtual = usuarioAtual;
 		this.repository = repository;
@@ -82,7 +82,7 @@ public class PerfilController {
 		}
 		Usuario usuario = usuarioAtual.obter();
 		if (!Temas.liberado(request.tema(), gamificacao.nivel(usuario))) {
-			throw new RegraDeNegocioException("Tema ainda não liberado para o seu nível");
+			throw new RegraNegocioException("Tema ainda não liberado para o seu nível");
 		}
 		usuario.setTema(request.tema());
 		return PerfilResponse.de(repository.save(usuario), feedback.ativo());

@@ -43,7 +43,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			  and e.exercicio.id = :exercicioId and s.planoId = :planoId
 			order by s.iniciadaEm desc, e.ordem asc
 			""")
-	List<ExercicioSessao> ocorrenciasConcluidasNoPlano(@Param("usuarioId") UUID usuarioId,
+	List<ExercicioSessao> ocorrenciasConcluidasPlano(@Param("usuarioId") UUID usuarioId,
 			@Param("exercicioId") UUID exercicioId, @Param("planoId") UUID planoId, Pageable pageable);
 
 	@Query("""
@@ -78,41 +78,41 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			@Param("sessaoId") UUID sessaoId);
 
 	@Query("""
-			select new com.trainingapp.api.repository.TreinoDaConta(s.id, s.finalizadaEm, s.planoId, s.diaOrdem)
+			select new com.trainingapp.api.repository.TreinoConta(s.id, s.finalizadaEm, s.planoId, s.diaOrdem)
 			from Sessao s
 			where s.usuario.id = :usuarioId and (s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA or s.id = :atual)
 			""")
-	List<TreinoDaConta> treinosDaConta(@Param("usuarioId") UUID usuarioId, @Param("atual") UUID atual);
+	List<TreinoConta> treinosConta(@Param("usuarioId") UUID usuarioId, @Param("atual") UUID atual);
 
 	@Query("""
-			select new com.trainingapp.api.repository.ExercicioDoTreino(s.id, x.id, x.grupoMuscular, x.equipamento,
+			select new com.trainingapp.api.repository.ExercicioTreino(s.id, x.id, x.grupoMuscular, x.equipamento,
 					sum(r.carga * r.reps), max(r.carga), sum(r.reps), max(r.reps))
 			from SerieSessao r join r.exercicioSessao e join e.sessao s join e.exercicio x
 			where s.usuario.id = :usuarioId and (s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA or s.id = :atual)
 			  and r.concluida = true and r.reps >= 1
 			group by s.id, x.id, x.grupoMuscular, x.equipamento
 			""")
-	List<ExercicioDoTreino> exerciciosDaConta(@Param("usuarioId") UUID usuarioId, @Param("atual") UUID atual);
+	List<ExercicioTreino> exerciciosConta(@Param("usuarioId") UUID usuarioId, @Param("atual") UUID atual);
 
 	// Só a série normal: o drop-set conta uma.
 	@Query("""
-			select new com.trainingapp.api.repository.SeriesDoExercicio(x.id, x.nome, x.grupoMuscular, count(r), max(s.finalizadaEm))
+			select new com.trainingapp.api.repository.SeriesExercicio(x.id, x.nome, x.grupoMuscular, count(r), max(s.finalizadaEm))
 			from SerieSessao r join r.exercicioSessao e join e.sessao s join e.exercicio x
 			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
 			  and r.concluida = true and r.tipo = com.trainingapp.api.model.enums.TipoSerie.NORMAL
 			group by x.id, x.nome, x.grupoMuscular
 			""")
-	List<SeriesDoExercicio> seriesPorExercicio(@Param("usuarioId") UUID usuarioId);
+	List<SeriesExercicio> seriesPorExercicio(@Param("usuarioId") UUID usuarioId);
 
 	// Por treino, para o período da visão Corpo (filtrado em memória) e as cargas; só a série normal, como acima.
 	@Query("""
-			select new com.trainingapp.api.repository.SeriesDoTreino(x.id, x.equipamento, s.finalizadaEm, count(r), max(r.carga), max(r.reps))
+			select new com.trainingapp.api.repository.SeriesTreino(x.id, x.equipamento, s.finalizadaEm, count(r), max(r.carga), max(r.reps))
 			from SerieSessao r join r.exercicioSessao e join e.sessao s join e.exercicio x
 			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
 			  and r.concluida = true and r.tipo = com.trainingapp.api.model.enums.TipoSerie.NORMAL
 			group by s.id, s.finalizadaEm, x.id, x.equipamento
 			""")
-	List<SeriesDoTreino> seriesPorTreino(@Param("usuarioId") UUID usuarioId);
+	List<SeriesTreino> seriesPorTreino(@Param("usuarioId") UUID usuarioId);
 
 	@Query("""
 			select e.sessao.id, e.id, r.ordem, r.tipo, r.concluida
@@ -125,8 +125,8 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 	List<Object[]> seriesComDrop(@Param("usuarioId") UUID usuarioId);
 
 	@Query("select count(e) from ExercicioSessao e where e.id in :ids and e.sessao.id <> :sessaoId")
-	long contarExerciciosDeOutraSessao(@Param("ids") Collection<UUID> ids, @Param("sessaoId") UUID sessaoId);
+	long contarExerciciosOutraSessao(@Param("ids") Collection<UUID> ids, @Param("sessaoId") UUID sessaoId);
 
 	@Query("select count(s) from SerieSessao s where s.id in :ids and s.exercicioSessao.sessao.id <> :sessaoId")
-	long contarSeriesDeOutraSessao(@Param("ids") Collection<UUID> ids, @Param("sessaoId") UUID sessaoId);
+	long contarSeriesOutraSessao(@Param("ids") Collection<UUID> ids, @Param("sessaoId") UUID sessaoId);
 }

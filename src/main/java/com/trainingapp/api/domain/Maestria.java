@@ -2,8 +2,8 @@ package com.trainingapp.api.domain;
 
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.enums.GrupoMuscular;
-import com.trainingapp.api.repository.SeriesDoExercicio;
-import com.trainingapp.api.repository.SeriesDoTreino;
+import com.trainingapp.api.repository.SeriesExercicio;
+import com.trainingapp.api.repository.SeriesTreino;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
@@ -43,17 +43,17 @@ public final class Maestria {
 	}
 
 	@Schema(description = "Maestria de um exercício")
-	public record DoExercicio(
+	public record TotaisExercicio(
 			UUID exercicioId,
 			String nome,
 			GrupoMuscular grupo,
 			@Schema(description = "Grupos que ele também trabalha, do que mais trabalha ao que menos") List<Secundario> secundarios,
 			long series,
-			@Schema(description = "Séries e cargas no período pedido; nulo se não foi feito nele") NoPeriodo periodo) {
+			@Schema(description = "Séries e cargas no período pedido; nulo se não foi feito nele") TotaisPeriodo periodo) {
 	}
 
 	@Schema(name = "MaestriaNoPeriodo", description = "Um exercício no período: séries normais concluídas e cargas")
-	public record NoPeriodo(
+	public record TotaisPeriodo(
 			long series,
 			@Schema(description = "Maior carga do período; nulo no peso corporal") BigDecimal cargaMaxima,
 			@Schema(description = "Maior carga do último treino do período; nulo no peso corporal") BigDecimal ultimaCarga,
@@ -64,23 +64,23 @@ public final class Maestria {
 	}
 
 	/** Agrega os treinos de {@code de} a {@code ate} (dias inclusivos no fuso; nulo = sem limite) por exercício. */
-	public static Map<UUID, NoPeriodo> noPeriodo(List<SeriesDoTreino> treinos, LocalDate de, LocalDate ate, ZoneId fuso) {
-		Map<UUID, List<SeriesDoTreino>> porExercicio = new HashMap<>();
-		for (SeriesDoTreino t : treinos) {
+	public static Map<UUID, TotaisPeriodo> totaisPeriodo(List<SeriesTreino> treinos, LocalDate de, LocalDate ate, ZoneId fuso) {
+		Map<UUID, List<SeriesTreino>> porExercicio = new HashMap<>();
+		for (SeriesTreino t : treinos) {
 			LocalDate dia = t.finalizadaEm().atZone(fuso).toLocalDate();
 			if ((de == null || !dia.isBefore(de)) && (ate == null || !dia.isAfter(ate))) {
 				porExercicio.computeIfAbsent(t.exercicioId(), k -> new ArrayList<>()).add(t);
 			}
 		}
-		Map<UUID, NoPeriodo> resultado = new HashMap<>();
+		Map<UUID, TotaisPeriodo> resultado = new HashMap<>();
 		porExercicio.forEach((id, lista) -> {
-			SeriesDoTreino ultimo = lista.stream().max(Comparator.comparing(SeriesDoTreino::finalizadaEm)).orElseThrow();
+			SeriesTreino ultimo = lista.stream().max(Comparator.comparing(SeriesTreino::finalizadaEm)).orElseThrow();
 			boolean pesoCorporal = ultimo.equipamento() == Equipamento.PESO_CORPORAL;
-			BigDecimal cargaMaxima = lista.stream().map(SeriesDoTreino::maiorCarga).filter(Objects::nonNull)
+			BigDecimal cargaMaxima = lista.stream().map(SeriesTreino::maiorCarga).filter(Objects::nonNull)
 					.max(Comparator.naturalOrder()).orElse(null);
-			Integer repsMaximas = lista.stream().map(SeriesDoTreino::maisReps).filter(Objects::nonNull)
+			Integer repsMaximas = lista.stream().map(SeriesTreino::maisReps).filter(Objects::nonNull)
 					.max(Comparator.naturalOrder()).orElse(null);
-			resultado.put(id, new NoPeriodo(lista.stream().mapToLong(SeriesDoTreino::series).sum(),
+			resultado.put(id, new TotaisPeriodo(lista.stream().mapToLong(SeriesTreino::series).sum(),
 					pesoCorporal ? null : cargaMaxima, pesoCorporal ? null : ultimo.maiorCarga(), repsMaximas, ultimo.maisReps(),
 					ultimo.finalizadaEm().atZone(fuso).toLocalDate(), pesoCorporal));
 		});
@@ -88,11 +88,11 @@ public final class Maestria {
 	}
 
 	/** Os 18 grupos, na ordem do enum, mesmo os nunca treinados. {@code secundarios}: por id de exercício. */
-	public static List<Grupo> grupos(List<SeriesDoExercicio> exercicios, Map<UUID, List<Secundario>> secundarios, LocalDate hoje,
+	public static List<Grupo> grupos(List<SeriesExercicio> exercicios, Map<UUID, List<Secundario>> secundarios, LocalDate hoje,
 			ZoneId fuso) {
 		Map<GrupoMuscular, Double> series = new HashMap<>();
 		Map<GrupoMuscular, LocalDate> ultimo = new HashMap<>();
-		for (SeriesDoExercicio e : exercicios) {
+		for (SeriesExercicio e : exercicios) {
 			LocalDate dia = e.ultimoTreino().atZone(fuso).toLocalDate();
 			List<Secundario> partes = new ArrayList<>(List.of(new Secundario(e.grupo(), 1)));
 			partes.addAll(secundarios.getOrDefault(e.exercicioId(), List.of()));
@@ -111,10 +111,10 @@ public final class Maestria {
 	}
 
 	/** Só os exercícios com séries, do mais feito ao menos; as séries são do histórico todo. */
-	public static List<DoExercicio> exercicios(List<SeriesDoExercicio> exercicios, Map<UUID, List<Secundario>> secundarios,
-			Map<UUID, NoPeriodo> periodo) {
-		return exercicios.stream().sorted(Comparator.comparing(SeriesDoExercicio::series).reversed()).map(e -> {
-			return new DoExercicio(e.exercicioId(), e.nome(), e.grupo(), secundarios.getOrDefault(e.exercicioId(), List.of()),
+	public static List<TotaisExercicio> exercicios(List<SeriesExercicio> exercicios, Map<UUID, List<Secundario>> secundarios,
+			Map<UUID, TotaisPeriodo> periodo) {
+		return exercicios.stream().sorted(Comparator.comparing(SeriesExercicio::series).reversed()).map(e -> {
+			return new TotaisExercicio(e.exercicioId(), e.nome(), e.grupo(), secundarios.getOrDefault(e.exercicioId(), List.of()),
 					e.series(), periodo.get(e.exercicioId()));
 		}).toList();
 	}

@@ -56,7 +56,7 @@ public class Exercicio {
 	@Column(nullable = false)
 	private boolean disponivel = true;
 
-	/** Demanda física, 1 a 3 estrelas: define o XP base da série (Regras.xpBase). */
+	/** Demanda física, 1 a 3 estrelas: define o XP base da série (RegrasGamificacao.xpBase). */
 	@Column(nullable = false)
 	private int tier = 2;
 

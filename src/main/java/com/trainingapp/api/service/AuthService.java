@@ -1,17 +1,17 @@
 package com.trainingapp.api.service;
 
 import com.trainingapp.api.security.VerificadorGoogle;
-import com.trainingapp.api.security.LimiteDeTentativas;
+import com.trainingapp.api.security.LimiteTentativas;
 import com.trainingapp.api.security.Tokens;
 import com.trainingapp.api.security.UsuarioAtual;
-import com.trainingapp.api.domain.RegrasDeSenha;
+import com.trainingapp.api.domain.RegrasSenha;
 import com.trainingapp.api.config.AuthProperties;
-import com.trainingapp.api.exception.ErroDeAutenticacaoException;
-import com.trainingapp.api.exception.RegraDeNegocioException;
+import com.trainingapp.api.exception.ErroAutenticacaoException;
+import com.trainingapp.api.exception.RegraNegocioException;
 import com.trainingapp.api.dto.AcessoResponse;
 import com.trainingapp.api.dto.CadastroRequest;
 import com.trainingapp.api.dto.LoginRequest;
-import com.trainingapp.api.model.enums.FotoTipo;
+import com.trainingapp.api.model.enums.TipoFoto;
 import com.trainingapp.api.model.RefreshToken;
 import com.trainingapp.api.model.enums.TipoTokenEmail;
 import com.trainingapp.api.model.TokenEmail;
@@ -37,7 +37,7 @@ import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
 @Service
-@Transactional(noRollbackFor = ErroDeAutenticacaoException.class)
+@Transactional(noRollbackFor = ErroAutenticacaoException.class)
 public class AuthService {
 
 	public static final Duration REFRESH_VALIDADE = Duration.ofDays(365);
@@ -53,11 +53,11 @@ public class AuthService {
 	private final RefreshTokenRepository refreshTokens;
 	private final TokenEmailRepository tokensEmail;
 	private final TokenAcessoService tokenAcesso;
-	private final FilaDeEmail fila;
-	private final LimiteDeTentativas limite;
+	private final FilaEmailService fila;
+	private final LimiteTentativas limite;
 	private final VerificadorGoogle google;
 	private final UsuarioAtual usuarioAtual;
-	private final ExclusaoDeConta exclusao;
+	private final ExclusaoContaService exclusao;
 	private final PasswordEncoder encoder;
 	private final AuthProperties props;
 	private final Clock relogio;
@@ -65,8 +65,8 @@ public class AuthService {
 	private final String hashFalso;
 
 	public AuthService(UsuarioRepository usuarios, RefreshTokenRepository refreshTokens, TokenEmailRepository tokensEmail,
-			TokenAcessoService tokenAcesso, FilaDeEmail fila, LimiteDeTentativas limite, VerificadorGoogle google,
-			UsuarioAtual usuarioAtual, ExclusaoDeConta exclusao, PasswordEncoder encoder, AuthProperties props, Clock relogio,
+			TokenAcessoService tokenAcesso, FilaEmailService fila, LimiteTentativas limite, VerificadorGoogle google,
+			UsuarioAtual usuarioAtual, ExclusaoContaService exclusao, PasswordEncoder encoder, AuthProperties props, Clock relogio,
 			@Value("${trainingapp.web.url-base}") String urlBase) {
 		this.exclusao = exclusao;
 		this.usuarios = usuarios;
@@ -122,12 +122,12 @@ public class AuthService {
 		boolean temSenha = u != null && u.getSenhaHash() != null;
 		boolean confere = senhaConfere(r.senha(), temSenha ? u.getSenhaHash() : hashFalso) && temSenha;
 		if (!confere) {
-			throw new ErroDeAutenticacaoException(UNAUTHORIZED, "E-mail ou senha incorretos");
+			throw new ErroAutenticacaoException(UNAUTHORIZED, "E-mail ou senha incorretos");
 		}
 		limite.limpar(chave);
 		if (!u.isEmailVerificado()) {
-			throw new ErroDeAutenticacaoException(FORBIDDEN, "Confirme seu e-mail pelo link que enviamos.",
-					ErroDeAutenticacaoException.EMAIL_NAO_CONFIRMADO);
+			throw new ErroAutenticacaoException(FORBIDDEN, "Confirme seu e-mail pelo link que enviamos.",
+					ErroAutenticacaoException.EMAIL_NAO_CONFIRMADO);
 		}
 		exigirPermitido(u.getEmail());
 		return iniciarSessao(u);
@@ -140,7 +140,7 @@ public class AuthService {
 
 	private Login entrarComo(VerificadorGoogle.Identidade g) {
 		if (!g.emailVerificado()) {
-			throw new ErroDeAutenticacaoException(FORBIDDEN, "O e-mail desta conta Google não está verificado");
+			throw new ErroAutenticacaoException(FORBIDDEN, "O e-mail desta conta Google não está verificado");
 		}
 		String email = normalizar(g.email());
 		Usuario u = usuarios.findByGoogleSub(g.sub()).orElse(null);
@@ -157,7 +157,7 @@ public class AuthService {
 	// Senha de e-mail nunca confirmado foi definida por quem não provou ser o dono: é descartada.
 	private Usuario vincularGoogle(Usuario u, String sub) {
 		if (u.getGoogleSub() != null) {
-			throw new ErroDeAutenticacaoException(FORBIDDEN, "Este e-mail já está ligado a outra conta Google");
+			throw new ErroAutenticacaoException(FORBIDDEN, "Este e-mail já está ligado a outra conta Google");
 		}
 		if (!u.isEmailVerificado()) {
 			u.setSenhaHash(null);
@@ -165,7 +165,7 @@ public class AuthService {
 			tokensEmail.deleteByUsuarioIdAndTipo(u.getId(), TipoTokenEmail.CONFIRMACAO);
 		}
 		u.setGoogleSub(sub);
-		if (u.getFotoTipo() == FotoTipo.PADRAO) u.setFotoTipo(FotoTipo.GOOGLE);
+		if (u.getFotoTipo() == TipoFoto.PADRAO) u.setFotoTipo(TipoFoto.GOOGLE);
 		return u;
 	}
 
@@ -177,20 +177,20 @@ public class AuthService {
 		u.setEmail(email);
 		u.setGoogleSub(g.sub());
 		u.setEmailVerificado(true);
-		u.setFotoTipo(FotoTipo.GOOGLE);
+		u.setFotoTipo(TipoFoto.GOOGLE);
 		return usuarios.save(u);
 	}
 
 	public AcessoResponse renovar(String refresh) {
 		if (refresh == null || refresh.isBlank()) {
-			throw new ErroDeAutenticacaoException(UNAUTHORIZED, "Sessão expirada");
+			throw new ErroAutenticacaoException(UNAUTHORIZED, "Sessão expirada");
 		}
 		RefreshToken r = refreshTokens.findByTokenHash(Tokens.hash(refresh))
-				.orElseThrow(() -> new ErroDeAutenticacaoException(UNAUTHORIZED, "Sessão expirada"));
+				.orElseThrow(() -> new ErroAutenticacaoException(UNAUTHORIZED, "Sessão expirada"));
 		Instant agora = Instant.now(relogio);
 		if (r.getUltimoUsoEm().plus(REFRESH_VALIDADE).isBefore(agora)) {
 			refreshTokens.delete(r);
-			throw new ErroDeAutenticacaoException(UNAUTHORIZED, "Sessão expirada");
+			throw new ErroAutenticacaoException(UNAUTHORIZED, "Sessão expirada");
 		}
 		Usuario u = r.getUsuario();
 		exigirPermitido(u.getEmail());
@@ -232,10 +232,10 @@ public class AuthService {
 		String chave = "trocar:" + u.getId();
 		limite.tentar(chave);
 		if (u.getSenhaHash() == null) {
-			throw new RegraDeNegocioException("Esta conta ainda não tem senha. Use \"Esqueci a senha\" para criar uma.");
+			throw new RegraNegocioException("Esta conta ainda não tem senha. Use \"Esqueci a senha\" para criar uma.");
 		}
 		if (!senhaConfere(senhaAtual, u.getSenhaHash())) {
-			throw new RegraDeNegocioException("Senha atual incorreta");
+			throw new RegraNegocioException("Senha atual incorreta");
 		}
 		limite.limpar(chave);
 		validarSenha(novaSenha);
@@ -257,20 +257,20 @@ public class AuthService {
 		limite.tentar(chave);
 		if (senha != null && !senha.isBlank()) {
 			if (u.getSenhaHash() == null || !senhaConfere(senha, u.getSenhaHash())) {
-				throw new RegraDeNegocioException("Senha incorreta");
+				throw new RegraNegocioException("Senha incorreta");
 			}
 		}
 		else if (idToken != null && !idToken.isBlank()) {
 			VerificadorGoogle.Identidade g = google.verificarIdToken(idToken);
 			if (u.getGoogleSub() == null || !u.getGoogleSub().equals(g.sub())) {
-				throw new ErroDeAutenticacaoException(FORBIDDEN, "Esta não é a conta Google ligada à sua conta");
+				throw new ErroAutenticacaoException(FORBIDDEN, "Esta não é a conta Google ligada à sua conta");
 			}
 		}
 		else {
-			throw new RegraDeNegocioException("Confirme com a sua senha ou com a sua conta Google");
+			throw new RegraNegocioException("Confirme com a sua senha ou com a sua conta Google");
 		}
 		limite.limpar(chave);
-		exclusao.apagar(u);
+		exclusao.excluir(u);
 	}
 
 	private Login iniciarSessao(Usuario u) {
@@ -307,7 +307,7 @@ public class AuthService {
 	}
 
 	private Usuario consumir(String token, TipoTokenEmail tipo) {
-		ErroDeAutenticacaoException invalido = new ErroDeAutenticacaoException(BAD_REQUEST, "Link inválido ou expirado");
+		ErroAutenticacaoException invalido = new ErroAutenticacaoException(BAD_REQUEST, "Link inválido ou expirado");
 		TokenEmail t = tokensEmail.findByTokenHashAndTipo(Tokens.hash(token), tipo).orElseThrow(() -> invalido);
 		tokensEmail.delete(t);
 		if (t.getExpiraEm().isBefore(Instant.now(relogio))) {
@@ -318,19 +318,19 @@ public class AuthService {
 
 	private void exigirPermitido(String email) {
 		if (!props.permitido(email)) {
-			throw new ErroDeAutenticacaoException(HttpStatus.FORBIDDEN, "Acesso restrito: este e-mail não está autorizado a usar o app");
+			throw new ErroAutenticacaoException(HttpStatus.FORBIDDEN, "Acesso restrito: este e-mail não está autorizado a usar o app");
 		}
 	}
 
 	private void validarSenha(String senha) {
-		String problema = RegrasDeSenha.problema(senha);
+		String problema = RegrasSenha.problema(senha);
 		if (problema != null) {
-			throw new RegraDeNegocioException(problema);
+			throw new RegraNegocioException(problema);
 		}
 	}
 
 	private boolean senhaConfere(String senha, String hash) {
-		return senha.getBytes(StandardCharsets.UTF_8).length <= RegrasDeSenha.MAXIMO_BYTES && encoder.matches(senha, hash);
+		return senha.getBytes(StandardCharsets.UTF_8).length <= RegrasSenha.MAXIMO_BYTES && encoder.matches(senha, hash);
 	}
 
 	private static String normalizar(String email) {

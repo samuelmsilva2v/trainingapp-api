@@ -24,8 +24,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 				"Conflito com outra requisição simultânea; tente de novo");
 	}
 
-	@ExceptionHandler(ErroDeAutenticacaoException.class)
-	ProblemDetail autenticacao(ErroDeAutenticacaoException e) {
+	@ExceptionHandler(ErroAutenticacaoException.class)
+	ProblemDetail autenticacao(ErroAutenticacaoException e) {
 		ProblemDetail problema = ProblemDetail.forStatusAndDetail(e.status(), e.getMessage());
 		if (e.codigo() != null) {
 			problema.setProperty("codigo", e.codigo());
@@ -38,8 +38,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(e.atual());
 	}
 
-	@ExceptionHandler(RegraDeNegocioException.class)
-	ProblemDetail regraDeNegocio(RegraDeNegocioException e) {
+	@ExceptionHandler(RegraNegocioException.class)
+	ProblemDetail regraNegocio(RegraNegocioException e) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
 	}
 }

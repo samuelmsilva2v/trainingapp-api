@@ -1,6 +1,6 @@
 package com.trainingapp.api.security;
 
-import com.trainingapp.api.exception.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.ErroAutenticacaoException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
@@ -18,9 +18,9 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class LimiteDeTentativasTest {
+class LimiteTentativasTest {
 
-	final LimiteDeTentativas limite = new LimiteDeTentativas(Clock.fixed(Instant.parse("2026-10-12T12:00:00Z"), ZoneOffset.UTC));
+	final LimiteTentativas limite = new LimiteTentativas(Clock.fixed(Instant.parse("2026-10-12T12:00:00Z"), ZoneOffset.UTC));
 
 	@Test
 	void rajadaParalelaNaMesmaChavePassaNoMaximoOLimite() throws Exception {
@@ -35,7 +35,7 @@ class LimiteDeTentativasTest {
 					limite.tentar("login:maria@teste.com|1.2.3.4");
 					return true;
 				}
-				catch (ErroDeAutenticacaoException e) {
+				catch (ErroAutenticacaoException e) {
 					assertThat(e.status()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
 					return false;
 				}
@@ -50,7 +50,7 @@ class LimiteDeTentativasTest {
 		}
 		pool.shutdown();
 
-		assertThat(passaram).isEqualTo(LimiteDeTentativas.MAXIMO);
+		assertThat(passaram).isEqualTo(LimiteTentativas.MAXIMO);
 	}
 
 	@Test
@@ -59,13 +59,13 @@ class LimiteDeTentativasTest {
 		limite.tentar("k", 3);
 		limite.tentar("k", 3);
 
-		assertThatThrownBy(() -> limite.tentar("k", 3)).isInstanceOf(ErroDeAutenticacaoException.class);
+		assertThatThrownBy(() -> limite.tentar("k", 3)).isInstanceOf(ErroAutenticacaoException.class);
 		limite.tentar("outra-chave", 3);
 	}
 
 	@Test
 	void limparLiberaAChave() {
-		for (int i = 0; i < LimiteDeTentativas.MAXIMO; i++) {
+		for (int i = 0; i < LimiteTentativas.MAXIMO; i++) {
 			limite.tentar("k");
 		}
 		limite.limpar("k");

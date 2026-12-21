@@ -2,8 +2,8 @@ package com.trainingapp.api.domain;
 
 import com.trainingapp.api.model.enums.GrupoMuscular;
 import com.trainingapp.api.model.enums.Equipamento;
-import com.trainingapp.api.repository.SeriesDoExercicio;
-import com.trainingapp.api.repository.SeriesDoTreino;
+import com.trainingapp.api.repository.SeriesExercicio;
+import com.trainingapp.api.repository.SeriesTreino;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -20,13 +20,13 @@ class MaestriaTest {
 	private static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
 	private static final LocalDate HOJE = LocalDate.of(2026, 12, 3);
 
-	private static SeriesDoTreino treino(UUID id, Equipamento equipamento, LocalDate dia, long series, String carga, int reps) {
-		return new SeriesDoTreino(id, equipamento, dia.atTime(23, 30).atZone(FUSO).toInstant(), series,
+	private static SeriesTreino treino(UUID id, Equipamento equipamento, LocalDate dia, long series, String carga, int reps) {
+		return new SeriesTreino(id, equipamento, dia.atTime(23, 30).atZone(FUSO).toInstant(), series,
 				carga == null ? null : new BigDecimal(carga), reps);
 	}
 
-	private static SeriesDoExercicio feito(GrupoMuscular grupo, long series, LocalDate dia) {
-		return new SeriesDoExercicio(UUID.randomUUID(), "x", grupo, series, dia.atTime(23, 30).atZone(FUSO).toInstant());
+	private static SeriesExercicio feito(GrupoMuscular grupo, long series, LocalDate dia) {
+		return new SeriesExercicio(UUID.randomUUID(), "x", grupo, series, dia.atTime(23, 30).atZone(FUSO).toInstant());
 	}
 
 	@Test
@@ -45,8 +45,8 @@ class MaestriaTest {
 
 	@Test
 	void secundarioSomaSerieFracionadaESoZeraOsDiasComPesoMeio() {
-		SeriesDoExercicio supino = feito(GrupoMuscular.PEITO, 30, HOJE.minusDays(1));
-		SeriesDoExercicio rosca = feito(GrupoMuscular.BICEPS, 8, HOJE);
+		SeriesExercicio supino = feito(GrupoMuscular.PEITO, 30, HOJE.minusDays(1));
+		SeriesExercicio rosca = feito(GrupoMuscular.BICEPS, 8, HOJE);
 		Map<UUID, List<Maestria.Secundario>> secundarios = Map.of(
 				supino.exercicioId(), List.of(new Maestria.Secundario(GrupoMuscular.OMBROS, 0.5), new Maestria.Secundario(GrupoMuscular.TRICEPS, 0.5)),
 				rosca.exercicioId(), List.of(new Maestria.Secundario(GrupoMuscular.ANTEBRACO, 0.25)));
@@ -62,26 +62,26 @@ class MaestriaTest {
 
 	@Test
 	void exerciciosDoMaisFeitoAoMenos() {
-		List<Maestria.DoExercicio> lista = Maestria.exercicios(List.of(feito(GrupoMuscular.PEITO, 9, HOJE),
+		List<Maestria.TotaisExercicio> lista = Maestria.exercicios(List.of(feito(GrupoMuscular.PEITO, 9, HOJE),
 				feito(GrupoMuscular.PEITO, 400, HOJE), feito(GrupoMuscular.PEITO, 50, HOJE)), Map.of(), Map.of());
 
-		assertThat(lista).extracting(Maestria.DoExercicio::series).containsExactly(400L, 50L, 9L);
+		assertThat(lista).extracting(Maestria.TotaisExercicio::series).containsExactly(400L, 50L, 9L);
 	}
 
 	@Test
 	void periodoFiltraPorDiaNoFusoESomaSeriesECargas() {
 		UUID supino = UUID.randomUUID();
 		UUID barra = UUID.randomUUID();
-		List<SeriesDoTreino> treinos = List.of(treino(supino, Equipamento.BARRA, HOJE.minusDays(20), 4, "90", 5),
+		List<SeriesTreino> treinos = List.of(treino(supino, Equipamento.BARRA, HOJE.minusDays(20), 4, "90", 5),
 				treino(supino, Equipamento.BARRA, HOJE.minusDays(6), 3, "80", 8), treino(supino, Equipamento.BARRA, HOJE, 3, "75", 10),
 				treino(barra, Equipamento.PESO_CORPORAL, HOJE.minusDays(2), 2, null, 12));
 
-		Map<UUID, Maestria.NoPeriodo> semana = Maestria.noPeriodo(treinos, HOJE.minusDays(6), HOJE, FUSO);
+		Map<UUID, Maestria.TotaisPeriodo> semana = Maestria.totaisPeriodo(treinos, HOJE.minusDays(6), HOJE, FUSO);
 		assertThat(semana.get(supino)).isEqualTo(
-				new Maestria.NoPeriodo(6, new BigDecimal("80"), new BigDecimal("75"), 10, 10, HOJE, false));
-		assertThat(semana.get(barra)).isEqualTo(new Maestria.NoPeriodo(2, null, null, 12, 12, HOJE.minusDays(2), true));
+				new Maestria.TotaisPeriodo(6, new BigDecimal("80"), new BigDecimal("75"), 10, 10, HOJE, false));
+		assertThat(semana.get(barra)).isEqualTo(new Maestria.TotaisPeriodo(2, null, null, 12, 12, HOJE.minusDays(2), true));
 
-		assertThat(Maestria.noPeriodo(treinos, null, null, FUSO).get(supino).cargaMaxima()).isEqualByComparingTo("90");
-		assertThat(Maestria.noPeriodo(treinos, HOJE.minusDays(1), HOJE.minusDays(1), FUSO)).isEmpty();
+		assertThat(Maestria.totaisPeriodo(treinos, null, null, FUSO).get(supino).cargaMaxima()).isEqualByComparingTo("90");
+		assertThat(Maestria.totaisPeriodo(treinos, HOJE.minusDays(1), HOJE.minusDays(1), FUSO)).isEmpty();
 	}
 }

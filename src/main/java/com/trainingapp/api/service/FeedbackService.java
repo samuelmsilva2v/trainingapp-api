@@ -1,6 +1,6 @@
 package com.trainingapp.api.service;
 
-import com.trainingapp.api.exception.ErroDeAutenticacaoException;
+import com.trainingapp.api.exception.ErroAutenticacaoException;
 import com.trainingapp.api.exception.RecursoNaoEncontradoException;
 import com.trainingapp.api.dto.FeedbackRequest;
 import com.trainingapp.api.model.Feedback;
@@ -22,11 +22,11 @@ public class FeedbackService {
 	static final int RESUMO_NO_ASSUNTO = 60;
 
 	private final FeedbackRepository repository;
-	private final FilaDeEmail fila;
+	private final FilaEmailService fila;
 	private final Clock relogio;
 	private final String destino;
 
-	public FeedbackService(FeedbackRepository repository, FilaDeEmail fila, Clock relogio,
+	public FeedbackService(FeedbackRepository repository, FilaEmailService fila, Clock relogio,
 			@Value("${trainingapp.feedback.email:}") String destino) {
 		this.repository = repository;
 		this.fila = fila;
@@ -45,7 +45,7 @@ public class FeedbackService {
 		}
 		Instant inicioDoDia = LocalDate.now(relogio).atStartOfDay(relogio.getZone()).toInstant();
 		if (repository.countByUsuarioIdAndCriadoEmGreaterThanEqual(usuario.getId(), inicioDoDia) >= MAXIMO_POR_DIA) {
-			throw new ErroDeAutenticacaoException(HttpStatus.TOO_MANY_REQUESTS, "Limite de envios do dia atingido");
+			throw new ErroAutenticacaoException(HttpStatus.TOO_MANY_REQUESTS, "Limite de envios do dia atingido");
 		}
 		Feedback f = new Feedback();
 		f.setUsuario(usuario);

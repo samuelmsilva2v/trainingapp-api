@@ -3,7 +3,7 @@ package com.trainingapp.api.dto;
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.Exercicio;
 import com.trainingapp.api.model.enums.GrupoMuscular;
-import com.trainingapp.api.service.ImagensExercicio;
+import com.trainingapp.api.service.ImagemExercicioService;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.UUID;
@@ -23,8 +23,8 @@ public record ExercicioResponse(
 		@Schema(description = "Demanda física de 1 a 3 estrelas; define o XP base de cada série (6, 9 ou 12)", minimum = "1", maximum = "3")
 		int tier) {
 
-	public static ExercicioResponse de(Exercicio e, ImagensExercicio imagens) {
+	public static ExercicioResponse de(Exercicio e, ImagemExercicioService imagens) {
 		return new ExercicioResponse(e.getId(), e.getNome(), e.getGrupoMuscular(), SecundarioResponse.de(e.getSecundarios()), e.getEquipamento(),
-				e.getUsuario() != null, imagens.de(e), e.getTier());
+				e.getUsuario() != null, imagens.urls(e), e.getTier());
 	}
 }

@@ -5,14 +5,14 @@ import com.trainingapp.api.repository.EmailPendenteRepository;
 import com.trainingapp.api.repository.ExercicioRepository;
 import com.trainingapp.api.repository.FeedbackRepository;
 import com.trainingapp.api.repository.FotoPerfilRepository;
-import com.trainingapp.api.repository.PesoRegistroRepository;
+import com.trainingapp.api.repository.RegistroPesoRepository;
 import com.trainingapp.api.repository.PlanoCompartilhadoRepository;
 import com.trainingapp.api.repository.PlanoRepository;
 import com.trainingapp.api.repository.RefreshTokenRepository;
 import com.trainingapp.api.repository.SessaoRepository;
 import com.trainingapp.api.repository.TokenEmailRepository;
 import com.trainingapp.api.repository.UsuarioRepository;
-import com.trainingapp.api.repository.XpEventRepository;
+import com.trainingapp.api.repository.EventoXpRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,13 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
 @Service
-public class ExclusaoDeConta {
+public class ExclusaoContaService {
 
-	private final XpEventRepository xp;
+	private final EventoXpRepository xp;
 	private final SessaoRepository sessoes;
 	private final PlanoRepository planos;
 	private final ExercicioRepository exercicios;
-	private final PesoRegistroRepository pesos;
+	private final RegistroPesoRepository pesos;
 	private final RefreshTokenRepository refreshTokens;
 	private final TokenEmailRepository tokensEmail;
 	private final EmailPendenteRepository emails;
@@ -36,8 +36,8 @@ public class ExclusaoDeConta {
 	private final FotoPerfilRepository fotos;
 	private final PlanoCompartilhadoRepository compartilhados;
 
-	public ExclusaoDeConta(XpEventRepository xp, SessaoRepository sessoes, PlanoRepository planos, ExercicioRepository exercicios,
-			PesoRegistroRepository pesos, RefreshTokenRepository refreshTokens, TokenEmailRepository tokensEmail,
+	public ExclusaoContaService(EventoXpRepository xp, SessaoRepository sessoes, PlanoRepository planos, ExercicioRepository exercicios,
+			RegistroPesoRepository pesos, RefreshTokenRepository refreshTokens, TokenEmailRepository tokensEmail,
 			EmailPendenteRepository emails, FeedbackRepository feedbacks, UsuarioRepository usuarios, EntityManager em,
 			FotoPerfilRepository fotos, PlanoCompartilhadoRepository compartilhados) {
 		this.compartilhados = compartilhados;
@@ -56,7 +56,7 @@ public class ExclusaoDeConta {
 	}
 
 	@Transactional
-	public void apagar(Usuario usuario) {
+	public void excluir(Usuario usuario) {
 		UUID id = usuario.getId();
 		xp.deleteAll(xp.findByUsuarioId(id));
 		sessoes.deleteAll(sessoes.findByUsuarioId(id));

@@ -1,7 +1,7 @@
 package com.trainingapp.api.controller;
 
 import com.jayway.jsonpath.JsonPath;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
 class GamificacaoDesempenhoTest {
 
@@ -74,7 +74,7 @@ class GamificacaoDesempenhoTest {
 	}
 
 	private void semear(List<UUID> exercicios) {
-		UUID usuario = UUID.fromString(UsuarioDeTeste.ID);
+		UUID usuario = UUID.fromString(UsuarioTeste.ID);
 		Instant base = Instant.now().minus(TREINOS + 1, ChronoUnit.DAYS);
 		List<Object[]> sessoes = new ArrayList<>();
 		List<Object[]> exerciciosSessao = new ArrayList<>();

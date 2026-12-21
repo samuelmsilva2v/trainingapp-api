@@ -2,7 +2,7 @@ package com.trainingapp.api.service;
 
 import com.trainingapp.api.exception.RecursoNaoEncontradoException;
 import com.trainingapp.api.model.FotoPerfil;
-import com.trainingapp.api.model.enums.FotoTipo;
+import com.trainingapp.api.model.enums.TipoFoto;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.FotoPerfilRepository;
 import org.springframework.http.HttpStatus;
@@ -15,7 +15,7 @@ import java.time.Instant;
 
 @Service
 @Transactional
-public class FotosDePerfil {
+public class FotoPerfilService {
 
 	/** O mesmo teto que o Caddy põe em /api/* (`max_size 1MB`, 10^6 bytes); o app manda um JPEG bem menor. */
 	static final int TAMANHO_MAXIMO = 1_000_000;
@@ -23,7 +23,7 @@ public class FotosDePerfil {
 	private final FotoPerfilRepository fotos;
 	private final Clock relogio;
 
-	public FotosDePerfil(FotoPerfilRepository fotos, Clock relogio) {
+	public FotoPerfilService(FotoPerfilRepository fotos, Clock relogio) {
 		this.fotos = fotos;
 		this.relogio = relogio;
 	}
@@ -42,12 +42,12 @@ public class FotosDePerfil {
 		foto.setContentType(tipo);
 		foto.setAtualizadaEm(Instant.now(relogio));
 		fotos.save(foto);
-		usuario.setFotoTipo(FotoTipo.PROPRIA);
+		usuario.setFotoTipo(TipoFoto.PROPRIA);
 	}
 
 	public void remover(Usuario usuario) {
 		fotos.deleteById(usuario.getId());
-		usuario.setFotoTipo(FotoTipo.PADRAO);
+		usuario.setFotoTipo(TipoFoto.PADRAO);
 	}
 
 	@Transactional(readOnly = true)

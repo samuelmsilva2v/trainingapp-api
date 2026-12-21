@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Transactional
-public class CompartilhamentoDePlano {
+public class CompartilhamentoService {
 
 	/** O que fica guardado em {@code plano_compartilhado.dados}. {@code exercicioId} só vem em exercício do catálogo. */
 	record Dados(String nome, Objetivo objetivo, List<Dia> dias) {
@@ -53,14 +53,14 @@ public class CompartilhamentoDePlano {
 	private final ExercicioService exercicioService;
 	private final ExercicioRepository exercicios;
 	private final UsuarioAtual usuarioAtual;
-	private final ImagensExercicio imagens;
+	private final ImagemExercicioService imagens;
 	private final JsonMapper json;
 	private final Clock relogio;
 	private final String urlBase;
 
-	public CompartilhamentoDePlano(PlanoCompartilhadoRepository compartilhados, PlanoService planos,
+	public CompartilhamentoService(PlanoCompartilhadoRepository compartilhados, PlanoService planos,
 			ExercicioService exercicioService, ExercicioRepository exercicios, UsuarioAtual usuarioAtual,
-			ImagensExercicio imagens, JsonMapper json, Clock relogio, @Value("${trainingapp.web.url-base}") String urlBase) {
+			ImagemExercicioService imagens, JsonMapper json, Clock relogio, @Value("${trainingapp.web.url-base}") String urlBase) {
 		this.compartilhados = compartilhados;
 		this.planos = planos;
 		this.exercicioService = exercicioService;
@@ -98,7 +98,7 @@ public class CompartilhamentoDePlano {
 	public PlanoCompartilhadoResponse previa(String token) {
 		PlanoCompartilhado compartilhado = buscar(token);
 		Dados dados = ler(compartilhado);
-		Map<UUID, Exercicio> catalogo = porId(idsDoCatalogo(dados));
+		Map<UUID, Exercicio> catalogo = porId(idsCatalogo(dados));
 		// Só o primeiro nome: o link pode chegar a qualquer pessoa, e o nome completo nem sai do servidor.
 		String nome = compartilhado.getUsuario().getNome();
 		String primeiroNome = nome == null || nome.isBlank() ? null : nome.trim().split("\\s+")[0];
@@ -108,7 +108,7 @@ public class CompartilhamentoDePlano {
 						.map(d -> new PlanoCompartilhadoResponse.DiaResponse(d.nome(), d.exercicios().stream()
 								.map(i -> new PlanoCompartilhadoResponse.ItemResponse(i.nome(), i.grupoMuscular(), i.equipamento(),
 										i.exercicioId() != null && catalogo.containsKey(i.exercicioId())
-												? imagens.de(catalogo.get(i.exercicioId())) : List.of(),
+												? imagens.urls(catalogo.get(i.exercicioId())) : List.of(),
 										i.series(), i.repsMin(), i.repsMax(), i.descansoSegundos(), i.drops()))
 								.toList()))
 						.toList());
@@ -120,7 +120,7 @@ public class CompartilhamentoDePlano {
 	 */
 	public PlanoResponse salvar(String token, boolean ativar) {
 		Dados dados = ler(buscar(token));
-		Map<UUID, Exercicio> catalogo = porId(idsDoCatalogo(dados));
+		Map<UUID, Exercicio> catalogo = porId(idsCatalogo(dados));
 		Map<String, UUID> proprios = new HashMap<>();
 		exercicios.findByUsuarioId(usuarioAtual.obter().getId())
 				.forEach(e -> proprios.putIfAbsent(chave(e.getNome()), e.getId()));
@@ -151,7 +151,7 @@ public class CompartilhamentoDePlano {
 		return exercicios.findAllById(ids).stream().collect(Collectors.toMap(Exercicio::getId, Function.identity()));
 	}
 
-	private static List<UUID> idsDoCatalogo(Dados dados) {
+	private static List<UUID> idsCatalogo(Dados dados) {
 		return dados.dias().stream().flatMap(d -> d.exercicios().stream()).map(Dados.Item::exercicioId)
 				.filter(Objects::nonNull).distinct().toList();
 	}

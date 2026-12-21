@@ -5,7 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
 class PerfilApiTest {
 
@@ -77,7 +77,7 @@ class PerfilApiTest {
 	}
 
 	@Autowired
-	com.trainingapp.api.repository.XpEventRepository eventos;
+	com.trainingapp.api.repository.EventoXpRepository eventos;
 
 	@Autowired
 	com.trainingapp.api.repository.UsuarioRepository usuarios;
@@ -107,8 +107,8 @@ class PerfilApiTest {
 				.andExpect(status().isUnprocessableContent());
 
 		// Nível 5 = 100 × 5^1,5 ≈ 1.118 XP.
-		com.trainingapp.api.model.XpEvent e = new com.trainingapp.api.model.XpEvent();
-		e.setUsuario(usuarios.getReferenceById(java.util.UUID.fromString(UsuarioDeTeste.ID)));
+		com.trainingapp.api.model.EventoXp e = new com.trainingapp.api.model.EventoXp();
+		e.setUsuario(usuarios.getReferenceById(java.util.UUID.fromString(UsuarioTeste.ID)));
 		e.setSessaoId(java.util.UUID.randomUUID());
 		e.setTipo(com.trainingapp.api.model.enums.TipoXp.SERIES);
 		e.setPontos(1200);

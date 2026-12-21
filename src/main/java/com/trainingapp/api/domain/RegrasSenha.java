@@ -2,13 +2,13 @@ package com.trainingapp.api.domain;
 
 import java.nio.charset.StandardCharsets;
 
-public final class RegrasDeSenha {
+public final class RegrasSenha {
 
 	static final int MINIMO = 8;
 	public static final int MAXIMO_BYTES = 72;
 	public static final String MENSAGEM = "A senha precisa ter 8 ou mais caracteres, com letra maiúscula, letra minúscula, número e símbolo";
 
-	private RegrasDeSenha() {
+	private RegrasSenha() {
 	}
 
 	public static String problema(String senha) {

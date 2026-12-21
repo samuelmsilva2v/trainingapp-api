@@ -1,6 +1,6 @@
 package com.trainingapp.api.controller;
 
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import com.trainingapp.api.model.enums.CategoriaFeedback;
 import com.trainingapp.api.model.EmailPendente;
 import com.trainingapp.api.model.Feedback;
@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
 class FeedbackApiTest {
 
@@ -52,9 +52,9 @@ class FeedbackApiTest {
 
 		EmailPendente email = emails.findAll().getFirst();
 		assertThat(email.getDestinatario()).isEqualTo("suporte@teste.com");
-		assertThat(email.getResponderPara()).isEqualTo(UsuarioDeTeste.EMAIL);
+		assertThat(email.getResponderPara()).isEqualTo(UsuarioTeste.EMAIL);
 		assertThat(email.getAssunto()).isEqualTo("[Bug] Ao concluir o treino a tela ficou branca e o resumo nao apar…");
-		assertThat(email.getCorpo()).contains("Nome: Atleta", "E-mail da conta: " + UsuarioDeTeste.EMAIL, MENSAGEM,
+		assertThat(email.getCorpo()).contains("Nome: Atleta", "E-mail da conta: " + UsuarioTeste.EMAIL, MENSAGEM,
 				"Plataforma: android", "Versão do app: 0.3.0", "Tela: /treino", "User agent: Mozilla/5.0 (Linux; Android 14)");
 	}
 

@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
 class PlanoApiTest {
 
@@ -131,7 +131,7 @@ class PlanoApiTest {
 
 	@Test
 	void planoAlemDoLimiteRetorna422() throws Exception {
-		var usuario = usuarios.findById(UUID.fromString(UsuarioDeTeste.ID)).orElseThrow();
+		var usuario = usuarios.findById(UUID.fromString(UsuarioTeste.ID)).orElseThrow();
 		planos.saveAll(IntStream.range(0, PlanoService.LIMITE_POR_USUARIO).mapToObj(i -> {
 			Plano p = new Plano();
 			p.setUsuario(usuario);

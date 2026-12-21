@@ -115,7 +115,7 @@ public final class Desafios {
 				if (feitos > 0) {
 					GrupoMuscular grupo = e.getExercicio().getGrupoMuscular();
 					pernas |= PERNAS.contains(grupo);
-					String macro = HistoricoDeTreinos.macrogrupo(grupo);
+					String macro = HistoricoTreinos.macrogrupo(grupo);
 					if (macro != null) {
 						macros.add(macro);
 					}
@@ -142,8 +142,8 @@ public final class Desafios {
 	 * um saco embaralhado (todos saem antes de repetir), sem repetir o da semana anterior nem a família de outro da mesma semana.
 	 * Nada é gravado: a semana é refeita simulando desde a EPOCA (algumas centenas de passos).
 	 */
-	public static List<Desafio> daSemana(UUID usuario, LocalDate dia) {
-		long alvo = Math.max(0, ChronoUnit.WEEKS.between(EPOCA, inicioDaSemana(dia)));
+	public static List<Desafio> sortear(UUID usuario, LocalDate dia) {
+		long alvo = Math.max(0, ChronoUnit.WEEKS.between(EPOCA, primeiroDiaSemana(dia)));
 		long semente = usuario.getMostSignificantBits() ^ usuario.getLeastSignificantBits();
 		List<List<Desafio>> sacos = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
 		int[] ciclos = new int[3];
@@ -176,23 +176,23 @@ public final class Desafios {
 		return anterior;
 	}
 
-	public static LocalDate inicioDaSemana(LocalDate dia) {
+	public static LocalDate primeiroDiaSemana(LocalDate dia) {
 		return dia.with(DayOfWeek.MONDAY);
 	}
 
-	public static LocalDate fimDaSemana(LocalDate dia) {
+	public static LocalDate ultimoDiaSemana(LocalDate dia) {
 		return dia.with(DayOfWeek.SUNDAY);
 	}
 
-	public static boolean naSemana(LocalDate data, LocalDate dia) {
-		return !data.isBefore(inicioDaSemana(dia)) && !data.isAfter(fimDaSemana(dia));
+	public static boolean pertenceSemana(LocalDate data, LocalDate dia) {
+		return !data.isBefore(primeiroDiaSemana(dia)) && !data.isAfter(ultimoDiaSemana(dia));
 	}
 
 	public static String codigo(Desafio d, LocalDate dia) {
 		return "%s:%d-W%02d".formatted(d.codigo(), dia.get(IsoFields.WEEK_BASED_YEAR), dia.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR));
 	}
 
-	public static Desafio deCodigo(String codigoDoEvento) {
+	public static Desafio porCodigo(String codigoDoEvento) {
 		String base = codigoDoEvento.split(":")[0];
 		return TODOS.stream().filter(d -> d.codigo().equals(base)).findFirst().orElse(null);
 	}
@@ -200,10 +200,10 @@ public final class Desafios {
 	public static int progresso(Desafio d, Semana s, LocalDate dia) {
 		Collection<Treino> t = s.treinos();
 		int valor = switch (d.medida()) {
-			case TREINOS -> (int) s.dias().stream().filter(x -> naSemana(x, dia)).count();
-			case DIAS_SEGUIDOS -> maiorSequenciaNaSemana(s.dias(), dia);
+			case TREINOS -> (int) s.dias().stream().filter(x -> pertenceSemana(x, dia)).count();
+			case DIAS_SEGUIDOS -> maiorSequenciaSemana(s.dias(), dia);
 			case FIM_DE_SEMANA -> (int) s.dias().stream()
-					.filter(x -> naSemana(x, dia) && (x.getDayOfWeek() == DayOfWeek.SATURDAY || x.getDayOfWeek() == DayOfWeek.SUNDAY)).count();
+					.filter(x -> pertenceSemana(x, dia) && (x.getDayOfWeek() == DayOfWeek.SATURDAY || x.getDayOfWeek() == DayOfWeek.SUNDAY)).count();
 			case RECORDES -> s.recordes();
 			case TREINOS_COM_PROGRESSO -> s.treinosComProgresso();
 			case EXERCICIOS_NOVOS -> s.exerciciosNovos();
@@ -220,10 +220,10 @@ public final class Desafios {
 		return Math.max(0, Math.min(valor, d.meta()));
 	}
 
-	private static int maiorSequenciaNaSemana(Set<LocalDate> diasDeTreino, LocalDate dia) {
+	private static int maiorSequenciaSemana(Set<LocalDate> diasDeTreino, LocalDate dia) {
 		int melhor = 0;
 		int corrente = 0;
-		for (LocalDate d = inicioDaSemana(dia); !d.isAfter(fimDaSemana(dia)); d = d.plusDays(1)) {
+		for (LocalDate d = primeiroDiaSemana(dia); !d.isAfter(ultimoDiaSemana(dia)); d = d.plusDays(1)) {
 			corrente = diasDeTreino.contains(d) ? corrente + 1 : 0;
 			melhor = Math.max(melhor, corrente);
 		}

@@ -5,7 +5,7 @@ import com.trainingapp.api.model.enums.EstadoSessao;
 import com.trainingapp.api.model.enums.GrupoMuscular;
 import com.trainingapp.api.model.Sessao;
 import com.trainingapp.api.service.GamificacaoService;
-import com.trainingapp.api.service.ImagensExercicio;
+import com.trainingapp.api.service.ImagemExercicioService;
 import com.trainingapp.api.model.enums.TipoSerie;
 import com.trainingapp.api.domain.Blocos;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -95,12 +95,12 @@ public record SessaoResponse(
 	}
 
 	public static SessaoResponse de(Sessao s, GamificacaoService.Ganho ganho, java.util.Map<UUID, Blocos.Xp> xp,
-			ImagensExercicio imagens) {
+			ImagemExercicioService imagens) {
 		return new SessaoResponse(s.getId(), s.getPlanoId(), s.getPlanoNome(), s.getDiaNome(), s.getDiaOrdem(),
 				s.getEstado(), s.getIniciadaEm(), s.getFinalizadaEm(), s.getAtualizadoEm(),
 				s.getExercicios().stream()
 						.map(e -> new ExercicioResponse(e.getId(), e.getExercicio().getId(), e.getNome(),
-								e.getExercicio().getGrupoMuscular(), SecundarioResponse.de(e.getExercicio().getSecundarios()), e.getExercicio().getEquipamento(), e.getExercicio().getTier(), imagens.de(e.getExercicio()), e.getOrdem(),
+								e.getExercicio().getGrupoMuscular(), SecundarioResponse.de(e.getExercicio().getSecundarios()), e.getExercicio().getEquipamento(), e.getExercicio().getTier(), imagens.urls(e.getExercicio()), e.getOrdem(),
 								e.getMetaSeries(), e.getMetaRepsMin(), e.getMetaRepsMax(), e.getMetaCarga(),
 								e.getMetaDescansoSegundos(), e.getMetaDrops(), e.getPosicaoPlano(),
 								e.getSeries().stream()

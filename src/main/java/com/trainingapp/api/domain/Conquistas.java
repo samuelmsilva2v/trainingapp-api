@@ -18,10 +18,10 @@ public final class Conquistas {
 	private record Faixa(String codigo, String nome, String descricao, int meta) {
 	}
 
-	public static final Map<String, String> NOMES = avaliar(new Totais(0, 0, 0, 0, 0, 1, false, false), HistoricoDeTreinos.Totais.ZERO).stream()
+	public static final Map<String, String> NOMES = avaliar(new Totais(0, 0, 0, 0, 0, 1, false, false), HistoricoTreinos.Totais.ZERO).stream()
 			.collect(Collectors.toMap(ConquistaResponse::codigo, ConquistaResponse::nome));
 
-	public static List<ConquistaResponse> avaliar(Totais t, HistoricoDeTreinos.Totais h) {
+	public static List<ConquistaResponse> avaliar(Totais t, HistoricoTreinos.Totais h) {
 		List<ConquistaResponse> lista = new ArrayList<>();
 		familia(lista, "Constância", t.treinos(),
 				new Faixa("PRIMEIRO_TREINO", "Primeiro treino", "Conclua seu primeiro treino.", 1),

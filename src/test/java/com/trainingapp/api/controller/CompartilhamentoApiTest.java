@@ -1,7 +1,7 @@
 package com.trainingapp.api.controller;
 
 import com.jayway.jsonpath.JsonPath;
-import com.trainingapp.api.UsuarioDeTeste;
+import com.trainingapp.api.UsuarioTeste;
 import com.trainingapp.api.model.enums.Equipamento;
 import com.trainingapp.api.model.Exercicio;
 import com.trainingapp.api.model.enums.GrupoMuscular;
@@ -35,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@WithMockUser(username = UsuarioDeTeste.ID)
+@WithMockUser(username = UsuarioTeste.ID)
 @Transactional
 class CompartilhamentoApiTest {
 
@@ -78,7 +78,7 @@ class CompartilhamentoApiTest {
 
 	@Test
 	void previaMostraSoOPrimeiroNomeEDizSeQuemAbriuEhODono() throws Exception {
-		Usuario dono = usuarios.findById(UUID.fromString(UsuarioDeTeste.ID)).orElseThrow();
+		Usuario dono = usuarios.findById(UUID.fromString(UsuarioTeste.ID)).orElseThrow();
 		dono.setNome("  Lucas Almeida Souza ");
 		usuarios.save(dono);
 		String token = compartilhar();
