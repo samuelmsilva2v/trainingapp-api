@@ -74,7 +74,7 @@ public class CatalogoImportador {
 	private static void atualizarSecundarios(Exercicio exercicio, List<Secundario> novos) {
 		List<GrupoSecundario> atuais = exercicio.getSecundarios();
 		boolean iguais = atuais.size() == novos.size() && IntStream.range(0, novos.size())
-				.allMatch(i -> atuais.get(i).getGrupo() == novos.get(i).grupo() && atuais.get(i).getPeso().compareTo(novos.get(i).peso()) == 0);
+				.allMatch(i -> atuais.get(i).getGrupo() == novos.get(i).grupo() && atuais.get(i).getFator().compareTo(novos.get(i).peso()) == 0);
 		if (!iguais) {
 			atuais.clear();
 			novos.forEach(s -> atuais.add(new GrupoSecundario(s.grupo(), s.peso().setScale(2))));

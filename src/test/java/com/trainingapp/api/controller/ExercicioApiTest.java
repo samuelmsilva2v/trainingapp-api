@@ -107,7 +107,7 @@ class ExercicioApiTest {
 						"""))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.secundarios[0].grupo").value("TRICEPS"))
-				.andExpect(jsonPath("$.secundarios[0].peso").value(0.5))
+				.andExpect(jsonPath("$.secundarios[0].fator").value(0.5))
 				.andExpect(jsonPath("$.secundarios[1].grupo").value("OMBROS"));
 
 		mvc.perform(post("/api/exercicios").contentType(MediaType.APPLICATION_JSON)

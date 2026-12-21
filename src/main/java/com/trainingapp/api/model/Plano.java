@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "plano")
+@Table(name = "PLANO")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -46,11 +46,11 @@ public class Plano {
 	@Column(length = 30)
 	private Objetivo objetivo;
 
-	@Column(nullable = false)
+	@Column(name = "IN_ATIVO", nullable = false)
 	private boolean ativo;
 
 	@Column(nullable = false, columnDefinition = "integer default 0 not null")
-	private int proximoDia;
+	private int posicaoProximoDia;
 
 	@OneToMany(mappedBy = "plano", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("ordem")
@@ -61,14 +61,14 @@ public class Plano {
 	private Instant criadoEm;
 
 	public int indiceProximoDia() {
-		return dias.isEmpty() ? 0 : proximoDia % dias.size();
+		return dias.isEmpty() ? 0 : posicaoProximoDia % dias.size();
 	}
 
 	public void irPara(int diaOrdem) {
-		proximoDia = diaOrdem;
+		posicaoProximoDia = diaOrdem;
 	}
 
 	public void avancarApos(int diaOrdem) {
-		proximoDia = dias.isEmpty() ? 0 : (diaOrdem + 1) % dias.size();
+		posicaoProximoDia = dias.isEmpty() ? 0 : (diaOrdem + 1) % dias.size();
 	}
 }

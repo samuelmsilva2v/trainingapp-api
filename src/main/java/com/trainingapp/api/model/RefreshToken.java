@@ -17,7 +17,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "refresh_token")
+@Table(name = "REFRESH_TOKEN")
 @Getter
 @Setter
 @NoArgsConstructor

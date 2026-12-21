@@ -70,7 +70,7 @@ public class GamificacaoService {
 		if (eventos.existsBySessaoId(sessao.getId())) {
 			return;
 		}
-		eventos.saveAllAndFlush(calcularEventos(sessao, sessao.getFinalizadaEm()));
+		eventos.saveAllAndFlush(calcularEventos(sessao, sessao.getFinalizadoEm()));
 	}
 
 	@Transactional(readOnly = true)
@@ -115,13 +115,13 @@ public class GamificacaoService {
 		}
 		Instant agora = relogio.instant();
 		List<Desafios.Treino> resumidos = treinos.stream()
-				.map(s -> Desafios.Treino.de(s, s.getFinalizadaEm() == null ? agora : s.getFinalizadaEm())).toList();
+				.map(s -> Desafios.Treino.de(s, s.getFinalizadoEm() == null ? agora : s.getFinalizadoEm())).toList();
 
 		// Exercício novo: a primeira vez dele (em qualquer treino concluído) cai nesta semana, num treino válido dela.
 		UUID idAtual = atual == null ? SEM_TREINO_ATUAL : atual.getId();
 		java.util.Map<UUID, LocalDate> diaDoTreino = new java.util.HashMap<>();
 		sessoes.treinosConta(usuarioId, idAtual)
-				.forEach(t -> diaDoTreino.put(t.id(), t.finalizadaEm() == null ? dia : diaTreino(t.finalizadaEm())));
+				.forEach(t -> diaDoTreino.put(t.id(), t.finalizadoEm() == null ? dia : diaTreino(t.finalizadoEm())));
 		java.util.Map<UUID, LocalDate> primeiraVez = new java.util.HashMap<>();
 		Set<UUID> daSemana = new HashSet<>();
 		for (var e : sessoes.exerciciosConta(usuarioId, idAtual)) {
@@ -223,7 +223,7 @@ public class GamificacaoService {
 	public java.util.Map<UUID, Blocos.Xp> xpExercicios(Sessao sessao) {
 		java.util.Map<UUID, List<SerieSessao>> anteriores = new java.util.HashMap<>();
 		return Blocos.xpSessao(sessao.getExercicios(), e -> anteriores.computeIfAbsent(e.getExercicio().getId(),
-				id -> sessoes.ocorrenciasAntes(sessao.getUsuario().getId(), id, sessao.getIniciadaEm(),
+				id -> sessoes.ocorrenciasAntes(sessao.getUsuario().getId(), id, sessao.getIniciadoEm(),
 						org.springframework.data.domain.PageRequest.of(0, 1))
 						.stream().findFirst().map(ExercicioSessao::getSeries).orElse(List.of())));
 	}
@@ -267,14 +267,14 @@ public class GamificacaoService {
 	private void promoverOutroTreinoDia(Usuario usuario, LocalDate dia, UUID apagada) {
 		Instant de = dia.atStartOfDay(relogio.getZone()).toInstant();
 		Instant ate = dia.plusDays(1).atStartOfDay(relogio.getZone()).toInstant().minusNanos(1);
-		for (Sessao outra : sessoes.findByUsuarioIdAndEstadoAndFinalizadaEmBetweenOrderByFinalizadaEmAsc(usuario.getId(),
+		for (Sessao outra : sessoes.findByUsuarioIdAndEstadoAndFinalizadoEmBetweenOrderByFinalizadoEmAsc(usuario.getId(),
 				com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA, de, ate)) {
 			boolean jaRendeu = eventos.findBySessaoIdIn(List.of(outra.getId())).stream()
 					.anyMatch(e -> e.getTipo() == TipoXp.SERIES);
 			if (outra.getId().equals(apagada) || jaRendeu) {
 				continue;
 			}
-			List<EventoXp> novos = eventosTreino(outra, outra.getFinalizadaEm());
+			List<EventoXp> novos = eventosTreino(outra, outra.getFinalizadoEm());
 			if (!novos.isEmpty()) {
 				eventos.saveAllAndFlush(novos);
 				return;
@@ -336,7 +336,7 @@ public class GamificacaoService {
 		List<SeriesExercicio> feitos = sessoes.seriesPorExercicio(usuarioId);
 		Map<UUID, List<Maestria.Secundario>> secundarios = exercicios.findAllById(feitos.stream().map(SeriesExercicio::exercicioId).toList())
 				.stream().collect(Collectors.toMap(Exercicio::getId, e -> e.getSecundarios().stream()
-						.map(s -> new Maestria.Secundario(s.getGrupo(), s.getPeso().doubleValue())).toList()));
+						.map(s -> new Maestria.Secundario(s.getGrupo(), s.getFator().doubleValue())).toList()));
 		return new MaestriaResponse(Maestria.grupos(feitos, secundarios, LocalDate.now(relogio), relogio.getZone()),
 				Maestria.exercicios(feitos, secundarios, Maestria.totaisPeriodo(sessoes.seriesPorTreino(usuarioId), de, ate, relogio.getZone())));
 	}
@@ -381,7 +381,7 @@ public class GamificacaoService {
 		Set<UUID> validos = HistoricoTreinos.validos(todos.stream().filter(e -> e.getTipo() == TipoXp.SERIES)
 				.collect(Collectors.groupingBy(EventoXp::getSessaoId, Collectors.summingInt(EventoXp::getPontos))));
 		java.util.NavigableMap<LocalDate, java.math.BigDecimal> pesoAte = new java.util.TreeMap<>();
-		pesos.findByUsuarioIdOrderByDataAsc(usuarioId).forEach(p -> pesoAte.put(p.getData(), p.getKg()));
+		pesos.findByUsuarioIdOrderByDataAsc(usuarioId).forEach(p -> pesoAte.put(p.getData(), p.getPesoKg()));
 		java.util.Map<UUID, Integer> diasPorPlano = new java.util.HashMap<>();
 		planos.diasPorPlano(usuarioId).forEach(l -> diasPorPlano.put((UUID) l[0], ((Number) l[1]).intValue()));
 		return HistoricoTreinos.totais(treinos, validos, sessoes.exerciciosConta(usuarioId, idAtual),

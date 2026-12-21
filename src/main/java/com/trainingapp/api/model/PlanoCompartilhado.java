@@ -16,7 +16,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "plano_compartilhado")
+@Table(name = "PLANO_COMPARTILHADO")
 @Getter
 @Setter
 @NoArgsConstructor

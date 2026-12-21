@@ -22,17 +22,17 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 
 	Optional<Sessao> findFirstByUsuarioIdAndEstado(UUID usuarioId, EstadoSessao estado);
 
-	List<Sessao> findByUsuarioIdAndEstadoAndFinalizadaEmBetweenOrderByFinalizadaEmAsc(UUID usuarioId, EstadoSessao estado,
+	List<Sessao> findByUsuarioIdAndEstadoAndFinalizadoEmBetweenOrderByFinalizadoEmAsc(UUID usuarioId, EstadoSessao estado,
 			java.time.Instant de, java.time.Instant ate);
 
-	List<Sessao> findByUsuarioIdAndEstadoInOrderByIniciadaEmDesc(UUID usuarioId, Collection<EstadoSessao> estados,
+	List<Sessao> findByUsuarioIdAndEstadoInOrderByIniciadoEmDesc(UUID usuarioId, Collection<EstadoSessao> estados,
 			Pageable pageable);
 
 	@Query("""
 			select e from ExercicioSessao e join fetch e.sessao s
 			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
 			  and e.exercicio.id = :exercicioId
-			order by s.iniciadaEm desc, e.ordem asc
+			order by s.iniciadoEm desc, e.ordem asc
 			""")
 	List<ExercicioSessao> ocorrenciasConcluidas(@Param("usuarioId") UUID usuarioId,
 			@Param("exercicioId") UUID exercicioId, Pageable pageable);
@@ -41,7 +41,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			select e from ExercicioSessao e join fetch e.sessao s
 			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
 			  and e.exercicio.id = :exercicioId and s.planoId = :planoId
-			order by s.iniciadaEm desc, e.ordem asc
+			order by s.iniciadoEm desc, e.ordem asc
 			""")
 	List<ExercicioSessao> ocorrenciasConcluidasPlano(@Param("usuarioId") UUID usuarioId,
 			@Param("exercicioId") UUID exercicioId, @Param("planoId") UUID planoId, Pageable pageable);
@@ -49,8 +49,8 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 	@Query("""
 			select e from ExercicioSessao e join fetch e.sessao s
 			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
-			  and e.exercicio.id = :exercicioId and s.iniciadaEm < :antes
-			order by s.iniciadaEm desc, e.ordem asc
+			  and e.exercicio.id = :exercicioId and s.iniciadoEm < :antes
+			order by s.iniciadoEm desc, e.ordem asc
 			""")
 	List<ExercicioSessao> ocorrenciasAntes(@Param("usuarioId") UUID usuarioId, @Param("exercicioId") UUID exercicioId,
 			@Param("antes") java.time.Instant antes, Pageable pageable);
@@ -78,7 +78,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 			@Param("sessaoId") UUID sessaoId);
 
 	@Query("""
-			select new com.trainingapp.api.repository.TreinoConta(s.id, s.finalizadaEm, s.planoId, s.diaOrdem)
+			select new com.trainingapp.api.repository.TreinoConta(s.id, s.finalizadoEm, s.planoId, s.diaOrdem)
 			from Sessao s
 			where s.usuario.id = :usuarioId and (s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA or s.id = :atual)
 			""")
@@ -96,7 +96,7 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 
 	// Só a série normal: o drop-set conta uma.
 	@Query("""
-			select new com.trainingapp.api.repository.SeriesExercicio(x.id, x.nome, x.grupoMuscular, count(r), max(s.finalizadaEm))
+			select new com.trainingapp.api.repository.SeriesExercicio(x.id, x.nome, x.grupoMuscular, count(r), max(s.finalizadoEm))
 			from SerieSessao r join r.exercicioSessao e join e.sessao s join e.exercicio x
 			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
 			  and r.concluida = true and r.tipo = com.trainingapp.api.model.enums.TipoSerie.NORMAL
@@ -106,11 +106,11 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 
 	// Por treino, para o período da visão Corpo (filtrado em memória) e as cargas; só a série normal, como acima.
 	@Query("""
-			select new com.trainingapp.api.repository.SeriesTreino(x.id, x.equipamento, s.finalizadaEm, count(r), max(r.carga), max(r.reps))
+			select new com.trainingapp.api.repository.SeriesTreino(x.id, x.equipamento, s.finalizadoEm, count(r), max(r.carga), max(r.reps))
 			from SerieSessao r join r.exercicioSessao e join e.sessao s join e.exercicio x
 			where s.usuario.id = :usuarioId and s.estado = com.trainingapp.api.model.enums.EstadoSessao.CONCLUIDA
 			  and r.concluida = true and r.tipo = com.trainingapp.api.model.enums.TipoSerie.NORMAL
-			group by s.id, s.finalizadaEm, x.id, x.equipamento
+			group by s.id, s.finalizadoEm, x.id, x.equipamento
 			""")
 	List<SeriesTreino> seriesPorTreino(@Param("usuarioId") UUID usuarioId);
 

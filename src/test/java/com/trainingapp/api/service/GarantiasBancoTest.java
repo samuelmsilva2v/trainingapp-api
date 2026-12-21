@@ -73,7 +73,7 @@ class GarantiasBancoTest {
 		s.setDiaNome("A");
 		s.setEstado(EstadoSessao.EM_ANDAMENTO);
 		s.setAndamentoUsuarioId(usuario.getId());
-		s.setIniciadaEm(Instant.now());
+		s.setIniciadoEm(Instant.now());
 		s.setAtualizadoEm(Instant.now());
 		return s;
 	}

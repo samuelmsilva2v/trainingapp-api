@@ -110,7 +110,7 @@ public class SessaoService {
 
 	@Transactional(readOnly = true)
 	public List<SessaoResumoResponse> historico(int pagina, int tamanho) {
-		List<Sessao> sessoesDaPagina = sessoes.findByUsuarioIdAndEstadoInOrderByIniciadaEmDesc(usuarioAtual.obter().getId(),
+		List<Sessao> sessoesDaPagina = sessoes.findByUsuarioIdAndEstadoInOrderByIniciadoEmDesc(usuarioAtual.obter().getId(),
 				EnumSet.of(EstadoSessao.CONCLUIDA, EstadoSessao.ABANDONADA), PageRequest.of(pagina, tamanho));
 		Map<UUID, GamificacaoService.Ganho> ganhos = gamificacao.ganhos(sessoesDaPagina.stream().map(Sessao::getId).toList());
 		return sessoesDaPagina.stream()
@@ -173,8 +173,8 @@ public class SessaoService {
 		}
 
 		// O início só vale o da criação: muda-lo furaria a janela do retroativo.
-		Instant iniciadaEm = existente != null ? existente.getIniciadaEm() : request.iniciadaEm();
-		validar(request, iniciadaEm, existente == null);
+		Instant iniciadoEm = existente != null ? existente.getIniciadoEm() : request.iniciadoEm();
+		validar(request, iniciadoEm, existente == null);
 		validarIdsLivres(id, request);
 		validarUnicaEmAndamento(id, request, usuario);
 
@@ -187,8 +187,8 @@ public class SessaoService {
 		sessao.setDiaOrdem(request.diaOrdem());
 		sessao.setEstado(request.estado());
 		sessao.setAndamentoUsuarioId(request.estado() == EstadoSessao.EM_ANDAMENTO ? usuario.getId() : null);
-		sessao.setIniciadaEm(iniciadaEm);
-		sessao.setFinalizadaEm(request.finalizadaEm());
+		sessao.setIniciadoEm(iniciadoEm);
+		sessao.setFinalizadoEm(request.finalizadoEm());
 		sessao.setAtualizadoEm(request.atualizadoEm());
 		reconciliar(sessao, request, usuario);
 
@@ -245,28 +245,28 @@ public class SessaoService {
 		return sessao;
 	}
 
-	private void validar(SessaoRequest request, Instant iniciadaEm, boolean criacao) {
+	private void validar(SessaoRequest request, Instant iniciadoEm, boolean criacao) {
 		boolean encerrada = request.estado() != EstadoSessao.EM_ANDAMENTO;
-		if (encerrada && request.finalizadaEm() == null) {
-			throw new RegraNegocioException("finalizadaEm é obrigatório em sessão concluída ou abandonada");
+		if (encerrada && request.finalizadoEm() == null) {
+			throw new RegraNegocioException("finalizadoEm é obrigatório em sessão concluída ou abandonada");
 		}
-		if (!encerrada && request.finalizadaEm() != null) {
-			throw new RegraNegocioException("finalizadaEm só vale para sessão concluída ou abandonada");
+		if (!encerrada && request.finalizadoEm() != null) {
+			throw new RegraNegocioException("finalizadoEm só vale para sessão concluída ou abandonada");
 		}
-		if (request.finalizadaEm() != null && request.finalizadaEm().isBefore(iniciadaEm)) {
-			throw new RegraNegocioException("finalizadaEm não pode ser anterior a iniciadaEm");
+		if (request.finalizadoEm() != null && request.finalizadoEm().isBefore(iniciadoEm)) {
+			throw new RegraNegocioException("finalizadoEm não pode ser anterior a iniciadoEm");
 		}
 		Instant agora = Instant.now(relogio);
-		if (iniciadaEm.isAfter(agora.plus(TOLERANCIA_RELOGIO))) {
+		if (iniciadoEm.isAfter(agora.plus(TOLERANCIA_RELOGIO))) {
 			throw new RegraNegocioException("O início do treino não pode estar no futuro. Confira a data e a hora do aparelho.");
 		}
 		if (request.atualizadoEm().isAfter(agora.plus(TOLERANCIA_RELOGIO))) {
 			throw new RegraNegocioException("A hora do aparelho está adiantada. Confira a data e a hora do aparelho.");
 		}
-		if (request.finalizadaEm() != null && request.finalizadaEm().isAfter(agora.plus(TOLERANCIA_RELOGIO))) {
+		if (request.finalizadoEm() != null && request.finalizadoEm().isAfter(agora.plus(TOLERANCIA_RELOGIO))) {
 			throw new RegraNegocioException("O fim do treino não pode estar no futuro. Confira a data e a hora do aparelho.");
 		}
-		if (criacao && iniciadaEm.isBefore(agora.minus(JANELA_INICIO))) {
+		if (criacao && iniciadoEm.isBefore(agora.minus(JANELA_INICIO))) {
 			throw new RegraNegocioException("Não é possível registrar um treino de mais de 24 horas atrás");
 		}
 		Set<UUID> ids = new HashSet<>();

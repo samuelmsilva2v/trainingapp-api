@@ -17,8 +17,8 @@ public record SessaoResumoResponse(
 		String planoNome,
 		String diaNome,
 		EstadoSessao estado,
-		Instant iniciadaEm,
-		Instant finalizadaEm,
+		Instant iniciadoEm,
+		Instant finalizadoEm,
 		@Schema(description = "Quantidade de exercícios")
 		int exercicios,
 		@Schema(description = "Séries concluídas; um drop-set conta como uma série")
@@ -57,8 +57,8 @@ public record SessaoResumoResponse(
 				}
 			}
 		}
-		return new SessaoResumoResponse(s.getId(), s.getPlanoNome(), s.getDiaNome(), s.getEstado(), s.getIniciadaEm(),
-				s.getFinalizadaEm(), s.getExercicios().size(), series, volume, repsPesoCorporal, ganho.xp(), ganho.xpStreak(), ganho.xpConquistas(), ganho.xpDesafios(),
+		return new SessaoResumoResponse(s.getId(), s.getPlanoNome(), s.getDiaNome(), s.getEstado(), s.getIniciadoEm(),
+				s.getFinalizadoEm(), s.getExercicios().size(), series, volume, repsPesoCorporal, ganho.xp(), ganho.xpStreak(), ganho.xpConquistas(), ganho.xpDesafios(),
 				ganho.recordes().size());
 	}
 }

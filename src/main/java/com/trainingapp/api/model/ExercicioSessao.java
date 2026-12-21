@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "exercicio_sessao")
+@Table(name = "EXERCICIO_SESSAO")
 @Getter
 @Setter
 @NoArgsConstructor

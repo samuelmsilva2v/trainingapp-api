@@ -13,7 +13,7 @@ public record GamificacaoResponse(
 		@Schema(description = "Título do nível")
 		String titulo,
 		@Schema(description = "XP total em que o nível atual começa")
-		long xpInicioDoNivel,
+		long xpInicioNivel,
 		@Schema(description = "XP total em que o próximo nível começa")
 		long xpProximoNivel,
 		@Schema(description = "Dias de treino seguidos, com tolerância a folgas")

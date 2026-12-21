@@ -23,5 +23,5 @@ public class GrupoSecundario {
 	private GrupoMuscular grupo;
 
 	@Column(nullable = false, precision = 3, scale = 2)
-	private BigDecimal peso;
+	private BigDecimal fator;
 }

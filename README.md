@@ -50,7 +50,7 @@ Pré-requisitos: JDK 21 e Docker (para o banco via `compose.yaml`).
 
 O `spring-boot-docker-compose` sobe automaticamente os serviços do `compose.yaml` ao iniciar a aplicação: o PostgreSQL e o **Mailpit**, uma caixa de entrada falsa em http://localhost:8025 onde caem os e-mails de dev (confirmar cadastro, redefinir senha).
 
-O schema é criado pelo Flyway e o Hibernate só confere (`ddl-auto=validate`). Um banco criado pelo Hibernate numa versão anterior não serve: recrie-o (`docker compose down` nesta pasta apaga o container e os dados de dev).
+O schema é criado pelo Flyway e o Hibernate só confere (`ddl-auto=validate`). Um banco anterior ao reset de 2027 (17 migrações antigas) não serve: recrie-o (`docker compose down -v` nesta pasta apaga o container e os dados de dev).
 
 Quem pode entrar e o Google ficam num arquivo local, fora do git, `dev.local.properties` (nesta pasta):
 

@@ -216,12 +216,12 @@ class ExclusaoContaApiTest {
 		String series = String.join(",", serie(), serie(), serie());
 		String corpo = """
 				{"planoId":"%s","planoNome":"ABC","diaNome":"Treino A","diaOrdem":0,"estado":"CONCLUIDA",
-				 "iniciadaEm":"%s","finalizadaEm":"%s","atualizadoEm":"%s",
+				 "iniciadoEm":"%s","finalizadoEm":"%s","atualizadoEm":"%s",
 				 "exercicios":[{"id":"%s","exercicioId":"%s","metaSeries":3,"metaRepsMin":8,"metaRepsMax":12,
 				   "metaCarga":60,"metaDescansoSegundos":90,"series":[%s]}]}
 				""".formatted(plano, inicio, inicio.plusSeconds(60), inicio, UUID.randomUUID(), exercicio, series);
 		comToken(s, MockMvcRequestBuilders.put("/api/sessoes/" + sessao), corpo).andExpect(status().isOk());
-		comToken(s, MockMvcRequestBuilders.put("/api/peso/" + java.time.LocalDate.now()), "{\"kg\":70}").andExpect(status().isOk());
+		comToken(s, MockMvcRequestBuilders.put("/api/peso/" + java.time.LocalDate.now()), "{\"pesoKg\":70}").andExpect(status().isOk());
 		mvc.perform(MockMvcRequestBuilders.put("/api/perfil/foto").header(HttpHeaders.AUTHORIZATION, "Bearer " + s.acesso())
 				.contentType(MediaType.IMAGE_JPEG).content(new byte[] { (byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2 }))
 				.andExpect(status().isOk());

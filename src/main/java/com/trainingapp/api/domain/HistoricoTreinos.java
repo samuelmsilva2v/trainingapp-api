@@ -55,8 +55,8 @@ public final class HistoricoTreinos {
 			NavigableMap<LocalDate, BigDecimal> pesoAte, Map<UUID, Integer> diasPorPlano, ZoneId fuso) {
 		Map<UUID, LocalDate> diaDoTreino = new HashMap<>();
 		for (TreinoConta t : treinos) {
-			if (t.finalizadaEm() != null) {
-				diaDoTreino.put(t.id(), t.finalizadaEm().atZone(fuso).toLocalDate());
+			if (t.finalizadoEm() != null) {
+				diaDoTreino.put(t.id(), t.finalizadoEm().atZone(fuso).toLocalDate());
 			}
 		}
 		List<ExercicioTreino> validosEx = exercicios.stream().filter(e -> validos.contains(e.sessaoId())).toList();
@@ -95,10 +95,10 @@ public final class HistoricoTreinos {
 		boolean coruja = false;
 		boolean anoNovo = false;
 		for (TreinoConta t : treinos) {
-			if (t.finalizadaEm() == null) {
+			if (t.finalizadoEm() == null) {
 				continue;
 			}
-			ZonedDateTime fim = t.finalizadaEm().atZone(fuso);
+			ZonedDateTime fim = t.finalizadoEm().atZone(fuso);
 			madrugador |= fim.toLocalTime().isBefore(LocalTime.of(6, 0));
 			coruja |= fim.toLocalTime().isAfter(LocalTime.of(22, 0));
 			anoNovo |= fim.getMonthValue() == 1 && fim.getDayOfMonth() == 1;
@@ -108,7 +108,7 @@ public final class HistoricoTreinos {
 				volumePorTreino.values().stream().anyMatch(v -> v.compareTo(TREINO_PESADO_KG) >= 0),
 				distintos.size(),
 				macrogruposPorSemana.values().stream().anyMatch(s -> s.size() >= MACROGRUPOS),
-				rotacaoCompleta(treinos.stream().filter(t -> validos.contains(t.id()) && t.finalizadaEm() != null).toList(), diasPorPlano),
+				rotacaoCompleta(treinos.stream().filter(t -> validos.contains(t.id()) && t.finalizadoEm() != null).toList(), diasPorPlano),
 				clube100,
 				(int) blocosComDrop.stream().filter(validos::contains).count(),
 				madrugador, coruja, anoNovo, maisForte, repsPesoCorporal, serieLonga);
@@ -117,7 +117,7 @@ public final class HistoricoTreinos {
 	static boolean rotacaoCompleta(List<TreinoConta> validos, Map<UUID, Integer> diasPorPlano) {
 		UUID plano = null;
 		int esperado = 0;
-		for (TreinoConta t : validos.stream().sorted(Comparator.comparing(TreinoConta::finalizadaEm)).toList()) {
+		for (TreinoConta t : validos.stream().sorted(Comparator.comparing(TreinoConta::finalizadoEm)).toList()) {
 			Integer dias = t.planoId() == null ? null : diasPorPlano.get(t.planoId());
 			if (dias == null || dias < 2) {
 				plano = null;

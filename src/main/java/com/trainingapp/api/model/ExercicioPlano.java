@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
-@Table(name = "exercicio_plano")
+@Table(name = "EXERCICIO_PLANO")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,7 +27,7 @@ public class ExercicioPlano {
 	private UUID id;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	private DiaTreino dia;
+	private DiaTreino diaTreino;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	private Exercicio exercicio;

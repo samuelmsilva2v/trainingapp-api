@@ -40,14 +40,14 @@ public class FotoPerfilService {
 		foto.setUsuarioId(usuario.getId());
 		foto.setBytes(bytes);
 		foto.setContentType(tipo);
-		foto.setAtualizadaEm(Instant.now(relogio));
+		foto.setAtualizadoEm(Instant.now(relogio));
 		fotos.save(foto);
-		usuario.setFotoTipo(TipoFoto.PROPRIA);
+		usuario.setTipoFoto(TipoFoto.PROPRIA);
 	}
 
 	public void remover(Usuario usuario) {
 		fotos.deleteById(usuario.getId());
-		usuario.setFotoTipo(TipoFoto.PADRAO);
+		usuario.setTipoFoto(TipoFoto.PADRAO);
 	}
 
 	@Transactional(readOnly = true)

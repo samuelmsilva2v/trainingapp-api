@@ -19,7 +19,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "token_email")
+@Table(name = "TOKEN_EMAIL")
 @Getter
 @Setter
 @NoArgsConstructor

@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "dia_treino")
+@Table(name = "DIA_TREINO")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -39,7 +39,7 @@ public class DiaTreino {
 	@Column(nullable = false)
 	private int ordem;
 
-	@OneToMany(mappedBy = "dia", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OneToMany(mappedBy = "diaTreino", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("ordem")
 	private List<ExercicioPlano> exercicios = new ArrayList<>();
 }

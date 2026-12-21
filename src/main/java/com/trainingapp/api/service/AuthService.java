@@ -165,7 +165,7 @@ public class AuthService {
 			tokensEmail.deleteByUsuarioIdAndTipo(u.getId(), TipoTokenEmail.CONFIRMACAO);
 		}
 		u.setGoogleSub(sub);
-		if (u.getFotoTipo() == TipoFoto.PADRAO) u.setFotoTipo(TipoFoto.GOOGLE);
+		if (u.getTipoFoto() == TipoFoto.PADRAO) u.setTipoFoto(TipoFoto.GOOGLE);
 		return u;
 	}
 
@@ -177,7 +177,7 @@ public class AuthService {
 		u.setEmail(email);
 		u.setGoogleSub(g.sub());
 		u.setEmailVerificado(true);
-		u.setFotoTipo(TipoFoto.GOOGLE);
+		u.setTipoFoto(TipoFoto.GOOGLE);
 		return usuarios.save(u);
 	}
 

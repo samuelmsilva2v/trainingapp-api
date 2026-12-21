@@ -111,7 +111,7 @@ public class PlanoService {
 							"As repetições mínimas não podem passar das máximas (dia '" + dia.getNome() + "', exercício " + (i + 1) + ")");
 				}
 				ExercicioPlano item = new ExercicioPlano();
-				item.setDia(dia);
+				item.setDiaTreino(dia);
 				item.setExercicio(disponiveis.get(itemReq.exercicioId()));
 				item.setOrdem(i);
 				item.setSeries(itemReq.series());

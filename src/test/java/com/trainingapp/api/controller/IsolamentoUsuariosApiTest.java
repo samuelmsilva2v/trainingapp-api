@@ -109,13 +109,13 @@ class IsolamentoUsuariosApiTest {
 	@Test
 	void outroUsuarioNaoVeNemApagaAsPesagensDoAtleta() throws Exception {
 		String hoje = java.time.LocalDate.now().toString();
-		mvc.perform(put("/api/peso/" + hoje).contentType(MediaType.APPLICATION_JSON).content("{\"kg\":80}")).andExpect(status().isOk());
+		mvc.perform(put("/api/peso/" + hoje).contentType(MediaType.APPLICATION_JSON).content("{\"pesoKg\":80}")).andExpect(status().isOk());
 
 		mvc.perform(get("/api/peso").with(outro)).andExpect(jsonPath("$.length()").value(0));
 		mvc.perform(delete("/api/peso/" + hoje).with(outro)).andExpect(status().isNoContent());
-		mvc.perform(put("/api/peso/" + hoje).with(outro).contentType(MediaType.APPLICATION_JSON).content("{\"kg\":90}")).andExpect(status().isOk());
+		mvc.perform(put("/api/peso/" + hoje).with(outro).contentType(MediaType.APPLICATION_JSON).content("{\"pesoKg\":90}")).andExpect(status().isOk());
 
-		mvc.perform(get("/api/peso")).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].kg").value(80));
+		mvc.perform(get("/api/peso")).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].pesoKg").value(80));
 	}
 
 	private String criarExercicio(RequestPostProcessor quem) throws Exception {
@@ -136,7 +136,7 @@ class IsolamentoUsuariosApiTest {
 		Instant agora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
 		return """
 				{"planoNome":"ABC","diaNome":"Treino A","diaOrdem":0,"estado":"EM_ANDAMENTO",
-				 "iniciadaEm":"%s","finalizadaEm":null,"atualizadoEm":"%s",
+				 "iniciadoEm":"%s","finalizadoEm":null,"atualizadoEm":"%s",
 				 "exercicios":[{"id":"%s","exercicioId":"%s","metaSeries":3,"metaRepsMin":8,"metaRepsMax":12,
 				   "series":[{"id":"%s","reps":10,"carga":60,"concluida":true}]}]}
 				""".formatted(agora, agora, exSessao, exercicioId, serie);

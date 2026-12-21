@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
-@Table(name = "serie_sessao")
+@Table(name = "SERIE_SESSAO")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -36,7 +36,7 @@ public class SerieSessao {
 	@Column(precision = 6, scale = 2)
 	private BigDecimal carga;
 
-	@Column(nullable = false)
+	@Column(name = "IN_CONCLUIDA", nullable = false)
 	private boolean concluida;
 
 	@Enumerated(EnumType.STRING)

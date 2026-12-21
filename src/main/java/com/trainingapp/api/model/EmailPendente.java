@@ -15,7 +15,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "email_pendente")
+@Table(name = "EMAIL_PENDENTE")
 @Getter
 @Setter
 @NoArgsConstructor

@@ -18,7 +18,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
-@Table(name = "peso_registro", uniqueConstraints = @UniqueConstraint(columnNames = { "usuario_id", "data" }))
+@Table(name = "REGISTRO_PESO", uniqueConstraints = @UniqueConstraint(columnNames = { "USUARIO_ID", "DATA" }))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -35,5 +35,5 @@ public class RegistroPeso {
 	private LocalDate data;
 
 	@Column(nullable = false, precision = 5, scale = 2)
-	private BigDecimal kg;
+	private BigDecimal pesoKg;
 }

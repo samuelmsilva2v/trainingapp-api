@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "sessao", uniqueConstraints = @UniqueConstraint(columnNames = "andamento_usuario_id"))
+@Table(name = "SESSAO", uniqueConstraints = @UniqueConstraint(columnNames = "ANDAMENTO_USUARIO_ID"))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -51,13 +51,13 @@ public class Sessao {
 	private EstadoSessao estado;
 
 	// Preenchido só EM_ANDAMENTO: a chave única garante uma sessão em andamento por usuário.
-	@Column(name = "andamento_usuario_id")
+	@Column(name = "ANDAMENTO_USUARIO_ID")
 	private UUID andamentoUsuarioId;
 
 	@Column(nullable = false)
-	private Instant iniciadaEm;
+	private Instant iniciadoEm;
 
-	private Instant finalizadaEm;
+	private Instant finalizadoEm;
 
 	@Column(nullable = false)
 	private Instant atualizadoEm;

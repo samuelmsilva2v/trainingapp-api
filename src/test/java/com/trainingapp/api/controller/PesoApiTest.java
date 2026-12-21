@@ -34,16 +34,16 @@ class PesoApiTest {
 
 	@Test
 	void registrarDeNovoNoMesmoDiaSubstituiEListaEmOrdemDeData() throws Exception {
-		registrar(hoje, "80.5").andExpect(status().isOk()).andExpect(jsonPath("$.kg").value(80.5));
+		registrar(hoje, "80.5").andExpect(status().isOk()).andExpect(jsonPath("$.pesoKg").value(80.5));
 		registrar(hoje, "79.95").andExpect(status().isOk());
 		registrar(hoje.minusDays(10), "82").andExpect(status().isOk());
 
 		mvc.perform(get("/api/peso"))
 				.andExpect(jsonPath("$.length()").value(2))
 				.andExpect(jsonPath("$[0].data").value(hoje.minusDays(10).toString()))
-				.andExpect(jsonPath("$[0].kg").value(82))
+				.andExpect(jsonPath("$[0].pesoKg").value(82))
 				.andExpect(jsonPath("$[1].data").value(hoje.toString()))
-				.andExpect(jsonPath("$[1].kg").value(79.95));
+				.andExpect(jsonPath("$[1].pesoKg").value(79.95));
 	}
 
 	@Test
@@ -75,6 +75,6 @@ class PesoApiTest {
 	}
 
 	private ResultActions registrar(LocalDate data, String kg) throws Exception {
-		return mvc.perform(put("/api/peso/" + data).contentType(MediaType.APPLICATION_JSON).content("{\"kg\":" + kg + "}"));
+		return mvc.perform(put("/api/peso/" + data).contentType(MediaType.APPLICATION_JSON).content("{\"pesoKg\":" + kg + "}"));
 	}
 }

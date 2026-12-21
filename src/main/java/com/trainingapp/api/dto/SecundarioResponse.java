@@ -10,9 +10,9 @@ import java.util.List;
 public record SecundarioResponse(
 		GrupoMuscular grupo,
 		@Schema(description = "0.5 = ajuda muito; 0.25 = ajuda pouco", example = "0.5")
-		double peso) {
+		double fator) {
 
 	public static List<SecundarioResponse> de(List<GrupoSecundario> secundarios) {
-		return secundarios.stream().map(s -> new SecundarioResponse(s.getGrupo(), s.getPeso().doubleValue())).toList();
+		return secundarios.stream().map(s -> new SecundarioResponse(s.getGrupo(), s.getFator().doubleValue())).toList();
 	}
 }

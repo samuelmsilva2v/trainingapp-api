@@ -133,12 +133,12 @@ class PerfilApiTest {
 
 	@Test
 	void comecaSemFotoEnviaBuscaERemove() throws Exception {
-		mvc.perform(get("/api/perfil")).andExpect(jsonPath("$.fotoTipo").value("PADRAO"));
+		mvc.perform(get("/api/perfil")).andExpect(jsonPath("$.tipoFoto").value("PADRAO"));
 		mvc.perform(get("/api/perfil/foto")).andExpect(status().isNotFound());
 
 		mvc.perform(put("/api/perfil/foto").contentType(MediaType.IMAGE_JPEG).content(JPEG))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.fotoTipo").value("PROPRIA"));
+				.andExpect(jsonPath("$.tipoFoto").value("PROPRIA"));
 		mvc.perform(get("/api/perfil/foto"))
 				.andExpect(status().isOk())
 				.andExpect(content().contentType(MediaType.IMAGE_JPEG))
@@ -146,7 +146,7 @@ class PerfilApiTest {
 
 		mvc.perform(delete("/api/perfil/foto"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.fotoTipo").value("PADRAO"));
+				.andExpect(jsonPath("$.tipoFoto").value("PADRAO"));
 		mvc.perform(get("/api/perfil/foto")).andExpect(status().isNotFound());
 	}
 

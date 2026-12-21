@@ -26,9 +26,9 @@ public record SessaoResponse(
 		@Schema(description = "Posição do dia na rotação, a partir de 0")
 		int diaOrdem,
 		EstadoSessao estado,
-		Instant iniciadaEm,
+		Instant iniciadoEm,
 		@Schema(description = "Fim do treino; nulo em andamento")
-		Instant finalizadaEm,
+		Instant finalizadoEm,
 		@Schema(description = "Momento da versão salva, usado para recusar escritas mais antigas")
 		Instant atualizadoEm,
 		List<ExercicioResponse> exercicios,
@@ -97,7 +97,7 @@ public record SessaoResponse(
 	public static SessaoResponse de(Sessao s, GamificacaoService.Ganho ganho, java.util.Map<UUID, Blocos.Xp> xp,
 			ImagemExercicioService imagens) {
 		return new SessaoResponse(s.getId(), s.getPlanoId(), s.getPlanoNome(), s.getDiaNome(), s.getDiaOrdem(),
-				s.getEstado(), s.getIniciadaEm(), s.getFinalizadaEm(), s.getAtualizadoEm(),
+				s.getEstado(), s.getIniciadoEm(), s.getFinalizadoEm(), s.getAtualizadoEm(),
 				s.getExercicios().stream()
 						.map(e -> new ExercicioResponse(e.getId(), e.getExercicio().getId(), e.getNome(),
 								e.getExercicio().getGrupoMuscular(), SecundarioResponse.de(e.getExercicio().getSecundarios()), e.getExercicio().getEquipamento(), e.getExercicio().getTier(), imagens.urls(e.getExercicio()), e.getOrdem(),

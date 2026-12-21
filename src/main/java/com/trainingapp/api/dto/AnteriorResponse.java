@@ -13,7 +13,7 @@ public record AnteriorResponse(UUID exercicioId,
 		@Schema(description = "Sessão de onde vieram as séries")
 		UUID sessaoId,
 		@Schema(description = "Início dessa sessão")
-		Instant iniciadaEm,
+		Instant iniciadoEm,
 		@Schema(description = "Só as séries concluídas, na ordem")
 		List<SerieAnterior> series) {
 
@@ -28,7 +28,7 @@ public record AnteriorResponse(UUID exercicioId,
 	}
 
 	public static AnteriorResponse de(ExercicioSessao e) {
-		return new AnteriorResponse(e.getExercicio().getId(), e.getSessao().getId(), e.getSessao().getIniciadaEm(),
+		return new AnteriorResponse(e.getExercicio().getId(), e.getSessao().getId(), e.getSessao().getIniciadoEm(),
 				e.getSeries().stream()
 						.filter(s -> s.isConcluida())
 						.map(s -> new SerieAnterior(s.getOrdem(), s.getReps(), s.getCarga(), s.getTipo()))

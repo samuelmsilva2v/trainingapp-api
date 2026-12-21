@@ -29,9 +29,9 @@ public record SessaoRequest(
 		@Min(0) int diaOrdem,
 		@NotNull EstadoSessao estado,
 		@Schema(description = "Início do treino; não pode estar no futuro e, na primeira gravação, não pode ter mais de 24 h")
-		@NotNull Instant iniciadaEm,
+		@NotNull Instant iniciadoEm,
 		@Schema(description = "Fim do treino; obrigatório em sessão concluída ou abandonada e vazio em andamento")
-		Instant finalizadaEm,
+		Instant finalizadoEm,
 		@Schema(description = "Momento desta versão no cliente; a escrita mais antiga que a salva recebe 409")
 		@NotNull Instant atualizadoEm,
 		@Schema(description = "Exercícios na ordem de execução")

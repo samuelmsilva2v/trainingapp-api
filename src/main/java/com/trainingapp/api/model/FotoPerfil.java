@@ -12,7 +12,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "foto_perfil")
+@Table(name = "FOTO_PERFIL")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -28,5 +28,5 @@ public class FotoPerfil {
 	private String contentType;
 
 	@Column(nullable = false)
-	private Instant atualizadaEm;
+	private Instant atualizadoEm;
 }

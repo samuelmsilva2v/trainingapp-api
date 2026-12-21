@@ -17,7 +17,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "usuario")
+@Table(name = "USUARIO")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -37,7 +37,7 @@ public class Usuario {
 	@Column(unique = true)
 	private String googleSub;
 
-	@Column(nullable = false)
+	@Column(name = "IN_EMAIL_VERIFICADO", nullable = false)
 	private boolean emailVerificado;
 
 	private Integer lembretePesoDias;
@@ -48,7 +48,7 @@ public class Usuario {
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 10)
-	private TipoFoto fotoTipo = TipoFoto.PADRAO;
+	private TipoFoto tipoFoto = TipoFoto.PADRAO;
 
 	/** Desenho do mapa do corpo; vale em qualquer aparelho, como o tema. */
 	@Enumerated(EnumType.STRING)

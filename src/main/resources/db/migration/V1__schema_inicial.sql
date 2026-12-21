@@ -1,131 +1,268 @@
--- Schema inicial: o que o Hibernate gerava em dev (fases 1 a 4) mais o login (usuario com senha/Google,
--- refresh_token, token_email) e a fila de e-mails (email_pendente). Banco novo; os dados de teste anteriores foram descartados.
+-- Schema inicial de 2027: junta as 17 migracoes anteriores ao reset e adota o padrao de nomes do CLAUDE.md.
+-- So sobe em banco vazio. Nomes sem aspas: o Postgres grava em minusculas.
 
-create table usuario (
-    id uuid primary key,
-    nome varchar(100) not null,
-    email varchar(255) not null unique,
-    senha_hash varchar(255),
-    google_sub varchar(255) unique,
-    email_verificado boolean not null,
-    criado_em timestamp(6) with time zone not null
+CREATE TABLE USUARIO (
+    ID UUID,
+    NOME VARCHAR(100) NOT NULL,
+    EMAIL VARCHAR(255) NOT NULL,
+    SENHA_HASH VARCHAR(255),
+    GOOGLE_SUB VARCHAR(255),
+    IN_EMAIL_VERIFICADO BOOLEAN NOT NULL,
+    LEMBRETE_PESO_DIAS INTEGER,
+    TEMA VARCHAR(30),
+    TIPO_FOTO VARCHAR(10) NOT NULL,
+    FOTO_GOOGLE_URL VARCHAR(2048),
+    MODELO_CORPO VARCHAR(10) NOT NULL,
+    CRIADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_USUARIO PRIMARY KEY (ID),
+    CONSTRAINT UK_USUARIO_EMAIL UNIQUE (EMAIL),
+    CONSTRAINT UK_USUARIO_GOOGLE_SUB UNIQUE (GOOGLE_SUB),
+    CONSTRAINT CK_USUARIO_TIPO_FOTO CHECK (TIPO_FOTO IN ('PADRAO', 'GOOGLE', 'PROPRIA')),
+    CONSTRAINT CK_USUARIO_MODELO_CORPO CHECK (MODELO_CORPO IN ('MASCULINO', 'FEMININO'))
 );
 
-create table refresh_token (
-    id uuid primary key,
-    usuario_id uuid not null references usuario (id),
-    token_hash varchar(64) not null unique,
-    ultimo_uso_em timestamp(6) with time zone not null,
-    criado_em timestamp(6) with time zone not null
+-- Fora de USUARIO para nao pesar nas leituras da conta.
+CREATE TABLE FOTO_PERFIL (
+    USUARIO_ID UUID,
+    BYTES BYTEA NOT NULL,
+    CONTENT_TYPE VARCHAR(20) NOT NULL,
+    ATUALIZADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_FOTO_PERFIL PRIMARY KEY (USUARIO_ID),
+    CONSTRAINT FK_FOTO_PERFIL_USUARIO_ID FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO (ID)
 );
 
-create table token_email (
-    id uuid primary key,
-    usuario_id uuid not null references usuario (id),
-    tipo varchar(20) not null check (tipo in ('CONFIRMACAO', 'REDEFINICAO')),
-    token_hash varchar(64) not null unique,
-    expira_em timestamp(6) with time zone not null
+CREATE TABLE REFRESH_TOKEN (
+    ID UUID,
+    USUARIO_ID UUID NOT NULL,
+    TOKEN_HASH VARCHAR(64) NOT NULL,
+    ULTIMO_USO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CRIADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_REFRESH_TOKEN PRIMARY KEY (ID),
+    CONSTRAINT FK_REFRESH_TOKEN_USUARIO_ID FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO (ID),
+    CONSTRAINT UK_REFRESH_TOKEN_TOKEN_HASH UNIQUE (TOKEN_HASH)
+);
+CREATE INDEX IDX_REFRESH_TOKEN_USUARIO_ID ON REFRESH_TOKEN (USUARIO_ID);
+
+CREATE TABLE TOKEN_EMAIL (
+    ID UUID,
+    USUARIO_ID UUID NOT NULL,
+    TIPO VARCHAR(20) NOT NULL,
+    TOKEN_HASH VARCHAR(64) NOT NULL,
+    EXPIRA_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_TOKEN_EMAIL PRIMARY KEY (ID),
+    CONSTRAINT FK_TOKEN_EMAIL_USUARIO_ID FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO (ID),
+    CONSTRAINT UK_TOKEN_EMAIL_TOKEN_HASH UNIQUE (TOKEN_HASH),
+    CONSTRAINT CK_TOKEN_EMAIL_TIPO CHECK (TIPO IN ('CONFIRMACAO', 'REDEFINICAO'))
+);
+CREATE INDEX IDX_TOKEN_EMAIL_USUARIO_ID ON TOKEN_EMAIL (USUARIO_ID);
+
+-- Fila de e-mails (outbox).
+CREATE TABLE EMAIL_PENDENTE (
+    ID UUID,
+    DESTINATARIO VARCHAR(255) NOT NULL,
+    RESPONDER_PARA VARCHAR(255),
+    ASSUNTO VARCHAR(200) NOT NULL,
+    CORPO VARCHAR(4000) NOT NULL,
+    TENTATIVAS INTEGER NOT NULL,
+    PROXIMA_TENTATIVA_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    ENVIADO_EM TIMESTAMP(6) WITH TIME ZONE,
+    ERRO VARCHAR(500),
+    CRIADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_EMAIL_PENDENTE PRIMARY KEY (ID)
+);
+CREATE INDEX IDX_EMAIL_PENDENTE_ENVIADO_EM_PROXIMA_TENTATIVA_EM ON EMAIL_PENDENTE (ENVIADO_EM, PROXIMA_TENTATIVA_EM);
+
+-- O limite diario de relatos e contado nesta tabela.
+CREATE TABLE FEEDBACK (
+    ID UUID,
+    USUARIO_ID UUID NOT NULL,
+    NOME VARCHAR(100) NOT NULL,
+    CATEGORIA VARCHAR(20) NOT NULL,
+    MENSAGEM VARCHAR(2000) NOT NULL,
+    PLATAFORMA VARCHAR(10),
+    VERSAO_APP VARCHAR(50),
+    TELA VARCHAR(200),
+    USER_AGENT VARCHAR(500),
+    CRIADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_FEEDBACK PRIMARY KEY (ID),
+    CONSTRAINT FK_FEEDBACK_USUARIO_ID FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO (ID),
+    CONSTRAINT CK_FEEDBACK_CATEGORIA CHECK (CATEGORIA IN ('BUG', 'MELHORIA', 'FUNCIONALIDADE', 'OUTRO'))
+);
+CREATE INDEX IDX_FEEDBACK_USUARIO_ID_CRIADO_EM ON FEEDBACK (USUARIO_ID, CRIADO_EM);
+
+-- Uma pesagem por usuario por dia.
+CREATE TABLE REGISTRO_PESO (
+    ID UUID,
+    USUARIO_ID UUID NOT NULL,
+    DATA DATE NOT NULL,
+    PESO_KG NUMERIC(5, 2) NOT NULL,
+    CONSTRAINT PK_REGISTRO_PESO PRIMARY KEY (ID),
+    CONSTRAINT FK_REGISTRO_PESO_USUARIO_ID FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO (ID),
+    CONSTRAINT UK_REGISTRO_PESO_USUARIO_ID_DATA UNIQUE (USUARIO_ID, DATA)
 );
 
-create table email_pendente (
-    id uuid primary key,
-    destinatario varchar(255) not null,
-    assunto varchar(200) not null,
-    corpo varchar(4000) not null,
-    tentativas integer not null,
-    proxima_tentativa_em timestamp(6) with time zone not null,
-    enviado_em timestamp(6) with time zone,
-    erro varchar(500),
-    criado_em timestamp(6) with time zone not null
+-- USUARIO_ID nulo = catalogo (tem SLUG); preenchido = exercicio proprio.
+CREATE TABLE EXERCICIO (
+    ID UUID,
+    USUARIO_ID UUID,
+    SLUG VARCHAR(255),
+    NOME VARCHAR(150) NOT NULL,
+    GRUPO_MUSCULAR VARCHAR(30) NOT NULL,
+    EQUIPAMENTO VARCHAR(30) NOT NULL,
+    IN_DISPONIVEL BOOLEAN NOT NULL,
+    TIER INTEGER NOT NULL,
+    CRIADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_EXERCICIO PRIMARY KEY (ID),
+    CONSTRAINT FK_EXERCICIO_USUARIO_ID FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO (ID),
+    CONSTRAINT UK_EXERCICIO_SLUG UNIQUE (SLUG),
+    CONSTRAINT CK_EXERCICIO_GRUPO_MUSCULAR CHECK (GRUPO_MUSCULAR IN ('PEITO', 'COSTAS', 'LOMBAR', 'TRAPEZIO', 'OMBROS', 'BICEPS', 'TRICEPS', 'ANTEBRACO', 'ABDOMEN',
+        'QUADRICEPS', 'POSTERIORES', 'GLUTEOS', 'ADUTORES', 'ABDUTORES', 'PANTURRILHA', 'PESCOCO', 'CORPO_INTEIRO', 'CARDIO')),
+    CONSTRAINT CK_EXERCICIO_EQUIPAMENTO CHECK (EQUIPAMENTO IN ('BARRA', 'HALTERES', 'MAQUINA', 'CABO', 'PESO_CORPORAL', 'KETTLEBELL', 'ELASTICO', 'OUTRO'))
+);
+CREATE INDEX IDX_EXERCICIO_USUARIO_ID ON EXERCICIO (USUARIO_ID);
+
+-- Ate 2 grupos alem do principal; FATOR = quanto da serie conta para o grupo (0.50 ou 0.25).
+CREATE TABLE GRUPO_SECUNDARIO (
+    EXERCICIO_ID UUID NOT NULL,
+    ORDEM INTEGER NOT NULL,
+    GRUPO VARCHAR(30) NOT NULL,
+    FATOR NUMERIC(3, 2) NOT NULL,
+    CONSTRAINT PK_GRUPO_SECUNDARIO PRIMARY KEY (EXERCICIO_ID, ORDEM),
+    CONSTRAINT FK_GRUPO_SECUNDARIO_EXERCICIO_ID FOREIGN KEY (EXERCICIO_ID) REFERENCES EXERCICIO (ID) ON DELETE CASCADE,
+    CONSTRAINT CK_GRUPO_SECUNDARIO_GRUPO CHECK (GRUPO IN ('PEITO', 'COSTAS', 'LOMBAR', 'TRAPEZIO', 'OMBROS', 'BICEPS', 'TRICEPS', 'ANTEBRACO', 'ABDOMEN',
+        'QUADRICEPS', 'POSTERIORES', 'GLUTEOS', 'ADUTORES', 'ABDUTORES', 'PANTURRILHA', 'PESCOCO', 'CORPO_INTEIRO', 'CARDIO'))
 );
 
-create table exercicio (
-    id uuid primary key,
-    usuario_id uuid references usuario (id),
-    slug varchar(255) unique,
-    nome varchar(150) not null,
-    grupo_muscular varchar(30) not null check (grupo_muscular in ('PEITO', 'COSTAS', 'LOMBAR', 'TRAPEZIO', 'OMBROS', 'BICEPS',
-        'TRICEPS', 'ANTEBRACO', 'ABDOMEN', 'QUADRICEPS', 'POSTERIORES', 'GLUTEOS', 'ADUTORES', 'ABDUTORES', 'PANTURRILHA',
-        'PESCOCO', 'CORPO_INTEIRO', 'CARDIO')),
-    equipamento varchar(30) not null check (equipamento in ('BARRA', 'HALTERES', 'MAQUINA', 'CABO', 'PESO_CORPORAL',
-        'KETTLEBELL', 'ELASTICO', 'OUTRO')),
-    criado_em timestamp(6) with time zone not null
+CREATE TABLE PLANO (
+    ID UUID,
+    USUARIO_ID UUID NOT NULL,
+    NOME VARCHAR(100) NOT NULL,
+    OBJETIVO VARCHAR(30),
+    IN_ATIVO BOOLEAN NOT NULL,
+    POSICAO_PROXIMO_DIA INTEGER NOT NULL,
+    CRIADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_PLANO PRIMARY KEY (ID),
+    CONSTRAINT FK_PLANO_USUARIO_ID FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO (ID),
+    CONSTRAINT CK_PLANO_OBJETIVO CHECK (OBJETIVO IN ('HIPERTROFIA', 'FORCA', 'RESISTENCIA', 'EMAGRECIMENTO', 'SAUDE_GERAL'))
 );
+CREATE INDEX IDX_PLANO_USUARIO_ID ON PLANO (USUARIO_ID);
 
-create table plano (
-    id uuid primary key,
-    usuario_id uuid not null references usuario (id),
-    nome varchar(100) not null,
-    objetivo varchar(30) not null check (objetivo in ('HIPERTROFIA', 'FORCA', 'RESISTENCIA', 'EMAGRECIMENTO', 'SAUDE_GERAL')),
-    ativo boolean not null,
-    proximo_dia integer not null default 0,
-    criado_em timestamp(6) with time zone not null
+CREATE TABLE DIA_TREINO (
+    ID UUID,
+    PLANO_ID UUID NOT NULL,
+    NOME VARCHAR(100) NOT NULL,
+    ORDEM INTEGER NOT NULL,
+    CONSTRAINT PK_DIA_TREINO PRIMARY KEY (ID),
+    CONSTRAINT FK_DIA_TREINO_PLANO_ID FOREIGN KEY (PLANO_ID) REFERENCES PLANO (ID)
 );
+CREATE INDEX IDX_DIA_TREINO_PLANO_ID ON DIA_TREINO (PLANO_ID);
 
-create table dia_treino (
-    id uuid primary key,
-    plano_id uuid not null references plano (id),
-    nome varchar(100) not null,
-    ordem integer not null
+-- DROPS vale para cada serie.
+CREATE TABLE EXERCICIO_PLANO (
+    ID UUID,
+    DIA_TREINO_ID UUID NOT NULL,
+    EXERCICIO_ID UUID NOT NULL,
+    ORDEM INTEGER NOT NULL,
+    SERIES INTEGER NOT NULL,
+    REPS_MIN INTEGER NOT NULL,
+    REPS_MAX INTEGER NOT NULL,
+    CARGA_ALVO NUMERIC(6, 2),
+    DESCANSO_SEGUNDOS INTEGER,
+    DROPS INTEGER NOT NULL,
+    CONSTRAINT PK_EXERCICIO_PLANO PRIMARY KEY (ID),
+    CONSTRAINT FK_EXERCICIO_PLANO_DIA_TREINO_ID FOREIGN KEY (DIA_TREINO_ID) REFERENCES DIA_TREINO (ID),
+    CONSTRAINT FK_EXERCICIO_PLANO_EXERCICIO_ID FOREIGN KEY (EXERCICIO_ID) REFERENCES EXERCICIO (ID)
 );
+CREATE INDEX IDX_EXERCICIO_PLANO_DIA_TREINO_ID ON EXERCICIO_PLANO (DIA_TREINO_ID);
+CREATE INDEX IDX_EXERCICIO_PLANO_EXERCICIO_ID ON EXERCICIO_PLANO (EXERCICIO_ID);
 
-create table exercicio_plano (
-    id uuid primary key,
-    dia_id uuid not null references dia_treino (id),
-    exercicio_id uuid not null references exercicio (id),
-    ordem integer not null,
-    series integer not null,
-    reps_min integer not null,
-    reps_max integer not null,
-    carga_alvo numeric(6, 2),
-    descanso_segundos integer
+-- Copia do plano em JSON no momento em que o link foi gerado.
+CREATE TABLE PLANO_COMPARTILHADO (
+    ID UUID,
+    USUARIO_ID UUID NOT NULL,
+    TOKEN VARCHAR(32) NOT NULL,
+    DADOS VARCHAR(200000) NOT NULL,
+    CRIADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_PLANO_COMPARTILHADO PRIMARY KEY (ID),
+    CONSTRAINT FK_PLANO_COMPARTILHADO_USUARIO_ID FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO (ID),
+    CONSTRAINT UK_PLANO_COMPARTILHADO_TOKEN UNIQUE (TOKEN)
 );
+CREATE INDEX IDX_PLANO_COMPARTILHADO_USUARIO_ID ON PLANO_COMPARTILHADO (USUARIO_ID);
 
-create table sessao (
-    id uuid primary key,
-    usuario_id uuid not null references usuario (id),
-    plano_id uuid,
-    plano_nome varchar(100) not null,
-    dia_nome varchar(100) not null,
-    dia_ordem integer not null,
-    estado varchar(20) not null check (estado in ('EM_ANDAMENTO', 'CONCLUIDA', 'ABANDONADA')),
-    andamento_usuario_id uuid unique,
-    iniciada_em timestamp(6) with time zone not null,
-    finalizada_em timestamp(6) with time zone,
-    atualizado_em timestamp(6) with time zone not null
+-- PLANO_ID sem FK: excluir o plano nao apaga o historico.
+-- ANDAMENTO_USUARIO_ID so tem valor em EM_ANDAMENTO: o UNIQUE garante uma sessao em andamento por usuario.
+CREATE TABLE SESSAO (
+    ID UUID,
+    USUARIO_ID UUID NOT NULL,
+    PLANO_ID UUID,
+    PLANO_NOME VARCHAR(100) NOT NULL,
+    DIA_NOME VARCHAR(100) NOT NULL,
+    DIA_ORDEM INTEGER NOT NULL,
+    ESTADO VARCHAR(20) NOT NULL,
+    ANDAMENTO_USUARIO_ID UUID,
+    INICIADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    FINALIZADO_EM TIMESTAMP(6) WITH TIME ZONE,
+    ATUALIZADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_SESSAO PRIMARY KEY (ID),
+    CONSTRAINT FK_SESSAO_USUARIO_ID FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO (ID),
+    CONSTRAINT UK_SESSAO_ANDAMENTO_USUARIO_ID UNIQUE (ANDAMENTO_USUARIO_ID),
+    CONSTRAINT CK_SESSAO_ESTADO CHECK (ESTADO IN ('EM_ANDAMENTO', 'CONCLUIDA', 'ABANDONADA'))
 );
+CREATE INDEX IDX_SESSAO_USUARIO_ID ON SESSAO (USUARIO_ID);
 
-create table exercicio_sessao (
-    id uuid primary key,
-    sessao_id uuid not null references sessao (id),
-    exercicio_id uuid not null references exercicio (id),
-    nome varchar(150) not null,
-    ordem integer not null,
-    meta_series integer not null,
-    meta_reps_min integer not null,
-    meta_reps_max integer not null,
-    meta_carga numeric(6, 2),
-    meta_descanso_segundos integer
+-- POSICAO_PLANO = item do dia de onde veio; nulo = adicionado durante o treino.
+CREATE TABLE EXERCICIO_SESSAO (
+    ID UUID,
+    SESSAO_ID UUID NOT NULL,
+    EXERCICIO_ID UUID NOT NULL,
+    NOME VARCHAR(150) NOT NULL,
+    ORDEM INTEGER NOT NULL,
+    POSICAO_PLANO INTEGER,
+    META_SERIES INTEGER NOT NULL,
+    META_REPS_MIN INTEGER NOT NULL,
+    META_REPS_MAX INTEGER NOT NULL,
+    META_CARGA NUMERIC(6, 2),
+    META_DESCANSO_SEGUNDOS INTEGER,
+    META_DROPS INTEGER NOT NULL,
+    CONSTRAINT PK_EXERCICIO_SESSAO PRIMARY KEY (ID),
+    CONSTRAINT FK_EXERCICIO_SESSAO_SESSAO_ID FOREIGN KEY (SESSAO_ID) REFERENCES SESSAO (ID),
+    CONSTRAINT FK_EXERCICIO_SESSAO_EXERCICIO_ID FOREIGN KEY (EXERCICIO_ID) REFERENCES EXERCICIO (ID)
 );
+CREATE INDEX IDX_EXERCICIO_SESSAO_SESSAO_ID ON EXERCICIO_SESSAO (SESSAO_ID);
+CREATE INDEX IDX_EXERCICIO_SESSAO_EXERCICIO_ID ON EXERCICIO_SESSAO (EXERCICIO_ID);
 
-create table serie_sessao (
-    id uuid primary key,
-    exercicio_sessao_id uuid not null references exercicio_sessao (id),
-    ordem integer not null,
-    reps integer,
-    carga numeric(6, 2),
-    concluida boolean not null
+-- Cada etapa de drop-set e uma linha DROP logo depois da serie NORMAL.
+CREATE TABLE SERIE_SESSAO (
+    ID UUID,
+    EXERCICIO_SESSAO_ID UUID NOT NULL,
+    ORDEM INTEGER NOT NULL,
+    TIPO VARCHAR(20) NOT NULL,
+    REPS INTEGER,
+    CARGA NUMERIC(6, 2),
+    IN_CONCLUIDA BOOLEAN NOT NULL,
+    CONSTRAINT PK_SERIE_SESSAO PRIMARY KEY (ID),
+    CONSTRAINT FK_SERIE_SESSAO_EXERCICIO_SESSAO_ID FOREIGN KEY (EXERCICIO_SESSAO_ID) REFERENCES EXERCICIO_SESSAO (ID),
+    CONSTRAINT CK_SERIE_SESSAO_TIPO CHECK (TIPO IN ('NORMAL', 'DROP'))
 );
+CREATE INDEX IDX_SERIE_SESSAO_EXERCICIO_SESSAO_ID ON SERIE_SESSAO (EXERCICIO_SESSAO_ID);
 
-create table xp_event (
-    id uuid primary key,
-    usuario_id uuid not null references usuario (id),
-    sessao_id uuid not null,
-    tipo varchar(20) not null check (tipo in ('SERIES', 'RECORDE')),
-    pontos integer not null,
-    exercicio_id uuid,
-    dia date not null,
-    dia_unico date,
-    criado_em timestamp(6) with time zone not null,
-    unique (usuario_id, dia_unico)
+-- Registro append-only. SESSAO_ID e EXERCICIO_ID sem FK.
+-- DIA_UNICO: so um treino por dia credita XP. CODIGO: cada conquista ou desafio credita uma vez.
+CREATE TABLE EVENTO_XP (
+    ID UUID,
+    USUARIO_ID UUID NOT NULL,
+    SESSAO_ID UUID NOT NULL,
+    EXERCICIO_ID UUID,
+    TIPO VARCHAR(20) NOT NULL,
+    PONTOS INTEGER NOT NULL,
+    CODIGO VARCHAR(60),
+    DIA DATE NOT NULL,
+    DIA_UNICO DATE,
+    CRIADO_EM TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT PK_EVENTO_XP PRIMARY KEY (ID),
+    CONSTRAINT FK_EVENTO_XP_USUARIO_ID FOREIGN KEY (USUARIO_ID) REFERENCES USUARIO (ID),
+    CONSTRAINT UK_EVENTO_XP_USUARIO_ID_DIA_UNICO UNIQUE (USUARIO_ID, DIA_UNICO),
+    CONSTRAINT UK_EVENTO_XP_USUARIO_ID_CODIGO UNIQUE (USUARIO_ID, CODIGO),
+    CONSTRAINT CK_EVENTO_XP_TIPO CHECK (TIPO IN ('SERIES', 'RECORDE', 'STREAK', 'CONQUISTA', 'DESAFIO', 'PROGRESSO'))
 );
+CREATE INDEX IDX_EVENTO_XP_SESSAO_ID ON EVENTO_XP (SESSAO_ID);

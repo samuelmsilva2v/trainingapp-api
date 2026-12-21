@@ -139,7 +139,7 @@ class GamificacaoApiTest {
 				.andExpect(jsonPath("$.xpTotal").value(52))
 				.andExpect(jsonPath("$.nivel").value(1))
 				.andExpect(jsonPath("$.titulo").value("Iniciante"))
-				.andExpect(jsonPath("$.xpInicioDoNivel").value(0))
+				.andExpect(jsonPath("$.xpInicioNivel").value(0))
 				.andExpect(jsonPath("$.xpProximoNivel").value(283))
 				.andExpect(jsonPath("$.streakAtual").value(1))
 				.andExpect(jsonPath("$.congelamentos").value(0))
@@ -252,7 +252,7 @@ class GamificacaoApiTest {
 		String series = "{\"id\":\"%s\",\"reps\":8,\"carga\":70,\"concluida\":true}";
 		String corpo = """
 				{\"planoId\":null,\"planoNome\":\"Plano\",\"diaNome\":\"Treino A\",\"diaOrdem\":0,\"estado\":\"CONCLUIDA\",
-				 \"iniciadaEm\":\"%s\",\"finalizadaEm\":\"%s\",\"atualizadoEm\":\"%s\",\"exercicios\":[%s,%s]}"""
+				 \"iniciadoEm\":\"%s\",\"finalizadoEm\":\"%s\",\"atualizadoEm\":\"%s\",\"exercicios\":[%s,%s]}"""
 				.formatted(inicio, inicio.plusSeconds(60), inicio.plusSeconds(60),
 						bloco.formatted(UUID.randomUUID(), supino,
 								series.formatted(UUID.randomUUID()) + "," + series.formatted(UUID.randomUUID())),
@@ -327,7 +327,7 @@ class GamificacaoApiTest {
 		Instant inicio = agora();
 		UUID id = UUID.randomUUID();
 		mvc.perform(put("/api/sessoes/" + id).contentType(MediaType.APPLICATION_JSON)
-				.content(corpo("EM_ANDAMENTO", inicio, null, 1, "60").replace("\"finalizadaEm\":\"null\"", "\"finalizadaEm\":null")
+				.content(corpo("EM_ANDAMENTO", inicio, null, 1, "60").replace("\"finalizadoEm\":\"null\"", "\"finalizadoEm\":null")
 				.replace("\"atualizadoEm\":\"null\"", "\"atualizadoEm\":\"" + inicio + "\""))).andExpect(status().isOk());
 
 		mvc.perform(delete("/api/sessoes/" + id)).andExpect(status().isUnprocessableContent());
@@ -505,7 +505,7 @@ class GamificacaoApiTest {
 
 	@Test
 	void clubeDos100EMaisForteQueEuNumTreinoNaBarra() throws Exception {
-		mvc.perform(put("/api/peso/2026-10-01").contentType(MediaType.APPLICATION_JSON).content("{\"kg\":90}"))
+		mvc.perform(put("/api/peso/2026-10-01").contentType(MediaType.APPLICATION_JSON).content("{\"pesoKg\":90}"))
 				.andExpect(status().isOk());
 		concluir(3, "100")
 				.andExpect(jsonPath("$.conquistas[*].codigo").value(org.hamcrest.Matchers.hasItems("CLUBE_100", "MAIS_FORTE")));
@@ -610,14 +610,14 @@ class GamificacaoApiTest {
 				.andExpect(jsonPath("$.grupos[?(@.grupo=='TRICEPS')].series").value(org.hamcrest.Matchers.hasItem(1.5)))
 				.andExpect(jsonPath("$.grupos[?(@.grupo=='TRICEPS')].diasSemTreino").value(org.hamcrest.Matchers.hasItem(0)))
 				.andExpect(jsonPath("$.exercicios[0].secundarios[0].grupo").value("TRICEPS"))
-				.andExpect(jsonPath("$.exercicios[0].secundarios[0].peso").value(0.5));
+				.andExpect(jsonPath("$.exercicios[0].secundarios[0].fator").value(0.5));
 	}
 
 	private UUID emAndamento(int series, String carga) throws Exception {
 		Instant inicio = agora().plusSeconds(++deslocamento * 10L);
 		UUID id = UUID.randomUUID();
 		mvc.perform(put("/api/sessoes/" + id).contentType(MediaType.APPLICATION_JSON)
-				.content(corpo("EM_ANDAMENTO", inicio, null, series, carga).replace("\"finalizadaEm\":\"null\"", "\"finalizadaEm\":null")
+				.content(corpo("EM_ANDAMENTO", inicio, null, series, carga).replace("\"finalizadoEm\":\"null\"", "\"finalizadoEm\":null")
 				.replace("\"atualizadoEm\":\"null\"", "\"atualizadoEm\":\"" + inicio + "\""))).andExpect(status().isOk());
 		return id;
 	}
@@ -680,7 +680,7 @@ class GamificacaoApiTest {
 		}
 		return """
 				{"planoId":null,"planoNome":"Plano","diaNome":"Treino A","diaOrdem":0,"estado":"%s",
-				 "iniciadaEm":"%s","finalizadaEm":"%s","atualizadoEm":"%s",
+				 "iniciadoEm":"%s","finalizadoEm":"%s","atualizadoEm":"%s",
 				 "exercicios":[{"id":"%s","exercicioId":"%s","metaSeries":3,"metaRepsMin":8,"metaRepsMax":12,
 				   "metaCarga":null,"metaDescansoSegundos":null,"series":[%s]}]}
 				""".formatted(estado, inicio, fim, fim, UUID.randomUUID(), supino, String.join(",", lista));

@@ -32,7 +32,7 @@ public final class Maestria {
 	static final double PESO_FREQUENCIA = 0.5;
 
 	@Schema(name = "MaestriaSecundario", description = "Grupo que o exercício também trabalha, com o peso da série")
-	public record Secundario(GrupoMuscular grupo, double peso) {
+	public record Secundario(GrupoMuscular grupo, double fator) {
 	}
 
 	@Schema(description = "Maestria de um grupo muscular")
@@ -67,14 +67,14 @@ public final class Maestria {
 	public static Map<UUID, TotaisPeriodo> totaisPeriodo(List<SeriesTreino> treinos, LocalDate de, LocalDate ate, ZoneId fuso) {
 		Map<UUID, List<SeriesTreino>> porExercicio = new HashMap<>();
 		for (SeriesTreino t : treinos) {
-			LocalDate dia = t.finalizadaEm().atZone(fuso).toLocalDate();
+			LocalDate dia = t.finalizadoEm().atZone(fuso).toLocalDate();
 			if ((de == null || !dia.isBefore(de)) && (ate == null || !dia.isAfter(ate))) {
 				porExercicio.computeIfAbsent(t.exercicioId(), k -> new ArrayList<>()).add(t);
 			}
 		}
 		Map<UUID, TotaisPeriodo> resultado = new HashMap<>();
 		porExercicio.forEach((id, lista) -> {
-			SeriesTreino ultimo = lista.stream().max(Comparator.comparing(SeriesTreino::finalizadaEm)).orElseThrow();
+			SeriesTreino ultimo = lista.stream().max(Comparator.comparing(SeriesTreino::finalizadoEm)).orElseThrow();
 			boolean pesoCorporal = ultimo.equipamento() == Equipamento.PESO_CORPORAL;
 			BigDecimal cargaMaxima = lista.stream().map(SeriesTreino::maiorCarga).filter(Objects::nonNull)
 					.max(Comparator.naturalOrder()).orElse(null);
@@ -82,7 +82,7 @@ public final class Maestria {
 					.max(Comparator.naturalOrder()).orElse(null);
 			resultado.put(id, new TotaisPeriodo(lista.stream().mapToLong(SeriesTreino::series).sum(),
 					pesoCorporal ? null : cargaMaxima, pesoCorporal ? null : ultimo.maiorCarga(), repsMaximas, ultimo.maisReps(),
-					ultimo.finalizadaEm().atZone(fuso).toLocalDate(), pesoCorporal));
+					ultimo.finalizadoEm().atZone(fuso).toLocalDate(), pesoCorporal));
 		});
 		return resultado;
 	}
@@ -97,8 +97,8 @@ public final class Maestria {
 			List<Secundario> partes = new ArrayList<>(List.of(new Secundario(e.grupo(), 1)));
 			partes.addAll(secundarios.getOrDefault(e.exercicioId(), List.of()));
 			for (Secundario p : partes) {
-				series.merge(p.grupo(), e.series() * p.peso(), Double::sum);
-				if (p.peso() >= PESO_FREQUENCIA) {
+				series.merge(p.grupo(), e.series() * p.fator(), Double::sum);
+				if (p.fator() >= PESO_FREQUENCIA) {
 					ultimo.merge(p.grupo(), dia, (a, b) -> a.isAfter(b) ? a : b);
 				}
 			}

@@ -74,7 +74,7 @@ class CatalogoImportadorTest {
 		importador.importar();
 
 		Exercicio agachamento = repository.findBySlug("Barbell_Squat").orElseThrow();
-		assertThat(agachamento.getSecundarios()).extracting(s -> s.getGrupo().name() + " " + s.getPeso().toPlainString())
+		assertThat(agachamento.getSecundarios()).extracting(s -> s.getGrupo().name() + " " + s.getFator().toPlainString())
 				.containsExactly("GLUTEOS 0.50", "ADUTORES 0.50");
 		assertThat(repository.findBySlug("Barbell_Deadlift").orElseThrow().getGrupoMuscular()).isEqualTo(GrupoMuscular.GLUTEOS);
 		assertThat(repository.findBySlug("Leg_Extensions").orElseThrow().getSecundarios()).isEmpty();

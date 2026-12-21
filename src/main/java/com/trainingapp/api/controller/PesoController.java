@@ -70,7 +70,7 @@ public class PesoController {
 			novo.setData(data);
 			return novo;
 		});
-		registro.setKg(request.kg());
+		registro.setPesoKg(request.pesoKg());
 		return PesoResponse.de(repository.save(registro));
 	}
 

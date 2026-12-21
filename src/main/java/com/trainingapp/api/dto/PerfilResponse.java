@@ -13,7 +13,7 @@ public record PerfilResponse(String nome, String email,
 		Integer lembretePesoDias,
 		@Schema(description = "O envio de feedback está ligado neste ambiente")
 		boolean feedbackAtivo,
-		TipoFoto fotoTipo,
+		TipoFoto tipoFoto,
 		@Schema(description = "Foto da conta Google; nula se a conta nunca entrou pelo Google")
 		String fotoGoogleUrl,
 		@Schema(description = "Código do tema escolhido", example = "escuro")
@@ -23,7 +23,7 @@ public record PerfilResponse(String nome, String email,
 
 	public static PerfilResponse de(Usuario usuario, boolean feedbackAtivo) {
 		return new PerfilResponse(usuario.getNome(), usuario.getEmail(), usuario.getSenhaHash() != null, usuario.getLembretePesoDias(),
-				feedbackAtivo, usuario.getFotoTipo(), usuario.getFotoGoogleUrl(), usuario.getTema(),
+				feedbackAtivo, usuario.getTipoFoto(), usuario.getFotoGoogleUrl(), usuario.getTema(),
 				usuario.getModeloCorpo());
 	}
 }

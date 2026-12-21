@@ -128,7 +128,7 @@ public final class Desafios {
 					}
 				}
 			}
-			long minutos = s.getIniciadaEm() == null ? 0 : Math.max(0, Duration.between(s.getIniciadaEm(), fim).toMinutes());
+			long minutos = s.getIniciadoEm() == null ? 0 : Math.max(0, Duration.between(s.getIniciadoEm(), fim).toMinutes());
 			return new Treino(series, macros, pernas, volume, minutos, completo);
 		}
 	}

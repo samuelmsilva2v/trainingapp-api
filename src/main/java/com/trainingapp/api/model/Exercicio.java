@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "exercicio")
+@Table(name = "EXERCICIO")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -53,7 +53,7 @@ public class Exercicio {
 	@Column(nullable = false, length = 30)
 	private Equipamento equipamento;
 
-	@Column(nullable = false)
+	@Column(name = "IN_DISPONIVEL", nullable = false)
 	private boolean disponivel = true;
 
 	/** Demanda física, 1 a 3 estrelas: define o XP base da série (RegrasGamificacao.xpBase). */
@@ -63,8 +63,8 @@ public class Exercicio {
 	/** Até 2 grupos além do principal, do que mais trabalha ao que menos (api#53). Uma consulta carrega os da lista. */
 	@ElementCollection(fetch = FetchType.EAGER)
 	@Fetch(FetchMode.SUBSELECT)
-	@CollectionTable(name = "exercicio_grupo", joinColumns = @JoinColumn(name = "exercicio_id"))
-	@OrderColumn(name = "ordem")
+	@CollectionTable(name = "GRUPO_SECUNDARIO", joinColumns = @JoinColumn(name = "EXERCICIO_ID"))
+	@OrderColumn(name = "ORDEM")
 	private List<GrupoSecundario> secundarios = new ArrayList<>();
 
 	@ManyToOne(fetch = FetchType.LAZY)

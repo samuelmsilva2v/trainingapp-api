@@ -95,15 +95,15 @@ class GamificacaoDesempenhoTest {
 			eventos.add(new Object[] { UUID.randomUUID(), usuario, sessao, 300, dia, dia, fim });
 		}
 		jdbc.batchUpdate("""
-				insert into sessao (id, usuario_id, plano_nome, dia_nome, dia_ordem, estado, iniciada_em, finalizada_em, atualizado_em)
+				insert into sessao (id, usuario_id, plano_nome, dia_nome, dia_ordem, estado, iniciado_em, finalizado_em, atualizado_em)
 				values (?, ?, ?, ?, ?, ?, ?, ?, ?)""", sessoes);
 		jdbc.batchUpdate("""
 				insert into exercicio_sessao (id, sessao_id, exercicio_id, nome, ordem, meta_series, meta_reps_min, meta_reps_max, meta_drops)
 				values (?, ?, ?, ?, ?, 6, 8, 12, 0)""", exerciciosSessao);
-		jdbc.batchUpdate("insert into serie_sessao (id, exercicio_sessao_id, ordem, reps, carga, concluida, tipo) values (?, ?, ?, ?, ?, ?, 'NORMAL')",
+		jdbc.batchUpdate("insert into serie_sessao (id, exercicio_sessao_id, ordem, reps, carga, in_concluida, tipo) values (?, ?, ?, ?, ?, ?, 'NORMAL')",
 				series);
 		jdbc.batchUpdate("""
-				insert into xp_event (id, usuario_id, sessao_id, tipo, pontos, dia, dia_unico, criado_em)
+				insert into evento_xp (id, usuario_id, sessao_id, tipo, pontos, dia, dia_unico, criado_em)
 				values (?, ?, ?, 'SERIES', ?, ?, ?, ?)""", eventos);
 	}
 }

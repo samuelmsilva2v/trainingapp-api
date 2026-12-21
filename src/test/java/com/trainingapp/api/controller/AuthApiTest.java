@@ -417,45 +417,45 @@ class AuthApiTest {
 		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
 		google("cred").andExpect(status().isOk());
 		assertThat(usuarios.findByEmail(EMAIL).orElseThrow()).satisfies(u -> {
-			assertThat(u.getFotoTipo()).isEqualTo(TipoFoto.GOOGLE);
+			assertThat(u.getTipoFoto()).isEqualTo(TipoFoto.GOOGLE);
 			assertThat(u.getFotoGoogleUrl()).isEqualTo("https://foto/1");
 		});
 
 		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/2"));
 		MvcResult segundo = google("cred").andExpect(status().isOk()).andReturn();
 		mvc.perform(get("/api/perfil").header(HttpHeaders.AUTHORIZATION, "Bearer " + acesso(segundo)))
-				.andExpect(jsonPath("$.fotoTipo").value("GOOGLE"))
+				.andExpect(jsonPath("$.tipoFoto").value("GOOGLE"))
 				.andExpect(jsonPath("$.fotoGoogleUrl").value("https://foto/2"));
 	}
 
 	@Test
 	void contaDeEmailComecaSemFotoEPassaAoGoogleSoNoPrimeiroVinculo() throws Exception {
 		criarContaConfirmada(EMAIL);
-		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(TipoFoto.PADRAO);
+		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getTipoFoto()).isEqualTo(TipoFoto.PADRAO);
 
 		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
 		MvcResult vinculo = google("cred").andExpect(status().isOk()).andReturn();
-		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(TipoFoto.GOOGLE);
+		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getTipoFoto()).isEqualTo(TipoFoto.GOOGLE);
 
 		mvc.perform(MockMvcRequestBuilders.delete("/api/perfil/foto").header(HttpHeaders.AUTHORIZATION, "Bearer " + acesso(vinculo)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.fotoTipo").value("PADRAO"));
+				.andExpect(jsonPath("$.tipoFoto").value("PADRAO"));
 		google("cred").andExpect(status().isOk());
-		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getFotoTipo()).isEqualTo(TipoFoto.PADRAO);
+		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getTipoFoto()).isEqualTo(TipoFoto.PADRAO);
 	}
 
 	@Test
 	void contaComFotoPropriaContinuaComElaAoVincularOGoogle() throws Exception {
 		criarContaConfirmada(EMAIL);
 		Usuario u = usuarios.findByEmail(EMAIL).orElseThrow();
-		u.setFotoTipo(TipoFoto.PROPRIA);
+		u.setTipoFoto(TipoFoto.PROPRIA);
 		usuarios.save(u);
 
 		when(google.verificarIdToken("cred")).thenReturn(new Identidade("sub-1", EMAIL, true, "Maria", "https://foto/1"));
 		google("cred").andExpect(status().isOk());
 
 		assertThat(usuarios.findByEmail(EMAIL).orElseThrow()).satisfies(conta -> {
-			assertThat(conta.getFotoTipo()).isEqualTo(TipoFoto.PROPRIA);
+			assertThat(conta.getTipoFoto()).isEqualTo(TipoFoto.PROPRIA);
 			assertThat(conta.getFotoGoogleUrl()).isEqualTo("https://foto/1");
 		});
 	}

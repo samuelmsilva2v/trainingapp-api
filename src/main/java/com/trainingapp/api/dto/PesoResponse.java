@@ -9,9 +9,9 @@ import java.time.LocalDate;
 @Schema(description = "Pesagem de um dia")
 public record PesoResponse(LocalDate data,
 		@Schema(description = "Peso corporal em kg", example = "78.4")
-		BigDecimal kg) {
+		BigDecimal pesoKg) {
 
 	public static PesoResponse de(RegistroPeso registro) {
-		return new PesoResponse(registro.getData(), registro.getKg());
+		return new PesoResponse(registro.getData(), registro.getPesoKg());
 	}
 }

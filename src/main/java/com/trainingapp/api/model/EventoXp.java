@@ -21,8 +21,8 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
-@Table(name = "xp_event", uniqueConstraints = { @UniqueConstraint(columnNames = { "usuario_id", "dia_unico" }),
-		@UniqueConstraint(columnNames = { "usuario_id", "codigo" }) })
+@Table(name = "EVENTO_XP", uniqueConstraints = { @UniqueConstraint(columnNames = { "USUARIO_ID", "DIA_UNICO" }),
+		@UniqueConstraint(columnNames = { "USUARIO_ID", "CODIGO" }) })
 @Getter
 @Setter
 @NoArgsConstructor
@@ -51,7 +51,7 @@ public class EventoXp {
 	private LocalDate dia;
 
 	// Só no evento SERIES: a chave única garante um treino válido por usuário por dia.
-	@Column(name = "dia_unico")
+	@Column(name = "DIA_UNICO")
 	private LocalDate diaUnico;
 
 	@Column(length = 60)

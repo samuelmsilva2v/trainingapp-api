@@ -131,7 +131,7 @@ class SessaoApiTest {
 				 "series":[%s]}""";
 		String corpo = """
 				{"planoId":"%s","planoNome":"ABC","diaNome":"Treino A","diaOrdem":0,"estado":"CONCLUIDA",
-				 "iniciadaEm":"%s","finalizadaEm":"%s","atualizadoEm":"%s","exercicios":[%s,%s]}
+				 "iniciadoEm":"%s","finalizadoEm":"%s","atualizadoEm":"%s","exercicios":[%s,%s]}
 				""".formatted(plano, inicio, inicio.plusSeconds(60), inicio.plusSeconds(60),
 				ocorrencia.formatted("ffffffff-ffff-4fff-bfff-ffffffffffff", exercicio, "0",
 						serie(UUID.randomUUID(), 10, "50", true)),
@@ -349,7 +349,7 @@ class SessaoApiTest {
 
 		salvar(sessao, exSessao, "EM_ANDAMENTO", anoPassado, inicio.plusSeconds(120), null, serie(s, 8, "60", true))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.iniciadaEm").value(inicio.toString()));
+				.andExpect(jsonPath("$.iniciadoEm").value(inicio.toString()));
 	}
 
 	@Test
@@ -504,7 +504,7 @@ class SessaoApiTest {
 			UUID exercicioId, int diaOrdem, String diaNome, String... series) {
 		return """
 				{"planoId":"%s","planoNome":"ABC","diaNome":"%s","diaOrdem":%d,"estado":"%s",
-				 "iniciadaEm":"%s","finalizadaEm":%s,"atualizadoEm":"%s",
+				 "iniciadoEm":"%s","finalizadoEm":%s,"atualizadoEm":"%s",
 				 "exercicios":[{"id":"%s","exercicioId":"%s","metaSeries":3,"metaRepsMin":8,"metaRepsMax":12,
 				   "metaCarga":60,"metaDescansoSegundos":90,"metaDrops":2,"posicaoPlano":1,"series":[%s]}]}
 				""".formatted(plano, diaNome, diaOrdem, estado, inicio, fim == null ? "null" : "\"" + fim + "\"",

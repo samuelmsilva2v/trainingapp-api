@@ -19,7 +19,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "feedback")
+@Table(name = "FEEDBACK")
 @Getter
 @Setter
 @NoArgsConstructor
