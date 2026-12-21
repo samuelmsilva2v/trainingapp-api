@@ -10,10 +10,10 @@ import java.math.RoundingMode;
 import java.util.List;
 
 /**
- * Dupla progressão da carga alvo (2026-12-14): o alvo sobe ao concluir o treino, sempre para um múltiplo de 5 kg.
+ * Dupla progressão da carga alvo: o alvo sobe ao concluir o treino, sempre para um múltiplo de 5 kg.
  * Todas as séries no máximo da faixa com o alvo ou mais: próximo múltiplo de 5 acima da menor carga (20 → 25, 22,5 → 25).
  * Todas com carga acima do alvo e o mínimo da faixa: a menor carga arredondada para cima ao múltiplo de 5 (22,5 → 25).
- * Só séries normais contam (no drop-set, a 1a etapa e a da carga alvo); peso corporal não tem alvo.
+ * Só séries normais contam (no drop-set, a 1ª etapa é a da carga alvo); peso corporal não tem alvo.
  */
 public final class Alvos {
 

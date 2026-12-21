@@ -172,7 +172,7 @@ public class SessaoService {
 			}
 		}
 
-		// O início só vale o da criação: muda-lo furaria a janela do retroativo.
+		// O início só vale o da criação: mudá-lo furaria a janela do retroativo.
 		Instant iniciadoEm = existente != null ? existente.getIniciadoEm() : request.iniciadoEm();
 		validar(request, iniciadoEm, existente == null);
 		validarIdsLivres(id, request);

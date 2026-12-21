@@ -30,15 +30,11 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Compartilhar plano por link: gerar guarda uma copia do plano (sem carga alvo) sob um token aleatório; quem abre o link
- * ve a prévia e pode salvar a copia como um plano novo seu.
- */
 @Service
 @Transactional
 public class CompartilhamentoService {
 
-	/** O que fica guardado em {@code plano_compartilhado.dados}. {@code exercicioId} só vem em exercício do catálogo. */
+	/** {@code exercicioId} só vem em exercício do catálogo. */
 	record Dados(String nome, Objetivo objetivo, List<Dia> dias) {
 		record Dia(String nome, List<Item> exercicios) {
 		}
@@ -72,7 +68,7 @@ public class CompartilhamentoService {
 		this.urlBase = urlBase.endsWith("/") ? urlBase.substring(0, urlBase.length() - 1) : urlBase;
 	}
 
-	/** Gera um link novo a cada chamada, com o plano como esta agora. */
+	/** Gera um link novo a cada chamada, com o plano como está agora. */
 	public PlanoCompartilhadoResponse.LinkResponse compartilhar(UUID planoId) {
 		PlanoResponse plano = planos.obter(planoId);
 		Map<UUID, Exercicio> usados = porId(plano.dias().stream().flatMap(d -> d.exercicios().stream())
@@ -115,8 +111,8 @@ public class CompartilhamentoService {
 	}
 
 	/**
-	 * Salva a copia como um plano novo de quem abriu o link. Exercício próprio do dono vira exercício próprio de quem
-	 * salva (reaproveitando um de mesmo nome que já exista); a carga alvo fica vazia.
+	 * Exercício próprio do dono vira exercício próprio de quem salva (reaproveitando um de mesmo nome que já exista);
+	 * a carga alvo fica vazia.
 	 */
 	public PlanoResponse salvar(String token, boolean ativar) {
 		Dados dados = ler(buscar(token));

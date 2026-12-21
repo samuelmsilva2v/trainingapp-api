@@ -42,7 +42,6 @@ public class Plano {
 	private String nome;
 
 	@Enumerated(EnumType.STRING)
-	/** Opcional (V13): nulo quando a pessoa não escolheu um objetivo. */
 	@Column(length = 30)
 	private Objetivo objetivo;
 

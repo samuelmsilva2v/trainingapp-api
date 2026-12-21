@@ -61,7 +61,7 @@ public class CatalogoImportador {
 			exercicio.setNome(item.nome());
 			exercicio.setGrupoMuscular(item.grupoMuscular());
 			exercicio.setEquipamento(item.equipamento());
-			// Categorias fora de séries x reps x kg (api#42) e repetidos de outro exercício (tools/catalogo/repetidos.txt).
+			// Categorias fora de séries x reps x kg e repetidos de outro exercício (tools/catalogo/repetidos.txt).
 			exercicio.setDisponivel(!CATEGORIAS_OCULTAS.contains(item.categoria()) && item.repetidoDe() == null);
 			exercicio.setTier(item.tier());
 			atualizarSecundarios(exercicio, item.secundarios() == null ? List.of() : item.secundarios());

@@ -32,7 +32,7 @@ public class PlanoCompartilhado {
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	private Usuario usuario;
 
-	/** O plano em JSON ({@code PlanoCompartilhadoDados}). */
+	/** O plano em JSON ({@code CompartilhamentoService.Dados}). */
 	@Column(nullable = false, length = 200000)
 	private String dados;
 

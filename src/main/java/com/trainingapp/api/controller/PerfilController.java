@@ -70,7 +70,6 @@ public class PerfilController {
 		return PerfilResponse.de(repository.save(usuario), feedback.ativo());
 	}
 
-	/** O tema acompanha a conta em qualquer aparelho; só aceita tema já liberado pelo nível. */
 	@PutMapping("/tema")
 	@Transactional
 	@Operation(summary = "Escolhe o tema do app", description = "O tema acompanha a conta em qualquer aparelho.")

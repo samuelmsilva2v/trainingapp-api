@@ -22,7 +22,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
-/** Desafios semanais: a cada semana o usuário recebe um sorteado de cada dificuldade. */
 public final class Desafios {
 
 	private Desafios() {
@@ -59,7 +58,7 @@ public final class Desafios {
 		return new Desafio(codigo, nome, dificuldade, medida, meta, unidade);
 	}
 
-	// Os códigos são gravados no xp_event: não renomear. TRES_TREINOS, UM_RECORDE e DOIS_DIAS_SEGUIDOS são os da V7.
+	// Os códigos são gravados em EVENTO_XP: não renomear.
 	public static final List<Desafio> TODOS = List.of(
 			d("TRES_TREINOS", "3 treinos na semana", 1, Medida.TREINOS, 3),
 			d("DOIS_DIAS_SEGUIDOS", "Treinar 2 dias seguidos", 1, Medida.DIAS_SEGUIDOS, 2),
@@ -98,7 +97,6 @@ public final class Desafios {
 	private static final Set<GrupoMuscular> PERNAS = Set.of(GrupoMuscular.QUADRICEPS, GrupoMuscular.POSTERIORES, GrupoMuscular.GLUTEOS);
 	private static final LocalDate EPOCA = LocalDate.of(2024, 1, 1);
 
-	/** Um treino válido da semana, resumido para os desafios. */
 	public record Treino(int series, Set<String> macrogrupos, boolean pernas, BigDecimal volumeKg, long minutos, boolean completo) {
 
 		/** {@code fim} é o fim do treino (o da sessão ainda não gravado, na prévia). */
@@ -133,7 +131,7 @@ public final class Desafios {
 		}
 	}
 
-	/** Tudo o que os desafios medem numa semana; {@code dias} pode ter dias de outras semanas. */
+	/** {@code dias} pode ter dias de outras semanas. */
 	public record Semana(Set<LocalDate> dias, int recordes, int treinosComProgresso, int exerciciosNovos, Collection<Treino> treinos) {
 	}
 

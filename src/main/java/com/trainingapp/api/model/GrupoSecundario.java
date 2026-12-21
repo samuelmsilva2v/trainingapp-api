@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-/** Grupo que o exercício também trabalha, com o peso da série para a maestria (0.50 ou 0.25). */
+/** {@code fator}: quanto da série conta para o grupo (0.50 ou 0.25). */
 @Embeddable
 @Getter
 @NoArgsConstructor

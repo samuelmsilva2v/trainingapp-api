@@ -211,7 +211,7 @@ public class AuthService {
 				.ifPresent(u -> enviarLink(u, TipoTokenEmail.REDEFINICAO));
 	}
 
-	/** Novo link de confirmação para conta de senha ainda não confirmada; não diz se a conta existe. */
+	/** Não diz se a conta existe. */
 	public void reenviarConfirmacao(String emailInformado, String ip) {
 		limite.tentar("reenviar:" + ip);
 		usuarios.findByEmail(normalizar(emailInformado))

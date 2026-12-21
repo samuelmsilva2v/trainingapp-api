@@ -11,7 +11,6 @@ import java.util.stream.Collectors;
 
 public final class RegrasGamificacao {
 
-	// XP por esforco: base fixa pelo tier (1 a 3 estrelas), sem olhar carga nem reps.
 	private static final int[] XP_BASE_POR_TIER = {6, 9, 12};
 	public static final double BONUS_POR_DROP = 0.25;
 	public static final double BONUS_PROGRESSO = 0.5;

@@ -128,7 +128,6 @@ class AuthApiTest {
 		assertThat(usuarios.findByEmail(EMAIL).orElseThrow().getSenhaHash()).isEqualTo(senhaHash);
 		assertThat(emails.findAll().stream().filter(e -> e.getDestinatario().equals(EMAIL)).map(EmailPendente::getAssunto))
 				.containsExactlyInAnyOrder("Confirme seu e-mail no TrainingApp", "Você já tem conta no TrainingApp");
-		// Sem a versão web não há tela /entrar para linkar: o e-mail manda abrir o app.
 		assertThat(ultimoEmailPara(EMAIL).getCorpo()).contains("Abra o app TrainingApp").doesNotContain("/entrar");
 	}
 
@@ -482,7 +481,6 @@ class AuthApiTest {
 	}
 
 	ResultActions loginApp(String email, String senha) throws Exception {
-		// APKs antigos mandam o X-Cliente: a API o ignora e segue respondendo igual.
 		return mvc.perform(requisicao("/api/auth/login", "{\"email\":\"%s\",\"senha\":\"%s\"}".formatted(email, senha), ipNovo())
 				.header("X-Cliente", "android"));
 	}

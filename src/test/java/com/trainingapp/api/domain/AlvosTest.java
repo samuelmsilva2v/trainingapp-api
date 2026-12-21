@@ -28,7 +28,6 @@ class AlvosTest {
 		return serie(TipoSerie.NORMAL, carga, reps, true);
 	}
 
-	/** Meta 2 x 8-12 com o alvo dado. */
 	private static String novo(String alvo, Equipamento equipamento, SerieSessao... series) {
 		Exercicio x = new Exercicio();
 		x.setEquipamento(equipamento);

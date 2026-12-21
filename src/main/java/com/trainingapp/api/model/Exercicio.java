@@ -56,11 +56,11 @@ public class Exercicio {
 	@Column(name = "IN_DISPONIVEL", nullable = false)
 	private boolean disponivel = true;
 
-	/** Demanda física, 1 a 3 estrelas: define o XP base da série (RegrasGamificacao.xpBase). */
+	/** Demanda física, de 1 a 3: define o XP base da série. */
 	@Column(nullable = false)
 	private int tier = 2;
 
-	/** Até 2 grupos além do principal, do que mais trabalha ao que menos (api#53). Uma consulta carrega os da lista. */
+	/** Até 2, do que mais trabalha ao que menos. */
 	@ElementCollection(fetch = FetchType.EAGER)
 	@Fetch(FetchMode.SUBSELECT)
 	@CollectionTable(name = "GRUPO_SECUNDARIO", joinColumns = @JoinColumn(name = "EXERCICIO_ID"))

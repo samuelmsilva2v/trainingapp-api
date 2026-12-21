@@ -50,7 +50,6 @@ public class Usuario {
 	@Column(nullable = false, length = 10)
 	private TipoFoto tipoFoto = TipoFoto.PADRAO;
 
-	/** Desenho do mapa do corpo; vale em qualquer aparelho, como o tema. */
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 10)
 	private ModeloCorpo modeloCorpo = ModeloCorpo.MASCULINO;

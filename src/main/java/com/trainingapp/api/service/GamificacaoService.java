@@ -106,7 +106,7 @@ public class GamificacaoService {
 		return novos;
 	}
 
-	/** Os treinos válidos da semana de {@code dia}; {@code atual} é o treino sendo concluído (ou nulo), que ainda pode não estar gravado. */
+	/** {@code atual} é o treino sendo concluído (ou nulo), que ainda pode não estar gravado. */
 	private Desafios.Semana semana(UUID usuarioId, Sessao atual, LocalDate dia, List<EventoXp> todos) {
 		Set<UUID> validos = sessoesSemana(todos, TipoXp.SERIES, dia);
 		List<Sessao> treinos = new ArrayList<>(sessoes.findAllById(validos.stream().filter(id -> atual == null || !id.equals(atual.getId())).toList()));
@@ -219,7 +219,7 @@ public class GamificacaoService {
 		return novos;
 	}
 
-	/** XP de cada exercício do treino; o progresso compara com o último treino concluído antes deste. */
+	/** O progresso compara com o último treino concluído antes deste. */
 	public java.util.Map<UUID, Blocos.Xp> xpExercicios(Sessao sessao) {
 		java.util.Map<UUID, List<SerieSessao>> anteriores = new java.util.HashMap<>();
 		return Blocos.xpSessao(sessao.getExercicios(), e -> anteriores.computeIfAbsent(e.getExercicio().getId(),
@@ -253,7 +253,7 @@ public class GamificacaoService {
 			estornos.add(estorno);
 			original.setDiaUnico(null);
 		}
-		// Flush antes de promover: o Hibernate insere antes de atualizar, e o dia_único do novo treino colidiria com o antigo.
+		// Flush antes de promover: o Hibernate insere antes de atualizar, e o DIA_UNICO do novo treino colidiria com o antigo.
 		eventos.saveAllAndFlush(estornos);
 		if (diaDoTreino != null) {
 			promoverOutroTreinoDia(usuario, diaDoTreino, sessaoId);

@@ -19,16 +19,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Séries concluídas por grupo muscular e por exercício (api#53; o nível do grupo e o selo do exercício saíram em 2026-12-15). A série vale 1 para o grupo
- * principal do exercício e o peso do secundário (0,5 ou 0,25) para cada um dos outros: contagem fracionada.
- */
+/** Contagem fracionada: a série vale 1 para o grupo principal e o fator (0,5 ou 0,25) para cada secundário. */
 public final class Maestria {
 
 	private Maestria() {
 	}
 
-	/** Secundário com peso a partir do qual o grupo conta como treinado na frequência (zera os dias sem treino). */
+	/** Fator a partir do qual o grupo secundário conta como treinado na frequência. */
 	static final double PESO_FREQUENCIA = 0.5;
 
 	@Schema(name = "MaestriaSecundario", description = "Grupo que o exercício também trabalha, com o peso da série")
@@ -110,7 +107,7 @@ public final class Maestria {
 		}).toList();
 	}
 
-	/** Só os exercícios com séries, do mais feito ao menos; as séries são do histórico todo. */
+	/** Só os exercícios com séries; elas são do histórico todo, não do período. */
 	public static List<TotaisExercicio> exercicios(List<SeriesExercicio> exercicios, Map<UUID, List<Secundario>> secundarios,
 			Map<UUID, TotaisPeriodo> periodo) {
 		return exercicios.stream().sorted(Comparator.comparing(SeriesExercicio::series).reversed()).map(e -> {
