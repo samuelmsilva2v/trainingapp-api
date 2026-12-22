@@ -1,5 +1,6 @@
 package com.trainingapp.api.service;
 
+import com.trainingapp.api.model.AnexoEmail;
 import com.trainingapp.api.model.EmailPendente;
 import com.trainingapp.api.repository.EmailPendenteRepository;
 import org.springframework.stereotype.Service;
@@ -7,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 
 @Service
 public class FilaEmailService {
@@ -21,16 +23,17 @@ public class FilaEmailService {
 
 	@Transactional
 	public void enfileirar(String destinatario, String assunto, String corpo) {
-		enfileirar(destinatario, assunto, corpo, null);
+		enfileirar(destinatario, assunto, corpo, null, List.of());
 	}
 
 	@Transactional
-	public void enfileirar(String destinatario, String assunto, String corpo, String responderPara) {
+	public void enfileirar(String destinatario, String assunto, String corpo, String responderPara, List<AnexoEmail> anexos) {
 		EmailPendente email = new EmailPendente();
 		email.setDestinatario(destinatario);
 		email.setResponderPara(responderPara);
 		email.setAssunto(assunto);
 		email.setCorpo(corpo);
+		email.getAnexos().addAll(anexos);
 		email.setProximaTentativaEm(Instant.now(relogio));
 		repository.save(email);
 	}

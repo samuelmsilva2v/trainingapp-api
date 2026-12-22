@@ -1,13 +1,17 @@
 package com.trainingapp.api.job;
 
+import com.trainingapp.api.model.AnexoEmail;
 import com.trainingapp.api.model.EmailPendente;
 import com.trainingapp.api.repository.EmailPendenteRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMailMessage;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -45,17 +49,10 @@ public class EmailWorker {
 						MAX_TENTATIVAS, Instant.now(relogio));
 		for (EmailPendente email : pendentes) {
 			try {
-				SimpleMailMessage mensagem = new SimpleMailMessage();
-				mensagem.setFrom(remetente);
-				mensagem.setTo(email.getDestinatario());
-				if (email.getResponderPara() != null) {
-					mensagem.setReplyTo(email.getResponderPara());
-				}
-				mensagem.setSubject(email.getAssunto());
-				mensagem.setText(email.getCorpo());
-				mailSender.send(mensagem);
+				enviar(email);
 				email.setEnviadoEm(Instant.now(relogio));
 				email.setCorpo("");
+				email.getAnexos().clear();
 				email.setErro(null);
 			}
 			catch (RuntimeException e) {
@@ -67,5 +64,30 @@ public class EmailWorker {
 			}
 			repository.save(email);
 		}
+	}
+
+	private void enviar(EmailPendente email) {
+		SimpleMailMessage mensagem = new SimpleMailMessage();
+		mensagem.setFrom(remetente);
+		mensagem.setTo(email.getDestinatario());
+		if (email.getResponderPara() != null) {
+			mensagem.setReplyTo(email.getResponderPara());
+		}
+		mensagem.setSubject(email.getAssunto());
+		mensagem.setText(email.getCorpo());
+		if (email.getAnexos().isEmpty()) {
+			mailSender.send(mensagem);
+			return;
+		}
+		mailSender.send(mime -> {
+			MimeMessageHelper comAnexos = new MimeMessageHelper(mime, true, "UTF-8");
+			mensagem.copyTo(new MimeMailMessage(comAnexos));
+			int numero = 1;
+			for (AnexoEmail anexo : email.getAnexos()) {
+				String extensao = anexo.getContentType().substring("image/".length());
+				comAnexos.addAttachment("imagem-" + numero++ + "." + extensao, new ByteArrayResource(anexo.getBytes()),
+						anexo.getContentType());
+			}
+		});
 	}
 }

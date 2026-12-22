@@ -33,6 +33,7 @@ public class FeedbackController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Operation(summary = "Envia um feedback")
+	@ApiResponse(responseCode = "400", description = "Campo inválido, ou imagem acima de 360 KB ou em formato não aceito")
 	@ApiResponse(responseCode = "404", description = "Feedback desligado neste ambiente")
 	@ApiResponse(responseCode = "429", description = "Limite de envios do dia atingido")
 	public void enviar(@Valid @RequestBody FeedbackRequest request) {

@@ -7,10 +7,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
+
 @Schema(description = "Relato de bug ou sugestão, enviado por e-mail ao desenvolvedor; os campos opcionais ajudam a reproduzir")
 public record FeedbackRequest(
-		@Schema(description = "Nome de quem envia")
-		@NotBlank @Size(max = 100) String nome,
 		@NotNull CategoriaFeedback categoria,
 		@NotBlank @Size(min = 10, max = 2000) String mensagem,
 		@Schema(description = "Onde o app roda", allowableValues = {"web", "android"})
@@ -19,5 +19,7 @@ public record FeedbackRequest(
 		@Size(max = 50) String versaoApp,
 		@Schema(description = "Rota da tela em que o usuário estava", example = "/treino")
 		@Size(max = 200) String tela,
-		@Size(max = 500) String userAgent) {
+		@Size(max = 500) String userAgent,
+		@Schema(description = "Até 2 imagens em base64 (JPEG, PNG ou WebP), de até 360 KB cada")
+		@Size(max = 2) List<byte @NotNull []> imagens) {
 }

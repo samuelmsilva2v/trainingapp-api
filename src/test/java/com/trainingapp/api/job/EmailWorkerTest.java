@@ -1,8 +1,12 @@
 package com.trainingapp.api.job;
 
 import com.trainingapp.api.service.FilaEmailService;
+import com.trainingapp.api.model.AnexoEmail;
 import com.trainingapp.api.model.EmailPendente;
 import com.trainingapp.api.repository.EmailPendenteRepository;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -11,15 +15,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessagePreparator;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -70,7 +77,7 @@ class EmailWorkerTest {
 
 	@Test
 	void responderParaViraReplyTo() {
-		fila.enfileirar("suporte@teste.com", "[Bug] travou", "relato", "maria@teste.com");
+		fila.enfileirar("suporte@teste.com", "[Bug] travou", "relato", "maria@teste.com", List.of());
 		EmailPendente email = repository.findAll().getFirst();
 		email.setProximaTentativaEm(Instant.now(relogio).minusSeconds(1));
 		ArgumentCaptor<SimpleMailMessage> enviada = ArgumentCaptor.forClass(SimpleMailMessage.class);
@@ -80,6 +87,36 @@ class EmailWorkerTest {
 		verify(smtp).send(enviada.capture());
 		assertThat(enviada.getValue().getTo()).containsExactly("suporte@teste.com");
 		assertThat(enviada.getValue().getReplyTo()).isEqualTo("maria@teste.com");
+	}
+
+	@Test
+	void comImagensEnviaOsAnexosEOsApagaDepois() throws Exception {
+		fila.enfileirar("suporte@teste.com", "[Bug] travou", "relato", "maria@teste.com",
+				List.of(new AnexoEmail(new byte[] {1, 2}, "image/jpeg"), new AnexoEmail(new byte[] {3}, "image/png")));
+		EmailPendente email = repository.findAll().getFirst();
+		email.setProximaTentativaEm(Instant.now(relogio).minusSeconds(1));
+		doThrow(new MailSendException("SMTP fora do ar")).when(smtp).send(any(MimeMessagePreparator.class));
+
+		worker.enviarPendentes();
+		assertThat(email.getAnexos()).hasSize(2);
+
+		// Lê a mensagem no envio: depois dele os anexos somem da entidade.
+		MimeMessage mime = new MimeMessage((Session) null);
+		doAnswer(chamada -> {
+			chamada.<MimeMessagePreparator>getArgument(0).prepare(mime);
+			return null;
+		}).when(smtp).send(any(MimeMessagePreparator.class));
+		email.setProximaTentativaEm(Instant.now(relogio).minusSeconds(1));
+		worker.enviarPendentes();
+
+		MimeMultipart partes = (MimeMultipart) mime.getContent();
+		assertThat(partes.getCount()).isEqualTo(3);
+		assertThat(partes.getBodyPart(1).getFileName()).isEqualTo("imagem-1.jpeg");
+		assertThat(partes.getBodyPart(2).getFileName()).isEqualTo("imagem-2.png");
+		assertThat(mime.getSubject()).isEqualTo("[Bug] travou");
+		assertThat(mime.getReplyTo()[0]).hasToString("maria@teste.com");
+		assertThat(email.getEnviadoEm()).isNotNull();
+		assertThat(email.getAnexos()).isEmpty();
 	}
 
 	@Test

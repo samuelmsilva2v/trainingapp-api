@@ -3,6 +3,7 @@ package com.trainingapp.api.service;
 import com.trainingapp.api.exception.ErroAutenticacaoException;
 import com.trainingapp.api.exception.RecursoNaoEncontradoException;
 import com.trainingapp.api.dto.FeedbackRequest;
+import com.trainingapp.api.model.AnexoEmail;
 import com.trainingapp.api.model.Feedback;
 import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.FeedbackRepository;
@@ -10,16 +11,20 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class FeedbackService {
 
 	static final int MAXIMO_POR_DIA = 5;
 	static final int RESUMO_NO_ASSUNTO = 60;
+	/** Duas imagens em base64 mais o texto cabem no teto de 1 MB que o Caddy põe em /api/*. */
+	static final int TAMANHO_MAXIMO_IMAGEM = 360_000;
 
 	private final FeedbackRepository repository;
 	private final FilaEmailService fila;
@@ -47,9 +52,10 @@ public class FeedbackService {
 		if (repository.countByUsuarioIdAndCriadoEmGreaterThanEqual(usuario.getId(), inicioDoDia) >= MAXIMO_POR_DIA) {
 			throw new ErroAutenticacaoException(HttpStatus.TOO_MANY_REQUESTS, "Limite de envios do dia atingido");
 		}
+		List<AnexoEmail> imagens = anexos(request.imagens());
 		Feedback f = new Feedback();
 		f.setUsuario(usuario);
-		f.setNome(request.nome());
+		f.setNome(usuario.getNome());
 		f.setCategoria(request.categoria());
 		f.setMensagem(request.mensagem());
 		f.setPlataforma(request.plataforma());
@@ -58,7 +64,22 @@ public class FeedbackService {
 		f.setUserAgent(request.userAgent());
 		f.setCriadoEm(Instant.now(relogio));
 		repository.save(f);
-		fila.enfileirar(destino, assunto(f), corpo(f, usuario.getEmail()), usuario.getEmail());
+		fila.enfileirar(destino, assunto(f), corpo(f, usuario.getEmail()), usuario.getEmail(), imagens);
+	}
+
+	private static List<AnexoEmail> anexos(List<byte[]> imagens) {
+		return imagens == null ? List.of() : imagens.stream().map(FeedbackService::anexo).toList();
+	}
+
+	private static AnexoEmail anexo(byte[] imagem) {
+		if (imagem.length > TAMANHO_MAXIMO_IMAGEM) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cada imagem precisa ter até 360 KB");
+		}
+		String tipo = FotoPerfilService.formato(imagem);
+		if (tipo == null) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Envie imagens em JPEG, PNG ou WebP");
+		}
+		return new AnexoEmail(imagem, tipo);
 	}
 
 	static String assunto(Feedback f) {

@@ -17,6 +17,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.stream.Collectors;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -42,7 +46,7 @@ class FeedbackApiTest {
 	@Test
 	void gravaORelatoEEnfileiraOEmailComReplyToEContexto() throws Exception {
 		enviar("""
-				{"nome":"Atleta","categoria":"BUG","mensagem":"%s","plataforma":"android","versaoApp":"0.3.0",
+				{"categoria":"BUG","mensagem":"%s","plataforma":"android","versaoApp":"0.3.0",
 				 "tela":"/treino","userAgent":"Mozilla/5.0 (Linux; Android 14)"}""".formatted(MENSAGEM)).andExpect(status().isNoContent());
 
 		Feedback f = feedbacks.findAll().getFirst();
@@ -54,7 +58,7 @@ class FeedbackApiTest {
 		assertThat(email.getDestinatario()).isEqualTo("suporte@teste.com");
 		assertThat(email.getResponderPara()).isEqualTo(UsuarioTeste.EMAIL);
 		assertThat(email.getAssunto()).isEqualTo("[Bug] Ao concluir o treino a tela ficou branca e o resumo nao apar…");
-		assertThat(email.getCorpo()).contains("Nome: Atleta", "E-mail da conta: " + UsuarioTeste.EMAIL, MENSAGEM,
+		assertThat(email.getCorpo()).contains("Nome: " + f.getUsuario().getNome(), "E-mail da conta: " + UsuarioTeste.EMAIL, MENSAGEM,
 				"Plataforma: android", "Versão do app: 0.3.0", "Tela: /treino", "User agent: Mozilla/5.0 (Linux; Android 14)");
 	}
 
@@ -64,16 +68,13 @@ class FeedbackApiTest {
 				.andExpect(status().isNoContent());
 
 		EmailPendente email = emails.findAll().getFirst();
-		assertThat(email.getAssunto()).isEqualTo("[Outro] Mensagem curta em duas linhas");
+		assertThat(email.getAssunto()).isEqualTo("[Outros] Mensagem curta em duas linhas");
 		assertThat(email.getCorpo()).contains("Versão do app: -", "Tela: -");
 	}
 
 	@Test
 	void camposInvalidosDao400ENaoGravam() throws Exception {
 		String valido = "\"nome\":\"Atleta\",\"categoria\":\"MELHORIA\",\"mensagem\":\"Uma sugestao qualquer\"";
-		enviar("{\"nome\":\" \",\"categoria\":\"MELHORIA\",\"mensagem\":\"Uma sugestao qualquer\"}").andExpect(status().isBadRequest());
-		enviar("{\"nome\":\"" + "a".repeat(101) + "\",\"categoria\":\"MELHORIA\",\"mensagem\":\"Uma sugestao qualquer\"}")
-				.andExpect(status().isBadRequest());
 		enviar("{\"nome\":\"Atleta\",\"mensagem\":\"Uma sugestao qualquer\"}").andExpect(status().isBadRequest());
 		enviar("{\"nome\":\"Atleta\",\"categoria\":\"ELOGIO\",\"mensagem\":\"Uma sugestao qualquer\"}").andExpect(status().isBadRequest());
 		enviar("{\"nome\":\"Atleta\",\"categoria\":\"MELHORIA\",\"mensagem\":\"curta\"}").andExpect(status().isBadRequest());
@@ -82,6 +83,37 @@ class FeedbackApiTest {
 		enviar("{" + valido + ",\"versaoApp\":\"" + "1".repeat(51) + "\"}").andExpect(status().isBadRequest());
 		enviar("{" + valido + ",\"tela\":\"/" + "a".repeat(200) + "\"}").andExpect(status().isBadRequest());
 		enviar("{" + valido + ",\"userAgent\":\"" + "a".repeat(501) + "\"}").andExpect(status().isBadRequest());
+
+		assertThat(feedbacks.findAll()).isEmpty();
+		assertThat(emails.findAll()).isEmpty();
+	}
+
+	@Test
+	void categoriasNovasEAsDosApksAntigosSaoAceitas() throws Exception {
+		for (String categoria : new String[] {"SUGESTAO", "EXERCICIO", "MELHORIA", "FUNCIONALIDADE"}) {
+			enviar("{\"nome\":\"Apk antigo\",\"categoria\":\"" + categoria + "\",\"mensagem\":\"Uma sugestao qualquer\"}")
+					.andExpect(status().isNoContent());
+		}
+		assertThat(emails.findAll()).extracting(EmailPendente::getAssunto).contains("[Exercício ou catálogo] Uma sugestao qualquer");
+	}
+
+	@Test
+	void ateDuasImagensVaoComoAnexoDoEmail() throws Exception {
+		comImagens(jpeg(360_000), jpeg(10)).andExpect(status().isNoContent());
+
+		EmailPendente email = emails.findAll().getFirst();
+		assertThat(email.getAnexos()).hasSize(2);
+		assertThat(email.getAnexos().getFirst().getBytes()).hasSize(360_000);
+		assertThat(email.getAnexos().getFirst().getContentType()).isEqualTo("image/jpeg");
+	}
+
+	@Test
+	void imagemDemaisGrandeOuDeOutroFormatoDa400ENaoGrava() throws Exception {
+		comImagens(jpeg(10), jpeg(10), jpeg(10)).andExpect(status().isBadRequest());
+		comImagens(jpeg(360_001)).andExpect(status().isBadRequest());
+		comImagens("<svg/>".getBytes()).andExpect(status().isBadRequest());
+		comImagens(new byte[0]).andExpect(status().isBadRequest());
+		enviar("{\"categoria\":\"BUG\",\"mensagem\":\"O app travou no treino\",\"imagens\":[null]}").andExpect(status().isBadRequest());
 
 		assertThat(feedbacks.findAll()).isEmpty();
 		assertThat(emails.findAll()).isEmpty();
@@ -102,6 +134,20 @@ class FeedbackApiTest {
 	@Test
 	void perfilDizQueOFeedbackEstaAtivo() throws Exception {
 		mvc.perform(get("/api/perfil")).andExpect(jsonPath("$.feedbackAtivo").value(true));
+	}
+
+	private static byte[] jpeg(int tamanho) {
+		byte[] b = new byte[tamanho];
+		b[0] = (byte) 0xFF;
+		b[1] = (byte) 0xD8;
+		b[2] = (byte) 0xFF;
+		return b;
+	}
+
+	private ResultActions comImagens(byte[]... imagens) throws Exception {
+		String lista = Arrays.stream(imagens).map(i -> "\"" + Base64.getEncoder().encodeToString(i) + "\"")
+				.collect(Collectors.joining(","));
+		return enviar("{\"categoria\":\"BUG\",\"mensagem\":\"O app travou no treino\",\"imagens\":[" + lista + "]}");
 	}
 
 	private ResultActions enviar(String corpo) throws Exception {
