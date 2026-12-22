@@ -1,5 +1,6 @@
 package com.trainingapp.api.model;
 
+import com.trainingapp.api.model.enums.Genero;
 import com.trainingapp.api.model.enums.TipoFoto;
 import com.trainingapp.api.model.enums.ModeloCorpo;
 import jakarta.persistence.Column;
@@ -54,10 +55,21 @@ public class Usuario {
 	@Column(nullable = false, length = 10)
 	private ModeloCorpo modeloCorpo = ModeloCorpo.MASCULINO;
 
+	/** Nulo = a pessoa ainda não respondeu. */
+	@Enumerated(EnumType.STRING)
+	@Column(length = 10)
+	private Genero genero;
+
 	@Column(length = 2048)
 	private String fotoGoogleUrl;
 
 	@CreationTimestamp
 	@Column(nullable = false, updatable = false)
 	private Instant criadoEm;
+
+	/** O desenho do corpo segue o gênero. */
+	public void informarGenero(Genero genero) {
+		this.genero = genero;
+		this.modeloCorpo = genero.modeloCorpo();
+	}
 }

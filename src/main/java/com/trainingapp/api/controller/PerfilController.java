@@ -1,5 +1,6 @@
 package com.trainingapp.api.controller;
 
+import com.trainingapp.api.dto.GeneroRequest;
 import com.trainingapp.api.dto.PerfilRequest;
 import com.trainingapp.api.dto.PerfilResponse;
 import com.trainingapp.api.dto.ModeloCorpoRequest;
@@ -72,9 +73,20 @@ public class PerfilController {
 		return PerfilResponse.de(repository.save(usuario), feedback.ativo());
 	}
 
+	@PutMapping("/genero")
+	@Transactional
+	@Operation(summary = "Informa o gênero", description = "Masculino, feminino ou outro. O desenho do mapa do corpo passa a segui-lo.")
+	@ApiResponse(responseCode = "400", description = "Gênero ausente ou desconhecido")
+	public PerfilResponse informarGenero(@Valid @RequestBody GeneroRequest request) {
+		Usuario usuario = usuarioAtual.obter();
+		usuario.informarGenero(request.genero());
+		return PerfilResponse.de(repository.save(usuario), feedback.ativo());
+	}
+
+	/** Só para APKs antigos: o app atual muda o desenho pelo gênero. */
 	@PutMapping("/modelo-corpo")
 	@Transactional
-	@Operation(summary = "Escolhe o desenho do mapa do corpo", description = "Masculino ou feminino; acompanha a conta em qualquer aparelho.")
+	@Operation(summary = "Escolhe o desenho do mapa do corpo", deprecated = true, description = "Use /genero. Masculino ou feminino; acompanha a conta em qualquer aparelho.")
 	public PerfilResponse escolherModeloCorpo(@Valid @RequestBody ModeloCorpoRequest request) {
 		Usuario usuario = usuarioAtual.obter();
 		usuario.setModeloCorpo(request.modeloCorpo());

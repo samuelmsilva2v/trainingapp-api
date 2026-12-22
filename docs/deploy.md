@@ -59,4 +59,4 @@ Sem o perfil `dev`, valem os padrões de produção de `application.properties`:
 | `TRAININGAPP_CORS_ORIGENS` | Origens de fora que podem chamar a API (CORS, sem cookies), separadas por vírgula; padrão `https://localhost`, a origem do app Android |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | SMTP (Gmail com senha de app, Brevo, Resend...) |
 | `TRAININGAPP_EMAIL_REMETENTE` | Remetente, ex.: `TrainingApp <voce@gmail.com>` (obrigatório com SMTP) |
-| `TRAININGAPP_FEEDBACK_EMAIL` | Para onde vão os relatos de bug e sugestões (`POST /api/feedback`); vazio = feedback desligado (o item some do Perfil e o `POST` dá 404) |
+| `TRAININGAPP_FEEDBACK_EMAIL` | Para onde vão os relatos de bug e sugestões (`POST /api/feedback`); vazio = feedback desligado (o item some das Configurações e o `POST` dá 404) |

@@ -9,6 +9,7 @@ import com.trainingapp.api.UsuarioTeste;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -85,6 +86,22 @@ class PerfilApiTest {
 		mvc.perform(get("/api/perfil")).andExpect(jsonPath("$.modeloCorpo").value("FEMININO"));
 		mvc.perform(put("/api/perfil/modelo-corpo").contentType(MediaType.APPLICATION_JSON).content("{\"modeloCorpo\":\"OUTRO\"}"))
 				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void generoComecaVazioEMudaODesenhoDoCorpo() throws Exception {
+		mvc.perform(get("/api/perfil")).andExpect(jsonPath("$.genero").isEmpty());
+		informarGenero("FEMININO").andExpect(status().isOk()).andExpect(jsonPath("$.modeloCorpo").value("FEMININO"));
+		mvc.perform(get("/api/perfil"))
+				.andExpect(jsonPath("$.genero").value("FEMININO"))
+				.andExpect(jsonPath("$.modeloCorpo").value("FEMININO"));
+		informarGenero("OUTRO").andExpect(jsonPath("$.genero").value("OUTRO")).andExpect(jsonPath("$.modeloCorpo").value("MASCULINO"));
+		informarGenero("QUALQUER").andExpect(status().isBadRequest());
+		mvc.perform(put("/api/perfil/genero").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
+	}
+
+	private ResultActions informarGenero(String genero) throws Exception {
+		return mvc.perform(put("/api/perfil/genero").contentType(MediaType.APPLICATION_JSON).content("{\"genero\":\"" + genero + "\"}"));
 	}
 
 	@Test

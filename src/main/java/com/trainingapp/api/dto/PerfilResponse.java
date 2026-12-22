@@ -1,5 +1,6 @@
 package com.trainingapp.api.dto;
 
+import com.trainingapp.api.model.enums.Genero;
 import com.trainingapp.api.model.enums.TipoFoto;
 import com.trainingapp.api.model.enums.ModeloCorpo;
 import com.trainingapp.api.model.Usuario;
@@ -19,11 +20,13 @@ public record PerfilResponse(String nome, String email,
 		@Schema(description = "Tema escolhido: escuro ou claro; nulo se a conta nunca escolheu", example = "escuro")
 		String tema,
 		@Schema(description = "Desenho do mapa do corpo")
-		ModeloCorpo modeloCorpo) {
+		ModeloCorpo modeloCorpo,
+		@Schema(description = "Gênero informado; nulo se a pessoa ainda não respondeu")
+		Genero genero) {
 
 	public static PerfilResponse de(Usuario usuario, boolean feedbackAtivo) {
 		return new PerfilResponse(usuario.getNome(), usuario.getEmail(), usuario.getSenhaHash() != null, usuario.getLembretePesoDias(),
 				feedbackAtivo, usuario.getTipoFoto(), usuario.getFotoGoogleUrl(), usuario.getTema(),
-				usuario.getModeloCorpo());
+				usuario.getModeloCorpo(), usuario.getGenero());
 	}
 }
