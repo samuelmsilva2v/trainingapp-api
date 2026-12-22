@@ -61,6 +61,9 @@ Cada push na `master` testa, publica a imagem no GHCR e atualiza a VM, que roda 
 
 ## Mais detalhes
 
+- [Planos e treino: rotação, drop-set, carga alvo e sincronização](docs/treino.md)
+- [Gamificação: XP, nível, sequência, desafios e conquistas](docs/gamificacao.md)
+- [Histórico, corpo e peso](docs/historico-corpo-e-peso.md)
 - [Deploy, variáveis de ambiente, rollback e backup](docs/deploy.md)
 - [Login, sessão, limites e client id do Google](docs/login.md)
 - [Catálogo: traduções, repetidos, ocultos e dificuldade](docs/catalogo.md)
@@ -134,6 +137,9 @@ Each push to `master` runs the tests, publishes the image to GHCR and updates th
 
 ## More details (in Portuguese)
 
+- [Plans and workouts: rotation, drop sets, target load and sync](docs/treino.md)
+- [Gamification: XP, level, streak, challenges and achievements](docs/gamificacao.md)
+- [History, body and weight](docs/historico-corpo-e-peso.md)
 - [Deploy, environment variables, rollback and backup](docs/deploy.md)
 - [Login, session, limits and Google client id](docs/login.md)
 - [Catalog: translations, duplicates, hidden exercises and difficulty](docs/catalogo.md)
