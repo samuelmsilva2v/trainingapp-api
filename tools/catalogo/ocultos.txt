@@ -1,0 +1,226 @@
+# Exercicios do dataset fora da busca por serem pouco conhecidos, tecnicos demais, de equipamento raro, contraindicados
+# (atras da nuca, supino no pescoco) ou que nao cabem em series x reps x kg.
+# Formato: slug, com o nome em portugues no comentario. Continuam valendo em planos, sessoes e historico de quem ja os usa.
+# Para trazer um de volta, apague a linha e regenere. Repeticao de outro exercicio vai em repetidos.txt.
+
+# ABDOMEN
+Crunch_-_Hands_Overhead  # Abdominal com braços estendidos
+Press_Sit-Up  # Abdominal com desenvolvimento
+Crunch_-_Legs_On_Exercise_Ball  # Abdominal com pernas na bola
+Weighted_Sit-Ups_-_With_Bands  # Abdominal completo com peso e elástico
+Frog_Sit-Ups  # Abdominal do sapo
+Tuck_Crunch  # Abdominal grupado
+Cable_Reverse_Crunch  # Abdominal invertido na polia
+Suspended_Reverse_Crunch  # Abdominal invertido suspenso
+Janda_Sit-Up  # Abdominal Janda
+Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists  # Abdominal na polia com rotação
+Bosu_Ball_Cable_Crunch_With_Side_Bends  # Abdominal na polia no bosu (lateral)
+Decline_Oblique_Crunch  # Abdominal oblíquo declinado
+3_4_Sit-Up  # Abdominal três quartos
+Gorilla_Chin_Crunch  # Barra fixa com abdominal (gorila)
+Bent_Press  # Bent press
+Bottoms_Up  # Bottoms up
+Side_Jackknife  # Canivete lateral
+Butt-Ups  # Elevação de glúteos
+Hanging_Pike  # Elevação de pernas em pike suspenso
+Smith_Machine_Hip_Raise  # Elevação pélvica no Smith
+Suspended_Fallout  # Fallout suspenso
+Exercise_Ball_Pull-In  # Flexão de quadril na bola
+Flat_Bench_Leg_Pull-In  # Flexão de quadril no banco reto
+Seated_Flat_Bench_Leg_Pull-In  # Flexão de quadril sentado no banco reto
+Seated_Leg_Tucks  # Joelhos ao peito sentado
+Cable_Judo_Flip  # Judo flip na polia
+Landmine_180s  # Landmine 180
+Standing_Cable_Lift  # Levantamento diagonal na polia
+Double_Kettlebell_Windmill  # Moinho com dois kettlebells
+Kettlebell_Windmill  # Moinho com kettlebell
+Advanced_Kettlebell_Windmill  # Moinho com kettlebell avançado
+Kettlebell_Figure_8  # Oito com kettlebell
+Otis-Up  # Otis-up
+Pallof_Press_With_Rotation  # Pallof press com rotação
+Kettlebell_Pass_Between_The_Legs  # Passagem de kettlebell entre as pernas
+Spider_Crawl  # Rastejar de aranha
+Cable_Russian_Twists  # Rotação russa na polia
+Seated_Barbell_Twist  # Rotação sentado com barra
+One-Arm_Medicine_Ball_Slam  # Slam unilateral com medicine ball
+Spell_Caster  # Spell caster
+Wind_Sprints  # Tiros de velocidade
+
+# ADUTORES
+Band_Hip_Adductions  # Adução de quadril com elástico
+
+# ANTEBRACO
+Bottoms-Up_Clean_From_The_Hang_Position  # Clean com kettlebell invertido
+Standing_Olympic_Plate_Hand_Squeeze  # Pinça de anilha olímpica
+Dumbbell_Lying_Pronation  # Pronação com halter
+Finger_Curls  # Rosca de dedos
+Wrist_Rotations_with_Straight_Bar  # Rotação de punho com barra reta
+Dumbbell_Lying_Supination  # Supinação com halter
+
+# BICEPS
+Lying_Supine_Dumbbell_Curl  # Rosca com halteres deitado de costas
+Lying_Cable_Curl  # Rosca deitado na polia
+Lying_Close-Grip_Bar_Curl_On_High_Pulley  # Rosca fechada na polia alta
+
+# COSTAS
+Gironda_Sternum_Chins  # Barra fixa até o esterno (Gironda)
+Wide-Grip_Rear_Pull-Up  # Barra fixa atrás da nuca
+Side_To_Side_Chins  # Barra fixa lado a lado
+One_Arm_Chin-Up  # Barra fixa unilateral
+Rocky_Pull-Ups_Pulldowns  # Barra fixa/puxada Rocky
+Middle_Back_Shrug  # Encolhimento de costas médias
+London_Bridges  # Pontes de Londres
+Wide-Grip_Pulldown_Behind_The_Neck  # Puxada atrás da nuca
+Lying_Cambered_Barbell_Row  # Remada com barra curva
+Sled_Row  # Remada com trenó
+Straight_Bar_Bench_Mid_Rows  # Remada no banco com barra reta
+Shotgun_Row  # Remada shotgun
+Rope_Climb  # Subida na corda
+Cable_Incline_Pushdown  # Tríceps na polia no banco inclinado
+
+# GLUTEOS
+Kneeling_Squat  # Agachamento ajoelhado
+Kneeling_Jump_Squat  # Agachamento com salto ajoelhado
+Leg_Lift  # Elevação de pernas
+Hip_Lift_with_Band  # Elevação pélvica com elástico
+Downward_Facing_Balance  # Equilíbrio de cabeça para baixo
+Flutter_Kicks  # Flutter kicks
+
+# LOMBAR
+Seated_Good_Mornings  # Bom dia sentado
+
+# OMBROS
+Double_Kettlebell_Snatch  # Arranco com dois kettlebells
+Sled_Overhead_Backward_Walk  # Caminhada para trás com trenó
+One-Arm_Kettlebell_Clean_and_Jerk  # Clean and jerk unilateral com kettlebell
+Two-Arm_Kettlebell_Clean  # Clean com dois kettlebells
+Battling_Ropes  # Cordas navais
+Back_Flyes_-_With_Bands  # Crucifixo inverso com elástico
+Sled_Reverse_Flye  # Crucifixo inverso com trenó
+Iron_Cross  # Cruz de ferro
+Cuban_Press  # Cuban press
+Anti-Gravity_Press  # Desenvolvimento antigravidade
+Standing_Barbell_Press_Behind_Neck  # Desenvolvimento atrás da nuca com barra
+Bradford_Rocky_Presses  # Desenvolvimento Bradford
+See-Saw_Press_Alternating_Side_Press  # Desenvolvimento gangorra (lateral)
+Kettlebell_Seesaw_Press  # Desenvolvimento gangorra com kettlebell
+One-Arm_Kettlebell_Military_Press_To_The_Side  # Desenvolvimento lateral com kettlebell
+Cable_Shoulder_Press  # Desenvolvimento na polia
+Barbell_Incline_Shoulder_Raise  # Elevação de ombro inclinada com barra
+Dumbbell_Incline_Shoulder_Raise  # Elevação de ombro inclinada com halteres
+Smith_Incline_Shoulder_Raise  # Elevação de ombro inclinada no Smith
+Dumbbell_Scaption  # Elevação escapular com halteres
+Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head  # Elevação frontal acima da cabeça
+Side_Laterals_to_Front_Raise  # Elevação lateral e frontal
+Lying_One-Arm_Lateral_Raise  # Elevação lateral unilateral deitado
+One-Arm_Incline_Lateral_Raise  # Elevação lateral unilateral inclinado
+Straight_Raises_on_Incline_Bench  # Elevação no banco inclinado
+Kettlebell_Halo  # Halo com kettlebell
+Kettlebell_Halo_With_Overhead_Extension  # Halo com kettlebell e extensão
+Jerk_Balance  # Jerk balance
+Double_Kettlebell_Jerk  # Jerk com dois kettlebells
+One-Arm_Kettlebell_Jerk  # Jerk unilateral com kettlebell
+Car_Drivers  # Motorista de carro com anilha
+Kettlebell_Pirate_Ships  # Navios piratas com kettlebell
+One-Arm_Kettlebell_Para_Press  # Para press unilateral com kettlebell
+Double_Kettlebell_Push_Press  # Push press com dois kettlebells
+One-Arm_Kettlebell_Push_Press  # Push press unilateral com kettlebell
+Rack_Delivery  # Rack delivery
+Barbell_Rear_Delt_Row  # Remada deltoide posterior com barra
+One-Arm_Kettlebell_Split_Jerk  # Split jerk unilateral com kettlebell
+One-Arm_Kettlebell_Split_Snatch  # Split snatch unilateral com kettlebell
+Seated_Cable_Shoulder_Press  # Desenvolvimento sentado na polia
+Alternating_Cable_Shoulder_Press  # Desenvolvimento alternado na polia
+Standing_Bradford_Press  # Desenvolvimento Bradford em pé
+Alternating_Deltoid_Raise  # Elevação alternada de deltoide
+Two-Arm_Kettlebell_Jerk  # Jerk com kettlebells, dois braços
+
+# PANTURRILHA
+Calf_Raises_-_With_Bands  # Elevação de panturrilha com elástico
+Smith_Machine_Reverse_Calf_Raises  # Panturrilha reversa no Smith
+Balance_Board  # Prancha de equilíbrio
+
+# PEITO
+Cross_Over_-_With_Bands  # Crossover com elástico
+Bodyweight_Flyes  # Crucifixo com peso corporal
+Cable_Iron_Cross  # Cruz de ferro na polia
+Front_Raise_And_Pullover  # Elevação frontal e pullover
+Push_Up_to_Side_Plank  # Flexão com prancha lateral
+Clock_Push-Up  # Flexão em relógio
+Plyo_Kettlebell_Pushups  # Flexão pliométrica sobre kettlebell
+Isometric_Wipers  # Limpadores isométricos
+Neck_Press  # Supino até o pescoço
+Barbell_Guillotine_Bench_Press  # Supino guilhotina com barra
+Svend_Press  # Svend press
+Around_The_Worlds  # Voltas ao mundo com halteres
+
+# PESCOCO
+Isometric_Neck_Exercise_-_Front_And_Back  # Isometria de pescoço (frente e atrás)
+Isometric_Neck_Exercise_-_Sides  # Isometria de pescoço (laterais)
+
+# POSTERIORES
+Lunge_Pass_Through  # Afundo com passagem de bola
+Prone_Manual_Hamstring  # Alongamento manual de posterior
+Hang_Snatch  # Arranco suspenso
+Band_Good_Morning  # Bom dia com elástico
+Dumbbell_Clean  # Clean com halter
+Open_Palm_Kettlebell_Clean  # Clean com kettlebell, palma aberta
+Kettlebell_Dead_Clean  # Dead clean com kettlebell
+Platform_Hamstring_Slides  # Deslizamento de posterior
+Reverse_Hyperextension  # Extensão lombar reversa
+Seated_Band_Hamstring_Curl  # Flexão de posterior com elástico
+Alternating_Hang_Clean  # Hang clean alternado
+Kettlebell_Hang_Clean  # Hang clean com kettlebell
+Smith_Machine_Hang_Power_Clean  # Hang power clean no Smith
+Snatch_Deadlift  # Levantamento terra para arranco
+Muscle_Snatch  # Muscle snatch
+Snatch_Pull  # Puxada de arranco
+Split_Snatch  # Split snatch
+Band_Good_Morning_Pull_Through  # Bom dia com elástico (pull through)
+Double_Kettlebell_Alternating_Hang_Clean  # Hang clean alternado, dois kettlebells
+Hang_Snatch_-_Below_Knees  # Arranco suspenso abaixo dos joelhos
+
+# QUADRICEPS
+Weighted_Squat  # Agachamento com peso
+Weighted_Jump_Squat  # Agachamento com salto e peso
+Lying_Machine_Squat  # Agachamento deitado na máquina
+Frankenstein_Squat  # Agachamento Frankenstein
+Barbell_Hack_Squat  # Agachamento hack com barra
+Jefferson_Squats  # Agachamento Jefferson
+Barbell_Side_Split_Squat  # Agachamento lateral com barra
+Chair_Squat  # Agachamento na cadeira
+One-Arm_Overhead_Kettlebell_Squats  # Agachamento overhead com kettlebell
+Single-Leg_High_Box_Squat  # Agachamento unilateral em caixa alta
+Zercher_Squats  # Agachamento Zercher
+Clean_Pull  # Clean pull
+Lunge_Sprint  # Corrida com afundo
+Hip_Flexion_with_Band  # Flexão de quadril com elástico
+Jerk_Dip_Squat  # Jerk dip squat
+Smith_Machine_Leg_Press  # Leg press no Smith
+One-Arm_Side_Deadlift  # Levantamento terra lateral unilateral
+Cable_Deadlifts  # Levantamento terra na polia
+Power_Jerk  # Power jerk
+Snatch_Balance  # Snatch balance
+Split_Clean  # Split clean
+Split_Jerk  # Split jerk
+Squat_Jerk  # Squat jerk
+Leverage_Deadlift  # Terra na máquina articulada
+Heaving_Snatch_Balance  # Snatch balance com impulso
+
+# TRAPEZIO
+Snatch_Shrug  # Encolhimento de arranco
+Clean_Shrug  # Encolhimento de clean
+Upright_Row_-_With_Bands  # Remada alta com elástico
+Kettlebell_Sumo_High_Pull  # Remada alta sumô com kettlebell
+
+# TRICEPS
+Body-Up  # Body-up (tríceps)
+Chain_Handle_Extension  # Extensão de tríceps com corrente
+JM_Press  # JM press
+Board_Press  # Supino com tábua
+Decline_Close-Grip_Bench_To_Skull_Crusher  # Supino declinado para tríceps testa
+Tate_Press  # Tate press
+Sled_Overhead_Triceps_Extension  # Tríceps acima da cabeça com trenó
+Body_Tricep_Press  # Tríceps com peso corporal
+Standing_Towel_Triceps_Extension  # Tríceps com toalha
+Band_Skull_Crusher  # Tríceps testa com elástico

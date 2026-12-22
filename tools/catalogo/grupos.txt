@@ -12,6 +12,7 @@ Sumo_Deadlift | GLUTEOS, ADUTORES:0.5, QUADRICEPS:0.5
 
 # Padroes que a regra classifica errado pelo dado do dataset.
 Weighted_Sissy_Squat | QUADRICEPS
+Cable_Hip_Adduction | ADUTORES
 Hip_Flexion_with_Band | QUADRICEPS
 Svend_Press | PEITO, OMBROS:0.25
 Front_Raise_And_Pullover | PEITO, OMBROS:0.5, COSTAS:0.25

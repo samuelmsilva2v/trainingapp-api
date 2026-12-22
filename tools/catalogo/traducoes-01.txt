@@ -8,7 +8,7 @@ Advanced Kettlebell Windmill | Moinho com kettlebell avançado
 Air Bike | Abdominal bicicleta
 All Fours Quad Stretch | Alongamento de quadríceps (4 apoios)
 Alternate Hammer Curl | Rosca martelo alternada
-Alternate Heel Touchers | Toque alternado nos calcanhares
+Alternate Heel Touchers | Toque nos calcanhares
 Alternate Incline Dumbbell Curl | Rosca alternada inclinada
 Alternate Leg Diagonal Bound | Salto diagonal alternado
 Alternating Cable Shoulder Press | Desenvolvimento alternado na polia
@@ -17,13 +17,13 @@ Alternating Floor Press | Supino alternado no chão
 Alternating Hang Clean | Hang clean alternado
 Alternating Kettlebell Press | Desenvolvimento alternado com kettlebell
 Alternating Kettlebell Row | Remada alternada com kettlebell
-Alternating Renegade Row | Remada renegada alternada
+Alternating Renegade Row | Remada renegada
 Ankle Circles | Círculos com o tornozelo
 Ankle On The Knee | Alongamento tornozelo sobre o joelho
 Anterior Tibialis-SMR | Liberação miofascial do tibial anterior
 Anti-Gravity Press | Desenvolvimento antigravidade
 Arm Circles | Círculos com os braços
-Arnold Dumbbell Press | Desenvolvimento Arnold com halteres
+Arnold Dumbbell Press | Desenvolvimento Arnold
 Around The Worlds | Voltas ao mundo com halteres
 Atlas Stone Trainer | Treino com pedra Atlas
 Atlas Stones | Levantamento de pedras Atlas
@@ -32,12 +32,12 @@ Back Flyes - With Bands | Crucifixo inverso com elástico
 Backward Drag | Arrasto para trás
 Backward Medicine Ball Throw | Arremesso de medicine ball para trás
 Balance Board | Prancha de equilíbrio
-Ball Leg Curl | Flexão de pernas na bola
+Ball Leg Curl | Flexão de pernas na bola suíça
 Band Assisted Pull-Up | Barra fixa assistida com elástico
 Band Good Morning | Bom dia com elástico
 Band Good Morning (Pull Through) | Bom dia com elástico (pull through)
 Band Hip Adductions | Adução de quadril com elástico
-Band Pull Apart | Abertura de elástico
+Band Pull Apart | Abertura com elástico (pull apart)
 Band Skull Crusher | Tríceps testa com elástico
 Barbell Ab Rollout | Roda abdominal com barra
 Barbell Ab Rollout - On Knees | Roda abdominal com barra de joelhos
@@ -49,40 +49,40 @@ Barbell Full Squat | Agachamento completo com barra
 Barbell Glute Bridge | Ponte de glúteos com barra
 Barbell Guillotine Bench Press | Supino guilhotina com barra
 Barbell Hack Squat | Agachamento hack com barra
-Barbell Hip Thrust | Elevação pélvica com barra
+Barbell Hip Thrust | Elevação pélvica com barra (hip thrust)
 Barbell Incline Bench Press - Medium Grip | Supino inclinado com barra
 Barbell Incline Shoulder Raise | Elevação de ombro inclinada com barra
 Barbell Lunge | Afundo com barra
 Barbell Rear Delt Row | Remada deltoide posterior com barra
 Barbell Rollout from Bench | Roda abdominal com barra no banco
 Barbell Seated Calf Raise | Panturrilha sentado com barra
-Barbell Shoulder Press | Desenvolvimento com barra
+Barbell Shoulder Press | Desenvolvimento sentado com barra
 Barbell Shrug | Encolhimento com barra
 Barbell Shrug Behind The Back | Encolhimento com barra atrás das costas
 Barbell Side Bend | Flexão lateral com barra
 Barbell Side Split Squat | Agachamento lateral com barra
-Barbell Squat | Agachamento com barra
+Barbell Squat | Agachamento livre com barra
 Barbell Squat To A Bench | Agachamento com barra até o banco
 Barbell Step Ups | Subida no banco com barra
-Barbell Walking Lunge | Afundo caminhando com barra
+Barbell Walking Lunge | Passada com barra
 Battling Ropes | Cordas navais
 Bear Crawl Sled Drags | Arrasto de trenó engatinhando
 Behind Head Chest Stretch | Alongamento de peito atrás da cabeça
-Bench Dips | Mergulho no banco
+Bench Dips | Tríceps banco
 Bench Jump | Salto no banco
 Bench Press - Powerlifting | Supino reto (powerlifting)
 Bench Press - With Bands | Supino reto com elástico
 Bench Press with Chains | Supino reto com correntes
 Bench Sprint | Corrida no banco
-Bent-Arm Barbell Pullover | Pullover com barra e braços flexionados
-Bent-Arm Dumbbell Pullover | Pullover com halter e braços flexionados
+Bent-Arm Barbell Pullover | Pullover com barra
+Bent-Arm Dumbbell Pullover | Pullover com halter
 Bent-Knee Hip Raise | Elevação de quadril joelhos dobrados
 Bent Over Barbell Row | Remada curvada com barra
 Bent Over Dumbbell Rear Delt Raise With Head On Bench | Elevação posterior com cabeça no banco
 Bent Over Low-Pulley Side Lateral | Elevação lateral curvado na polia
 Bent Over One-Arm Long Bar Row | Remada curvada unilateral na barra longa
 Bent Over Two-Arm Long Bar Row | Remada curvada na barra longa
-Bent Over Two-Dumbbell Row | Remada curvada com dois halteres
+Bent Over Two-Dumbbell Row | Remada curvada com halteres
 Bent Over Two-Dumbbell Row With Palms In | Remada com dois halteres, pegada neutra
 Bent Press | Bent press
 Bicycling | Ciclismo
@@ -93,23 +93,23 @@ Body Tricep Press | Tríceps com peso corporal
 Bodyweight Flyes | Crucifixo com peso corporal
 Bodyweight Mid Row | Remada com peso corporal
 Bodyweight Squat | Agachamento com peso corporal
-Bodyweight Walking Lunge | Afundo caminhando com peso corporal
+Bodyweight Walking Lunge | Passada com peso corporal
 Bosu Ball Cable Crunch With Side Bends | Abdominal na polia no bosu (lateral)
 Bottoms-Up Clean From The Hang Position | Clean com kettlebell invertido
 Bottoms Up | Bottoms up
 Box Jump (Multiple Response) | Salto na caixa (múltiplas repetições)
 Box Skip | Salto alternado na caixa
-Box Squat | Agachamento na caixa
+Box Squat | Agachamento na caixa com barra
 Box Squat with Bands | Agachamento na caixa com elásticos
 Box Squat with Chains | Agachamento na caixa com correntes
 Brachialis-SMR | Liberação miofascial do braquial
 Bradford/Rocky Presses | Desenvolvimento Bradford
 Butt-Ups | Elevação de glúteos
-Butt Lift (Bridge) | Elevação de quadril (ponte)
+Butt Lift (Bridge) | Elevação pélvica no chão (ponte)
 Butterfly | Crucifixo na máquina (peck deck)
 Cable Chest Press | Supino na polia
-Cable Crossover | Crossover na polia
-Cable Crunch | Abdominal na polia
+Cable Crossover | Crossover na polia alta
+Cable Crunch | Abdominal na polia ajoelhado
 Cable Deadlifts | Levantamento terra na polia
 Cable Hammer Curls - Rope Attachment | Rosca martelo na polia com corda
 Cable Hip Adduction | Adução de quadril na polia
@@ -119,15 +119,15 @@ Cable Internal Rotation | Rotação interna na polia
 Cable Iron Cross | Cruz de ferro na polia
 Cable Judo Flip | Judo flip na polia
 Cable Lying Triceps Extension | Tríceps testa na polia
-Cable One Arm Tricep Extension | Tríceps unilateral na polia
+Cable One Arm Tricep Extension | Tríceps pulley unilateral
 Cable Preacher Curl | Rosca Scott na polia
 Cable Rear Delt Fly | Crucifixo inverso na polia
 Cable Reverse Crunch | Abdominal invertido na polia
-Cable Rope Overhead Triceps Extension | Tríceps francês na polia com corda
+Cable Rope Overhead Triceps Extension | Tríceps francês na corda, polia baixa
 Cable Rope Rear-Delt Rows | Remada deltoide posterior na corda
 Cable Russian Twists | Rotação russa na polia
 Cable Seated Crunch | Abdominal sentado na polia
-Cable Seated Lateral Raise | Elevação lateral na polia
+Cable Seated Lateral Raise | Elevação lateral sentado na polia
 Cable Shoulder Press | Desenvolvimento na polia
 Cable Shrugs | Encolhimento na polia
 Cable Wrist Curl | Rosca de punho na polia
@@ -157,15 +157,15 @@ Chest Push (single response) | Arremesso de peito (uma repetição)
 Chest Push with Run Release | Arremesso de peito com corrida
 Chest Stretch on Stability Ball | Alongamento de peito na bola
 Child's Pose | Postura da criança
-Chin-Up | Barra fixa supinada
+Chin-Up | Barra fixa supinada (chin-up)
 Chin To Chest Stretch | Alongamento de pescoço, queixo ao peito
 Circus Bell | Circus bell
 Clean | Clean
 Clean Deadlift | Levantamento terra para clean
 Clean Pull | Clean pull
 Clean Shrug | Encolhimento de clean
-Clean and Jerk | Clean and jerk
-Clean and Press | Clean and press
+Clean and Jerk | Arremesso (clean and jerk)
+Clean and Press | Clean and press com barra
 Clean from Blocks | Clean nos blocos
 Clock Push-Up | Flexão em relógio
 Close-Grip Barbell Bench Press | Supino fechado com barra
@@ -176,7 +176,7 @@ Close-Grip EZ Bar Curl | Rosca fechada com barra W
 Close-Grip Front Lat Pulldown | Puxada frontal fechada
 Close-Grip Push-Up off of a Dumbbell | Flexão fechada sobre halter
 Close-Grip Standing Barbell Curl | Rosca direta fechada com barra
-Cocoons | Abdominal casulo
+Cocoons | Abdominal remador
 Conan's Wheel | Roda de Conan
 Concentration Curls | Rosca concentrada
 Cross-Body Crunch | Abdominal cruzado
@@ -186,7 +186,7 @@ Crossover Reverse Lunge | Afundo reverso cruzado
 Crucifix | Alongamento crucifixo
 Crunch - Hands Overhead | Abdominal com braços estendidos
 Crunch - Legs On Exercise Ball | Abdominal com pernas na bola
-Crunches | Abdominal crunch
+Crunches | Abdominal supra (crunch)
 Cuban Press | Cuban press
 Dancer's Stretch | Alongamento do dançarino
 Dead Bug | Dead bug
@@ -194,21 +194,21 @@ Deadlift with Bands | Levantamento terra com elásticos
 Deadlift with Chains | Levantamento terra com correntes
 Decline Barbell Bench Press | Supino declinado com barra
 Decline Close-Grip Bench To Skull Crusher | Supino declinado para tríceps testa
-Decline Crunch | Abdominal declinado
+Decline Crunch | Abdominal supra declinado
 Decline Dumbbell Bench Press | Supino declinado com halteres
 Decline Dumbbell Flyes | Crucifixo declinado com halteres
 Decline Dumbbell Triceps Extension | Tríceps testa declinado com halter
 Decline EZ Bar Triceps Extension | Tríceps testa declinado com barra W
 Decline Oblique Crunch | Abdominal oblíquo declinado
-Decline Push-Up | Flexão declinada
+Decline Push-Up | Flexão declinada (pés elevados)
 Decline Reverse Crunch | Abdominal invertido declinado
 Decline Smith Press | Supino declinado no Smith
 Deficit Deadlift | Levantamento terra com déficit
 Depth Jump Leap | Salto em profundidade
-Dip Machine | Mergulho na máquina
-Dips - Chest Version | Mergulho nas paralelas (peito)
-Dips - Triceps Version | Mergulho nas paralelas (tríceps)
-Donkey Calf Raises | Panturrilha burro
+Dip Machine | Paralelas na máquina
+Dips - Chest Version | Paralelas (peito)
+Dips - Triceps Version | Paralelas (tríceps)
+Donkey Calf Raises | Panturrilha burrinho
 Double Kettlebell Alternating Hang Clean | Hang clean alternado, dois kettlebells
 Double Kettlebell Jerk | Jerk com dois kettlebells
 Double Kettlebell Push Press | Push press com dois kettlebells

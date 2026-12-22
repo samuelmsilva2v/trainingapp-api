@@ -62,10 +62,11 @@ class CatalogoImportadorTest {
 	}
 
 	@Test
-	void repetidoFicaForaDaBuscaEOQueFicaContinuaDisponivel() {
+	void repetidoEOcultoFicamForaDaBuscaEOQueFicaContinuaDisponivel() {
 		importador.importar();
 
 		assertThat(repository.findBySlug("Wide-Grip_Barbell_Bench_Press").orElseThrow().isDisponivel()).isFalse();
+		assertThat(repository.findBySlug("Svend_Press").orElseThrow().isDisponivel()).isFalse();
 		assertThat(repository.findBySlug("Barbell_Bench_Press_-_Medium_Grip").orElseThrow().isDisponivel()).isTrue();
 	}
 

@@ -37,7 +37,7 @@ public class ExercicioController {
 	@GetMapping
 	@Operation(summary = "Busca no catálogo", description = "Devolve os exercícios disponíveis do catálogo e os próprios do usuário.")
 	public List<ExercicioResponse> listar(@Parameter(description = "Filtra por grupo muscular") @RequestParam(required = false) GrupoMuscular grupo,
-			@Parameter(description = "Trecho do nome; ignora acento e caixa") @RequestParam(required = false) String busca) {
+			@Parameter(description = "Palavras do nome ou do grupo, em qualquer ordem; entende apelidos e ignora acento e caixa") @RequestParam(required = false) String busca) {
 		return service.listar(grupo, busca);
 	}
 

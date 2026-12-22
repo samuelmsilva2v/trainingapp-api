@@ -1,5 +1,6 @@
 package com.trainingapp.api.service;
 
+import com.trainingapp.api.domain.BuscaExercicio;
 import com.trainingapp.api.security.UsuarioAtual;
 import com.trainingapp.api.exception.RegraNegocioException;
 import com.trainingapp.api.dto.ExercicioRequest;
@@ -13,14 +14,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.text.Normalizer;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,12 +41,13 @@ public class ExercicioService {
 
 	@Transactional(readOnly = true)
 	public List<ExercicioResponse> listar(GrupoMuscular grupo, String busca) {
-		String termo = busca == null || busca.isBlank() ? null : normalizar(busca);
+		String termo = busca == null ? "" : busca;
+		ToIntFunction<Exercicio> relevancia = e -> BuscaExercicio.relevancia(termo, e.getNome(), e.getGrupoMuscular()).orElse(Integer.MAX_VALUE);
 		// Com grupo: primeiro os que o tem como principal, depois os que o trabalham como secundário (o seletor separa).
 		return repository.disponiveis(usuarioAtual.obter().getId()).stream()
 				.filter(e -> grupo == null || e.getGrupoMuscular() == grupo || e.getSecundarios().stream().anyMatch(s -> s.getGrupo() == grupo))
-				.filter(e -> termo == null || normalizar(e.getNome()).contains(termo))
-				.sorted(Comparator.comparing((Exercicio e) -> grupo != null && e.getGrupoMuscular() != grupo))
+				.filter(e -> relevancia.applyAsInt(e) < Integer.MAX_VALUE)
+				.sorted(Comparator.comparing((Exercicio e) -> grupo != null && e.getGrupoMuscular() != grupo).thenComparingInt(relevancia))
 				.map(e -> ExercicioResponse.de(e, imagens))
 				.toList();
 	}
@@ -81,12 +82,5 @@ public class ExercicioService {
 			}
 		}
 		return encontrados;
-	}
-
-	private static String normalizar(String texto) {
-		return Normalizer.normalize(texto, Normalizer.Form.NFD)
-				.replaceAll("\\p{M}", "")
-				.toLowerCase(Locale.ROOT)
-				.trim();
 	}
 }

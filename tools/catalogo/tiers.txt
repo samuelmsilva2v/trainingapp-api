@@ -2,7 +2,7 @@
 # Regra do gerador: multiarticular (mechanic "compound") de grupo grande (peito, costas, quadriceps, posteriores,
 # gluteos, lombar) = 3; multiarticular de grupo pequeno ou isolado de grupo grande = 2; isolado de grupo pequeno = 1.
 # Este arquivo lista so as excecoes a regra: "slug | tier", comentario opcional depois de "#".
-# O gerador recusa excecao igual a regra e slug de exercicio indisponivel.
+# O gerador recusa excecao igual a regra e slug que nao existe; o de exercicio fora da busca vale, porque planos antigos ainda o usam.
 
 # Abdominais de peso corporal: o dataset marca como multiarticular, mas sao leves.
 3_4_Sit-Up | 1  # Abdominal tres quartos
@@ -33,7 +33,6 @@ Hip_Extension_with_Bands | 2
 Hip_Lift_with_Band | 2
 Physioball_Hip_Bridge | 2
 Prone_Manual_Hamstring | 1
-Cable_Hip_Adduction | 1  # Aducao na polia (o dataset diz quadriceps)
 
 # Pernas e lombar de peso corporal: multiarticulares, mas sem carga.
 Bodyweight_Squat | 2

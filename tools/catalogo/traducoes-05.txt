@@ -4,33 +4,33 @@ Standing Barbell Calf Raise | Panturrilha em pé com barra
 Standing Barbell Press Behind Neck | Desenvolvimento atrás da nuca com barra
 Standing Bent-Over One-Arm Dumbbell Triceps Extension | Tríceps unilateral curvado com halter
 Standing Bent-Over Two-Arm Dumbbell Triceps Extension | Tríceps curvado com halteres
-Standing Biceps Cable Curl | Rosca de bíceps na polia
+Standing Biceps Cable Curl | Rosca direta na polia
 Standing Biceps Stretch | Alongamento de bíceps em pé
 Standing Bradford Press | Desenvolvimento Bradford em pé
 Standing Cable Chest Press | Supino em pé na polia
 Standing Cable Lift | Levantamento diagonal na polia
-Standing Cable Wood Chop | Lenhador na polia
-Standing Calf Raises | Panturrilha em pé
+Standing Cable Wood Chop | Rotação diagonal na polia (woodchop)
+Standing Calf Raises | Panturrilha em pé na máquina
 Standing Concentration Curl | Rosca concentrada em pé
 Standing Dumbbell Calf Raise | Panturrilha em pé com halteres
-Standing Dumbbell Press | Desenvolvimento com halteres em pé
+Standing Dumbbell Press | Desenvolvimento em pé com halteres
 Standing Dumbbell Reverse Curl | Rosca inversa com halteres
 Standing Dumbbell Straight-Arm Front Delt Raise Above Head | Elevação frontal acima da cabeça
-Standing Dumbbell Triceps Extension | Tríceps com halter em pé
+Standing Dumbbell Triceps Extension | Tríceps francês com halter
 Standing Dumbbell Upright Row | Remada alta com halteres
 Standing Elevated Quad Stretch | Alongamento de quadríceps elevado
-Standing Front Barbell Raise Over Head | Elevação frontal com barra overhead
+Standing Front Barbell Raise Over Head | Elevação frontal com barra
 Standing Gastrocnemius Calf Stretch | Alongamento de gastrocnêmio em pé
 Standing Hamstring and Calf Stretch | Alongamento posterior/panturrilha em pé
 Standing Hip Circles | Círculos de quadril
 Standing Hip Flexors | Alongamento de quadril em pé
 Standing Inner-Biceps Curl | Rosca interna
 Standing Lateral Stretch | Alongamento lateral em pé
-Standing Leg Curl | Mesa flexora em pé
+Standing Leg Curl | Flexora em pé unilateral
 Standing Long Jump | Salto em distância
-Standing Low-Pulley Deltoid Raise | Elevação de deltoide na polia baixa
+Standing Low-Pulley Deltoid Raise | Elevação lateral na polia
 Standing Low-Pulley One-Arm Triceps Extension | Tríceps unilateral na polia baixa
-Standing Military Press | Desenvolvimento militar em pé
+Standing Military Press | Desenvolvimento militar em pé com barra
 Standing Olympic Plate Hand Squeeze | Pinça de anilha olímpica
 Standing One-Arm Cable Curl | Rosca unilateral na polia
 Standing One-Arm Dumbbell Curl Over Incline Bench | Rosca unilateral sobre banco inclinado
@@ -57,7 +57,7 @@ Straight-Arm Pulldown | Pulldown com braços estendidos
 Straight Bar Bench Mid Rows | Remada no banco com barra reta
 Straight Raises on Incline Bench | Elevação no banco inclinado
 Stride Jump Crossover | Salto de passada cruzado
-Sumo Deadlift | Levantamento terra sumô
+Sumo Deadlift | Levantamento terra sumô com barra
 Sumo Deadlift with Bands | Levantamento terra sumô com elásticos
 Sumo Deadlift with Chains | Levantamento terra sumô com correntes
 Superman | Superman
@@ -65,12 +65,12 @@ Supine Chest Throw | Arremesso de peito deitado
 Supine One-Arm Overhead Throw | Arremesso unilateral deitado
 Supine Two-Arm Overhead Throw | Arremesso acima da cabeça deitado
 Suspended Fallout | Fallout suspenso
-Suspended Push-Up | Flexão suspensa
+Suspended Push-Up | Flexão na fita de suspensão (TRX)
 Suspended Reverse Crunch | Abdominal invertido suspenso
-Suspended Row | Remada suspensa
+Suspended Row | Remada na fita de suspensão (TRX)
 Suspended Split Squat | Agachamento dividido suspenso
 Svend Press | Svend press
-T-Bar Row with Handle | Remada cavalinho com pegada
+T-Bar Row with Handle | Remada cavalinho
 Tate Press | Tate press
 The Straddle | Alongamento em abertura (straddle)
 Thigh Abductor | Cadeira abdutora
@@ -82,41 +82,41 @@ Trail Running/Walking | Corrida e caminhada em trilha
 Trap Bar Deadlift | Levantamento terra com barra hexagonal
 Tricep Dumbbell Kickback | Tríceps coice com halter
 Tricep Side Stretch | Alongamento lateral de tríceps
-Triceps Overhead Extension with Rope | Tríceps francês com corda
+Triceps Overhead Extension with Rope | Tríceps francês na polia com corda
 Triceps Pushdown | Tríceps pulley
-Triceps Pushdown - Rope Attachment | Tríceps na corda
-Triceps Pushdown - V-Bar Attachment | Tríceps na barra V
+Triceps Pushdown - Rope Attachment | Tríceps corda na polia
+Triceps Pushdown - V-Bar Attachment | Tríceps pulley com barra V
 Triceps Stretch | Alongamento de tríceps
 Tuck Crunch | Abdominal grupado
 Two-Arm Dumbbell Preacher Curl | Rosca Scott com halteres
 Two-Arm Kettlebell Clean | Clean com dois kettlebells
 Two-Arm Kettlebell Jerk | Jerk com kettlebells, dois braços
-Two-Arm Kettlebell Military Press | Desenvolvimento militar com kettlebells
+Two-Arm Kettlebell Military Press | Desenvolvimento com kettlebells
 Two-Arm Kettlebell Row | Remada com dois kettlebells
-Underhand Cable Pulldowns | Puxada na polia com pegada supinada
+Underhand Cable Pulldowns | Puxada frontal supinada
 Upper Back-Leg Grab | Alongamento de costas (segurando pernas)
 Upper Back Stretch | Alongamento da parte alta das costas
 Upright Barbell Row | Remada alta com barra
 Upright Cable Row | Remada alta na polia
 Upright Row - With Bands | Remada alta com elástico
 Upward Stretch | Alongamento para cima
-V-Bar Pulldown | Puxada na barra V
-V-Bar Pullup | Barra fixa na barra V
+V-Bar Pulldown | Puxada frontal com triângulo
+V-Bar Pullup | Barra fixa com pegada neutra
 Vertical Swing | Swing vertical
 Walking, Treadmill | Caminhada na esteira
 Weighted Ball Hyperextension | Extensão lombar com bola de peso
 Weighted Ball Side Bend | Flexão lateral com bola de peso
-Weighted Bench Dip | Mergulho no banco com peso
-Weighted Crunches | Abdominal com peso
+Weighted Bench Dip | Tríceps banco com peso
+Weighted Crunches | Abdominal supra com peso
 Weighted Jump Squat | Agachamento com salto e peso
 Weighted Pull Ups | Barra fixa com peso
-Weighted Sissy Squat | Agachamento sissy com peso
+Weighted Sissy Squat | Agachamento sissy com anilha
 Weighted Sit-Ups - With Bands | Abdominal completo com peso e elástico
 Weighted Squat | Agachamento com peso
 Wide-Grip Barbell Bench Press | Supino com barra
 Wide-Grip Decline Barbell Bench Press | Supino declinado aberto com barra
 Wide-Grip Decline Barbell Pullover | Pullover declinado com barra
-Wide-Grip Lat Pulldown | Puxada frontal
+Wide-Grip Lat Pulldown | Puxada frontal aberta
 Wide-Grip Pulldown Behind The Neck | Puxada atrás da nuca
 Wide-Grip Rear Pull-Up | Barra fixa atrás da nuca
 Wide-Grip Standing Barbell Curl | Rosca direta aberta com barra

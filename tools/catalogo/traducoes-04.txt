@@ -3,12 +3,12 @@ Seated Glute | Alongamento de glúteo sentado
 Seated Good Mornings | Bom dia sentado
 Seated Hamstring | Alongamento de posterior sentado
 Seated Hamstring and Calf Stretch | Alongamento posterior/panturrilha
-Seated Head Harness Neck Resistance | Pescoço com cabresto
+Seated Head Harness Neck Resistance | Extensão de pescoço com cabresto
 Seated Leg Curl | Cadeira flexora
 Seated Leg Tucks | Joelhos ao peito sentado
 Seated One-Arm Dumbbell Palms-Down Wrist Curl | Rosca de punho inversa unilateral
 Seated One-Arm Dumbbell Palms-Up Wrist Curl | Rosca de punho unilateral
-Seated One-arm Cable Pulley Rows | Remada unilateral sentada na polia
+Seated One-arm Cable Pulley Rows | Remada baixa unilateral na polia
 Seated Overhead Stretch | Alongamento acima da cabeça sentado
 Seated Palm-Up Barbell Wrist Curl | Rosca de punho com barra sentado
 Seated Palms-Down Barbell Wrist Curl | Rosca de punho inversa com barra sentado
@@ -25,7 +25,7 @@ Side-Lying Floor Stretch | Alongamento deitado de lado
 Side Bridge | Prancha lateral
 Side Hop-Sprint | Salto lateral com corrida
 Side Jackknife | Canivete lateral
-Side Lateral Raise | Elevação lateral
+Side Lateral Raise | Elevação lateral com halteres
 Side Laterals to Front Raise | Elevação lateral e frontal
 Side Leg Raises | Elevação lateral de pernas
 Side Lying Groin Stretch | Alongamento de virilha deitado de lado
@@ -35,7 +35,7 @@ Side To Side Chins | Barra fixa lado a lado
 Side Wrist Pull | Puxada lateral de punho
 Side to Side Box Shuffle | Deslocamento lateral sobre a caixa
 Single-Arm Cable Crossover | Crossover unilateral na polia
-Single-Arm Linear Jammer | Jammer linear unilateral
+Single-Arm Linear Jammer | Desenvolvimento unilateral na landmine
 Single-Arm Push-Up | Flexão unilateral
 Single-Cone Sprint Drill | Corrida de velocidade em cone
 Single-Leg High Box Squat | Agachamento unilateral em caixa alta
@@ -45,9 +45,9 @@ Single-Leg Leg Extension | Cadeira extensora unilateral
 Single-Leg Stride Jump | Salto de passada unilateral
 Single Dumbbell Raise | Elevação com um halter
 Single Leg Butt Kick | Calcanhar ao glúteo unilateral
-Single Leg Glute Bridge | Ponte de glúteos unilateral
+Single Leg Glute Bridge | Elevação pélvica unilateral no chão
 Single Leg Push-off | Impulsão unilateral
-Sit-Up | Abdominal completo
+Sit-Up | Abdominal completo (sit-up)
 Sit Squats | Agachamento sentado
 Skating | Patinação
 Sled Drag - Harness | Arrasto de trenó com arnês
@@ -61,7 +61,7 @@ Smith Incline Shoulder Raise | Elevação de ombro inclinada no Smith
 Smith Machine Behind the Back Shrug | Encolhimento atrás das costas no Smith
 Smith Machine Bench Press | Supino reto no Smith
 Smith Machine Bent Over Row | Remada curvada no Smith
-Smith Machine Calf Raise | Panturrilha no Smith
+Smith Machine Calf Raise | Panturrilha em pé no Smith
 Smith Machine Close-Grip Bench Press | Supino fechado no Smith
 Smith Machine Decline Press | Supino declinado na barra guiada
 Smith Machine Hang Power Clean | Hang power clean no Smith
@@ -75,25 +75,25 @@ Smith Machine Reverse Calf Raises | Panturrilha reversa no Smith
 Smith Machine Squat | Agachamento no Smith
 Smith Machine Stiff-Legged Deadlift | Stiff no Smith
 Smith Machine Upright Row | Remada alta no Smith
-Smith Single-Leg Split Squat | Agachamento dividido unilateral no Smith
-Snatch | Arranco
+Smith Single-Leg Split Squat | Agachamento búlgaro no Smith
+Snatch | Arranco (snatch)
 Snatch Balance | Snatch balance
 Snatch Deadlift | Levantamento terra para arranco
 Snatch Pull | Puxada de arranco
 Snatch Shrug | Encolhimento de arranco
 Snatch from Blocks | Arranco nos blocos
-Speed Band Overhead Triceps | Tríceps acima da cabeça com elástico
+Speed Band Overhead Triceps | Tríceps francês com elástico
 Speed Box Squat | Agachamento na caixa de velocidade
 Speed Squats | Agachamento de velocidade
 Spell Caster | Spell caster
 Spider Crawl | Rastejar de aranha
-Spider Curl | Rosca aranha
+Spider Curl | Rosca aranha (spider curl)
 Spinal Stretch | Alongamento da coluna
 Split Clean | Split clean
 Split Jerk | Split jerk
 Split Jump | Salto dividido
 Split Snatch | Split snatch
-Split Squat with Dumbbells | Agachamento dividido com halteres
+Split Squat with Dumbbells | Agachamento búlgaro com halteres
 Split Squats | Agachamento dividido
 Squat Jerk | Squat jerk
 Squat with Bands | Agachamento com elásticos

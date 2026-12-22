@@ -1,13 +1,13 @@
-Drag Curl | Rosca arrastada
+Drag Curl | Rosca arrastada (drag curl)
 Drop Push | Flexão com queda
 Dumbbell Alternate Bicep Curl | Rosca alternada com halteres
 Dumbbell Bench Press | Supino reto com halteres
-Dumbbell Bench Press with Neutral Grip | Supino com halteres, pegada neutra
+Dumbbell Bench Press with Neutral Grip | Supino reto com halteres, pegada neutra
 Dumbbell Bicep Curl | Rosca direta com halteres
 Dumbbell Clean | Clean com halter
 Dumbbell Floor Press | Supino no chão com halteres
-Dumbbell Flyes | Crucifixo com halteres
-Dumbbell Incline Row | Remada inclinada com halteres
+Dumbbell Flyes | Crucifixo reto com halteres
+Dumbbell Incline Row | Remada com halteres no banco inclinado
 Dumbbell Incline Shoulder Raise | Elevação de ombro inclinada com halteres
 Dumbbell Lunges | Afundo com halteres
 Dumbbell Lying One-Arm Rear Lateral Raise | Elevação posterior unilateral deitado
@@ -15,7 +15,7 @@ Dumbbell Lying Pronation | Pronação com halter
 Dumbbell Lying Rear Lateral Raise | Elevação posterior deitado com halteres
 Dumbbell Lying Supination | Supinação com halter
 Dumbbell One-Arm Shoulder Press | Desenvolvimento unilateral com halter
-Dumbbell One-Arm Triceps Extension | Tríceps unilateral com halter
+Dumbbell One-Arm Triceps Extension | Tríceps francês unilateral com halter
 Dumbbell One-Arm Upright Row | Remada alta unilateral com halter
 Dumbbell Prone Incline Curl | Rosca no banco inclinado de bruços
 Dumbbell Raise | Elevação com halteres
@@ -40,22 +40,22 @@ Elbows Back | Cotovelos para trás
 Elevated Back Lunge | Afundo reverso elevado
 Elevated Cable Rows | Remada elevada na polia
 Elliptical Trainer | Elíptico
-Exercise Ball Crunch | Abdominal na bola
+Exercise Ball Crunch | Abdominal supra na bola suíça
 Exercise Ball Pull-In | Flexão de quadril na bola
 Extended Range One-Arm Kettlebell Floor Press | Supino no chão com kettlebell (amplo)
-External Rotation | Rotação externa
+External Rotation | Rotação externa com halter
 External Rotation with Band | Rotação externa com elástico
 External Rotation with Cable | Rotação externa na polia
-Face Pull | Face pull
+Face Pull | Face pull na polia
 Farmer's Walk | Caminhada do fazendeiro
 Fast Skipping | Skipping rápido
 Finger Curls | Rosca de dedos
-Flat Bench Cable Flyes | Crucifixo na polia no banco reto
+Flat Bench Cable Flyes | Crucifixo reto na polia
 Flat Bench Leg Pull-In | Flexão de quadril no banco reto
-Flat Bench Lying Leg Raise | Elevação de pernas no banco reto
+Flat Bench Lying Leg Raise | Elevação de pernas deitado no banco
 Flexor Incline Dumbbell Curls | Rosca inclinada com halteres (flexores)
 Floor Glute-Ham Raise | Glute-ham raise no chão
-Floor Press | Supino no chão
+Floor Press | Supino no chão com barra
 Floor Press with Chains | Supino no chão com correntes
 Flutter Kicks | Flutter kicks
 Foot-SMR | Liberação miofascial do pé
@@ -80,37 +80,37 @@ Front Two-Dumbbell Raise | Elevação frontal com dois halteres
 Full Range-Of-Motion Lat Pulldown | Puxada frontal com amplitude completa
 Gironda Sternum Chins | Barra fixa até o esterno (Gironda)
 Glute Ham Raise | Glute-ham raise
-Glute Kickback | Coice de glúteo
-Goblet Squat | Agachamento goblet
-Good Morning | Bom dia
+Glute Kickback | Glúteo quatro apoios
+Goblet Squat | Agachamento goblet (taça)
+Good Morning | Bom dia com barra (good morning)
 Good Morning off Pins | Bom dia a partir dos pinos
 Gorilla Chin/Crunch | Barra fixa com abdominal (gorila)
 Groin and Back Stretch | Alongamento de virilha e costas
 Groiners | Groiners
-Hack Squat | Agachamento hack
-Hammer Curls | Rosca martelo
+Hack Squat | Agachamento hack na máquina
+Hammer Curls | Rosca martelo com halteres
 Hammer Grip Incline DB Bench Press | Supino inclinado pegada neutra
 Hamstring-SMR | Liberação miofascial do posterior
 Hamstring Stretch | Alongamento de posterior
 Handstand Push-Ups | Flexão em parada de mão
-Hang Clean | Hang clean
+Hang Clean | Hang clean com barra
 Hang Clean - Below the Knees | Hang clean abaixo dos joelhos
 Hang Snatch | Arranco suspenso
 Hang Snatch - Below Knees | Arranco suspenso abaixo dos joelhos
 Hanging Bar Good Morning | Bom dia com barra suspensa
-Hanging Leg Raise | Elevação de pernas suspenso
+Hanging Leg Raise | Elevação de pernas na barra fixa
 Hanging Pike | Elevação de pernas em pike suspenso
 Heaving Snatch Balance | Snatch balance com impulso
 Heavy Bag Thrust | Golpe no saco de pancada
 High Cable Curls | Rosca na polia alta
 Hip Circles (prone) | Círculos de quadril (de bruços)
-Hip Extension with Bands | Extensão de quadril com elástico
+Hip Extension with Bands | Glúteo em pé com elástico (coice)
 Hip Flexion with Band | Flexão de quadril com elástico
 Hip Lift with Band | Elevação pélvica com elástico
 Hug A Ball | Abraçar a bola
 Hug Knees To Chest | Joelhos ao peito
 Hurdle Hops | Saltos sobre barreiras
-Hyperextensions (Back Extensions) | Extensão lombar
+Hyperextensions (Back Extensions) | Extensão lombar no banco
 Hyperextensions With No Hyperextension Bench | Extensão lombar sem banco
 IT Band and Glute Stretch | Alongamento da banda iliotibial e glúteo
 Iliotibial Tract-SMR | Liberação miofascial da banda iliotibial
@@ -126,7 +126,7 @@ Incline Dumbbell Flyes - With A Twist | Crucifixo inclinado com rotação
 Incline Dumbbell Press | Supino inclinado com halteres
 Incline Hammer Curls | Rosca martelo inclinada
 Incline Inner Biceps Curl | Rosca inclinada interna
-Incline Push-Up | Flexão inclinada
+Incline Push-Up | Flexão inclinada (mãos elevadas)
 Incline Push-Up Close-Grip | Flexão inclinada fechada
 Incline Push-Up Depth Jump | Flexão inclinada com salto
 Incline Push-Up Medium | Flexão inclinada média
@@ -135,7 +135,7 @@ Incline Push-Up Wide | Flexão inclinada aberta
 Intermediate Groin Stretch | Alongamento de virilha intermediário
 Intermediate Hip Flexor and Quad Stretch | Alongamento de quadril e quadríceps
 Internal Rotation with Band | Rotação interna com elástico
-Inverted Row | Remada invertida
+Inverted Row | Remada invertida na barra
 Inverted Row with Straps | Remada invertida com tiras
 Iron Cross | Cruz de ferro
 Iron Crosses (stretch) | Cruz de ferro (alongamento)
@@ -157,7 +157,7 @@ Kettlebell Figure 8 | Oito com kettlebell
 Kettlebell Halo | Halo com kettlebell
 Kettlebell Halo with Overhead Extension | Halo com kettlebell e extensão
 Kettlebell Hang Clean | Hang clean com kettlebell
-Kettlebell One-Legged Deadlift | Terra unilateral com kettlebell
+Kettlebell One-Legged Deadlift | Stiff unilateral com kettlebell
 Kettlebell Overhead Triceps Extension | Tríceps francês com kettlebell
 Kettlebell Pass Between The Legs | Passagem de kettlebell entre as pernas
 Kettlebell Pirate Ships | Navios piratas com kettlebell
@@ -165,14 +165,14 @@ Kettlebell Pistol Squat | Agachamento pistol com kettlebell
 Kettlebell Seated Press | Desenvolvimento sentado com kettlebell
 Kettlebell Seesaw Press | Desenvolvimento gangorra com kettlebell
 Kettlebell Sumo High Pull | Remada alta sumô com kettlebell
-Kettlebell Thruster | Thruster com kettlebell
-Kettlebell Turkish Get-Up (Lunge style) | Levantamento turco (estilo afundo)
+Kettlebell Thruster | Thruster com kettlebells
+Kettlebell Turkish Get-Up (Lunge style) | Levantamento turco com kettlebell
 Kettlebell Turkish Get-Up (Squat style) | Levantamento turco (estilo agachamento)
 Kettlebell Windmill | Moinho com kettlebell
 Kipping Muscle Up | Muscle-up com kipping
 Knee Across The Body | Joelho cruzado sobre o corpo
 Knee Circles | Círculos com os joelhos
-Knee/Hip Raise On Parallel Bars | Elevação de joelhos nas paralelas
+Knee/Hip Raise On Parallel Bars | Elevação de joelhos na paralela
 Knee Tuck Jump | Salto com joelhos ao peito
 Kneeling Arm Drill | Exercício de braço ajoelhado
 Kneeling Cable Crunch With Alternating Oblique Twists | Abdominal na polia com rotação
@@ -196,7 +196,7 @@ Leg Extensions | Cadeira extensora
 Leg Lift | Elevação de pernas
 Leg Press | Leg press
 Leg Pull-In | Flexão de quadril (leg pull-in)
-Leverage Chest Press | Supino na máquina articulada
+Leverage Chest Press | Supino reto na máquina articulada
 Leverage Deadlift | Terra na máquina articulada
 Leverage Decline Chest Press | Supino declinado na máquina articulada
-Leverage High Row | Remada alta na máquina articulada
+Leverage High Row | Puxada alta na máquina articulada

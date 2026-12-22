@@ -3,13 +3,14 @@
 //
 // Uso (na raiz do trainingapp-api):
 //   node tools/catalogo/gerar-catalogo.mjs [caminho/para/exercises.json]
-// Sem argumento, baixa o dataset do GitHub.
+// Sem argumento, baixa o dataset do GitHub no mesmo commit das fotos (trainingapp.catalogo.imagens-url):
+// a main muda nomes e tira exercicios, o que quebraria as traducoes.
 
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const URL_DATASET = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json';
+const URL_DATASET = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/dist/exercises.json';
 const aqui = dirname(fileURLToPath(import.meta.url));
 const saida = join(aqui, '..', '..', 'src', 'main', 'resources', 'catalogo', 'exercicios.json');
 
@@ -181,6 +182,12 @@ function lerRepetidos() {
   return mapa;
 }
 
+// Fora da busca sem ser repetição (ocultos.txt, um slug por linha): pouco conhecidos, técnicos, contraindicados.
+function lerOcultos() {
+  return new Set(readFileSync(join(aqui, 'ocultos.txt'), 'utf8').split(/\r?\n/)
+    .map((linha) => linha.replace(/#.*/, '').trim()).filter(Boolean));
+}
+
 async function lerDataset() {
   const caminho = process.argv[2];
   if (caminho) return JSON.parse(readFileSync(caminho, 'utf8'));
@@ -193,6 +200,7 @@ const dataset = await lerDataset();
 const traducoes = lerTraducoes();
 const tiers = lerTiers();
 const repetidos = lerRepetidos();
+const ocultos = lerOcultos();
 const excecoesDeGrupo = lerGrupos();
 const erros = [];
 
@@ -210,13 +218,13 @@ const catalogo = dataset.map((e) => {
   if (!equipamento) erros.push(`equipamento sem mapeamento: ${e.equipment} (${e.id})`);
   const item = { slug: e.id, nome: traducoes.get(e.name), grupoMuscular: grupo, equipamento, categoria: e.category };
   if (repetidos.has(e.id)) item.repetidoDe = repetidos.get(e.id);
+  if (ocultos.has(e.id)) item.oculto = true;
   const secundarios = excecao?.secundarios ?? (CATEGORIAS_OCULTAS.has(e.category) ? [] : secundariosPelaRegra(e, grupo));
   if (secundarios.length) item.secundarios = secundarios.map(([g, peso]) => ({ grupo: g, peso }));
   const regra = tierPelaRegra(e, grupo);
   item.tier = tiers.get(e.id) ?? regra;
   if (tiers.has(e.id)) {
     if (tiers.get(e.id) === regra) erros.push(`tier igual a regra (tire de tiers.txt): ${e.id}`);
-    if (CATEGORIAS_OCULTAS.has(e.category) || item.repetidoDe) erros.push(`tier de exercicio indisponivel: ${e.id}`);
     tiers.delete(e.id);
   }
   return item;
@@ -229,7 +237,11 @@ for (const [oculto, fica] of repetidos) {
   const alvo = porSlug.get(fica);
   if (!porSlug.has(oculto)) erros.push(`repetido sem exercicio no dataset: ${oculto}`);
   if (!alvo) erros.push(`repetido aponta para exercicio inexistente: ${oculto} -> ${fica}`);
-  else if (alvo.repetidoDe || CATEGORIAS_OCULTAS.has(alvo.categoria)) erros.push(`repetido aponta para exercicio oculto: ${oculto} -> ${fica}`);
+  else if (alvo.repetidoDe || alvo.oculto || CATEGORIAS_OCULTAS.has(alvo.categoria)) erros.push(`repetido aponta para exercicio oculto: ${oculto} -> ${fica}`);
+}
+for (const slug of ocultos) {
+  if (!porSlug.has(slug)) erros.push(`ocultos.txt com slug que nao existe no dataset: ${slug}`);
+  if (repetidos.has(slug)) erros.push(`em ocultos.txt e repetidos.txt ao mesmo tempo: ${slug}`);
 }
 
 const porNome = new Map();

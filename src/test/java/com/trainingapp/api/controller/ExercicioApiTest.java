@@ -55,14 +55,20 @@ class ExercicioApiTest {
 
 	@Test
 	void buscaIgnoraAcentoECaixa() throws Exception {
-		mvc.perform(get("/api/exercicios").param("busca", "ELEVACAO de pernas SUSPENSO"))
+		mvc.perform(get("/api/exercicios").param("busca", "ELEVACAO de pernas na BARRA"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(1))
-				.andExpect(jsonPath("$[0].nome").value("Elevação de pernas suspenso"))
+				.andExpect(jsonPath("$[0].nome").value("Elevação de pernas na barra fixa"))
 				.andExpect(jsonPath("$[0].personalizado").value(false))
 				.andExpect(jsonPath("$[0].imagens.length()").value(2))
 				.andExpect(jsonPath("$[0].imagens[0]").value(
 						"https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Hanging_Leg_Raise/0.jpg"));
+	}
+
+	@Test
+	void buscaAchaPalavrasSeparadasEmQualquerOrdem() throws Exception {
+		mvc.perform(get("/api/exercicios").param("busca", "barra livre  agachamento"))
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].nome").value("Agachamento livre com barra"));
 	}
 
 	@Test
@@ -75,13 +81,13 @@ class ExercicioApiTest {
 		org.assertj.core.api.Assertions.assertThat(principais.subList(0, primeiroOutro)).containsOnly("TRAPEZIO");
 		org.assertj.core.api.Assertions.assertThat(principais.subList(primeiroOutro, principais.size())).doesNotContain("TRAPEZIO");
 		List<String> nomes = com.jayway.jsonpath.JsonPath.read(json, "$[*].nome");
-		org.assertj.core.api.Assertions.assertThat(nomes).contains("Desenvolvimento militar em pé");
+		org.assertj.core.api.Assertions.assertThat(nomes).contains("Desenvolvimento militar em pé com barra");
 	}
 
 	@Test
 	void naoListaCardioAlongamentoPliometriaNemStrongman() throws Exception {
 		mvc.perform(get("/api/exercicios").param("grupo", "CARDIO")).andExpect(jsonPath("$.length()").value(0));
-		mvc.perform(get("/api/exercicios")).andExpect(jsonPath("$.length()").value(876 - 14 - 123 - 61 - 21 - 105)); // 105 repetidos (tools/catalogo/repetidos.txt)
+		mvc.perform(get("/api/exercicios")).andExpect(jsonPath("$.length()").value(259)); // sem as categorias ocultas, repetidos.txt e ocultos.txt
 		mvc.perform(get("/api/exercicios").param("busca", "barra fixa pronada")).andExpect(jsonPath("$.length()").value(1));
 		org.assertj.core.api.Assertions.assertThat(exercicios.findBySlug("Barbell_Squat").orElseThrow().getTier()).isEqualTo(3);
 		org.assertj.core.api.Assertions.assertThat(exercicios.findBySlug("Barbell_Curl").orElseThrow().getTier()).isEqualTo(1);
@@ -125,7 +131,7 @@ class ExercicioApiTest {
 	@Test
 	void exercicioDoCatalogoTrazOsSecundarios() throws Exception {
 		mvc.perform(get("/api/exercicios").param("busca", "agachamento com barra"))
-				.andExpect(jsonPath("$[?(@.nome=='Agachamento com barra')].secundarios[0].grupo").value(org.hamcrest.Matchers.hasItem("GLUTEOS")));
+				.andExpect(jsonPath("$[?(@.nome=='Agachamento livre com barra')].secundarios[0].grupo").value(org.hamcrest.Matchers.hasItem("GLUTEOS")));
 	}
 
 	@Test

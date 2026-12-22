@@ -31,7 +31,7 @@ public class CatalogoImportador {
 	static final Set<String> CATEGORIAS_OCULTAS = Set.of("cardio", "stretching", "plyometrics", "strongman");
 
 	record ItemCatalogo(String slug, String nome, GrupoMuscular grupoMuscular, Equipamento equipamento, String categoria,
-			int tier, String repetidoDe, List<Secundario> secundarios) {
+			int tier, String repetidoDe, Boolean oculto, List<Secundario> secundarios) {
 	}
 
 	record Secundario(GrupoMuscular grupo, BigDecimal peso) {
@@ -61,8 +61,9 @@ public class CatalogoImportador {
 			exercicio.setNome(item.nome());
 			exercicio.setGrupoMuscular(item.grupoMuscular());
 			exercicio.setEquipamento(item.equipamento());
-			// Categorias fora de séries x reps x kg e repetidos de outro exercício (tools/catalogo/repetidos.txt).
-			exercicio.setDisponivel(!CATEGORIAS_OCULTAS.contains(item.categoria()) && item.repetidoDe() == null);
+			// Categorias fora de séries x reps x kg, repetidos (tools/catalogo/repetidos.txt) e pouco usados (ocultos.txt).
+			exercicio.setDisponivel(!CATEGORIAS_OCULTAS.contains(item.categoria()) && item.repetidoDe() == null
+					&& !Boolean.TRUE.equals(item.oculto()));
 			exercicio.setTier(item.tier());
 			atualizarSecundarios(exercicio, item.secundarios() == null ? List.of() : item.secundarios());
 		}

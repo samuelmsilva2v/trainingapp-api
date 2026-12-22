@@ -1,7 +1,7 @@
 Leverage Incline Chest Press | Supino inclinado na máquina articulada
-Leverage Iso Row | Remada unilateral na máquina articulada
+Leverage Iso Row | Remada na máquina articulada
 Leverage Shoulder Press | Desenvolvimento na máquina articulada
-Leverage Shrug | Encolhimento na máquina articulada
+Leverage Shrug | Encolhimento na máquina
 Linear 3-Part Start Technique | Largada linear em três partes
 Linear Acceleration Wall Drill | Aceleração linear na parede
 Linear Depth Jump | Salto em profundidade linear
@@ -23,8 +23,8 @@ Lying Close-Grip Barbell Triceps Extension Behind The Head | Tríceps francês d
 Lying Close-Grip Barbell Triceps Press To Chin | Tríceps deitado com barra até o queixo
 Lying Crossover | Crossover deitado
 Lying Dumbbell Tricep Extension | Tríceps testa com halteres
-Lying Face Down Plate Neck Resistance | Pescoço de bruços com anilha
-Lying Face Up Plate Neck Resistance | Pescoço de costas com anilha
+Lying Face Down Plate Neck Resistance | Extensão de pescoço com anilha
+Lying Face Up Plate Neck Resistance | Flexão de pescoço com anilha
 Lying Glute | Alongamento de glúteo deitado
 Lying Hamstring | Alongamento de posterior deitado
 Lying High Bench Barbell Curl | Rosca deitado no banco alto com barra
@@ -34,28 +34,28 @@ Lying One-Arm Lateral Raise | Elevação lateral unilateral deitado
 Lying Prone Quadriceps | Alongamento de quadríceps de bruços
 Lying Rear Delt Raise | Elevação posterior deitado
 Lying Supine Dumbbell Curl | Rosca com halteres deitado de costas
-Lying T-Bar Row | Remada cavalinho
+Lying T-Bar Row | Remada cavalinho com apoio no peito
 Lying Triceps Press | Tríceps testa
-Machine Bench Press | Supino na máquina
+Machine Bench Press | Supino reto na máquina
 Machine Bicep Curl | Rosca na máquina
 Machine Preacher Curls | Rosca Scott na máquina
-Machine Shoulder (Military) Press | Desenvolvimento militar na máquina
-Machine Triceps Extension | Extensão de tríceps na máquina
+Machine Shoulder (Military) Press | Desenvolvimento na máquina
+Machine Triceps Extension | Tríceps na máquina
 Medicine Ball Chest Pass | Passe de peito com medicine ball
 Medicine Ball Full Twist | Rotação completa com medicine ball
 Medicine Ball Scoop Throw | Arremesso por baixo com medicine ball
 Middle Back Shrug | Encolhimento de costas médias
 Middle Back Stretch | Alongamento de costas médias
 Mixed Grip Chin | Barra fixa com pegada mista
-Monster Walk | Caminhada monstro
+Monster Walk | Caminhada com elástico (monster walk)
 Mountain Climbers | Mountain climbers
 Moving Claw Series | Série garra em movimento
 Muscle Snatch | Muscle snatch
-Muscle Up | Muscle-up
+Muscle Up | Muscle-up na barra
 Narrow Stance Hack Squats | Agachamento hack com base estreita
 Narrow Stance Leg Press | Leg press com base estreita
 Narrow Stance Squats | Agachamento com base estreita
-Natural Glute Ham Raise | Glute-ham raise natural
+Natural Glute Ham Raise | Flexão nórdica (nordic curl)
 Neck-SMR | Liberação miofascial do pescoço
 Neck Press | Supino até o pescoço
 Oblique Crunches | Abdominal oblíquo
@@ -63,11 +63,11 @@ Oblique Crunches - On The Floor | Abdominal oblíquo no chão
 Olympic Squat | Agachamento olímpico
 On-Your-Back Quad Stretch | Alongamento de quadríceps de costas
 On Your Side Quad Stretch | Alongamento de quadríceps de lado
-One-Arm Dumbbell Row | Remada unilateral com halter
+One-Arm Dumbbell Row | Remada unilateral com halter (serrote)
 One-Arm Flat Bench Dumbbell Flye | Crucifixo unilateral com halter
 One-Arm High-Pulley Cable Side Bends | Flexão lateral unilateral na polia alta
 One-Arm Incline Lateral Raise | Elevação lateral unilateral inclinado
-One-Arm Kettlebell Clean | Clean unilateral com kettlebell
+One-Arm Kettlebell Clean | Clean com kettlebell
 One-Arm Kettlebell Clean and Jerk | Clean and jerk unilateral com kettlebell
 One-Arm Kettlebell Floor Press | Supino no chão unilateral com kettlebell
 One-Arm Kettlebell Jerk | Jerk unilateral com kettlebell
@@ -75,43 +75,43 @@ One-Arm Kettlebell Military Press To The Side | Desenvolvimento lateral com kett
 One-Arm Kettlebell Para Press | Para press unilateral com kettlebell
 One-Arm Kettlebell Push Press | Push press unilateral com kettlebell
 One-Arm Kettlebell Row | Remada unilateral com kettlebell
-One-Arm Kettlebell Snatch | Arranco unilateral com kettlebell
+One-Arm Kettlebell Snatch | Arranco com kettlebell
 One-Arm Kettlebell Split Jerk | Split jerk unilateral com kettlebell
 One-Arm Kettlebell Split Snatch | Split snatch unilateral com kettlebell
-One-Arm Kettlebell Swings | Swing unilateral com kettlebell
+One-Arm Kettlebell Swings | Swing com kettlebell
 One-Arm Long Bar Row | Remada unilateral na barra longa
 One-Arm Medicine Ball Slam | Slam unilateral com medicine ball
 One-Arm Open Palm Kettlebell Clean | Clean unilateral com palma aberta
 One-Arm Overhead Kettlebell Squats | Agachamento overhead com kettlebell
 One-Arm Side Deadlift | Levantamento terra lateral unilateral
-One-Arm Side Laterals | Elevação lateral unilateral
-One-Legged Cable Kickback | Coice de glúteo na polia unilateral
+One-Arm Side Laterals | Elevação lateral unilateral com halter
+One-Legged Cable Kickback | Glúteo na polia (coice)
 One Arm Against Wall | Alongamento de braço contra a parede
 One Arm Chin-Up | Barra fixa unilateral
 One Arm Dumbbell Bench Press | Supino unilateral com halter
 One Arm Dumbbell Preacher Curl | Rosca Scott unilateral com halter
 One Arm Floor Press | Supino no chão unilateral
-One Arm Lat Pulldown | Puxada unilateral
+One Arm Lat Pulldown | Puxada frontal unilateral
 One Arm Pronated Dumbbell Triceps Extension | Tríceps unilateral pegada pronada
 One Arm Supinated Dumbbell Triceps Extension | Tríceps unilateral pegada supinada
 One Half Locust | Meio gafanhoto
 One Handed Hang | Suspensão com uma mão
 One Knee To Chest | Um joelho ao peito
-One Leg Barbell Squat | Agachamento unilateral com barra
+One Leg Barbell Squat | Agachamento búlgaro com barra
 Open Palm Kettlebell Clean | Clean com kettlebell, palma aberta
 Otis-Up | Otis-up
 Overhead Cable Curl | Rosca na polia acima da cabeça
 Overhead Lat | Alongamento de dorsal acima da cabeça
 Overhead Slam | Arremesso acima da cabeça
-Overhead Squat | Agachamento overhead
+Overhead Squat | Agachamento overhead com barra
 Overhead Stretch | Alongamento acima da cabeça
 Overhead Triceps | Alongamento de tríceps acima da cabeça
-Pallof Press | Pallof press
+Pallof Press | Pallof press na polia
 Pallof Press With Rotation | Pallof press com rotação
-Palms-Down Dumbbell Wrist Curl Over A Bench | Rosca de punho inversa com halter
+Palms-Down Dumbbell Wrist Curl Over A Bench | Rosca de punho inversa com halteres
 Palms-Down Wrist Curl Over A Bench | Rosca de punho inversa com barra
 Palms-Up Barbell Wrist Curl Over A Bench | Rosca de punho com barra
-Palms-Up Dumbbell Wrist Curl Over A Bench | Rosca de punho com halter
+Palms-Up Dumbbell Wrist Curl Over A Bench | Rosca de punho com halteres
 Parallel Bar Dip | Mergulho nas paralelas
 Pelvic Tilt Into Bridge | Inclinação pélvica para ponte
 Peroneals-SMR | Liberação miofascial dos fibulares
@@ -119,33 +119,33 @@ Peroneals Stretch | Alongamento dos fibulares
 Physioball Hip Bridge | Ponte de quadril na bola
 Pin Presses | Supino nos pinos
 Piriformis-SMR | Liberação miofascial do piriforme
-Plank | Prancha
+Plank | Prancha abdominal
 Plate Pinch | Pinça com anilhas
-Plate Twist | Rotação com anilha
+Plate Twist | Rotação russa com anilha
 Platform Hamstring Slides | Deslizamento de posterior
-Plie Dumbbell Squat | Agachamento plié com halter
+Plie Dumbbell Squat | Agachamento sumô com halter
 Plyo Kettlebell Pushups | Flexão pliométrica sobre kettlebell
 Plyo Push-up | Flexão pliométrica
 Posterior Tibialis Stretch | Alongamento do tibial posterior
-Power Clean | Power clean
+Power Clean | Power clean com barra
 Power Clean from Blocks | Power clean nos blocos
 Power Jerk | Power jerk
 Power Partials | Repetições parciais de potência
-Power Snatch | Power snatch
+Power Snatch | Power snatch com barra
 Power Snatch from Blocks | Power snatch nos blocos
 Power Stairs | Escada de potência
-Preacher Curl | Rosca Scott
+Preacher Curl | Rosca Scott com barra
 Preacher Hammer Dumbbell Curl | Rosca martelo Scott
 Press Sit-Up | Abdominal com desenvolvimento
 Prone Manual Hamstring | Alongamento manual de posterior
 Prowler Sprint | Corrida com prowler
-Pull Through | Pull through
-Pullups | Barra fixa pronada
+Pull Through | Pull through na polia
+Pullups | Barra fixa pronada (pull-up)
 Push-Up Wide | Flexão aberta
 Push-Ups - Close Triceps Position | Flexão fechada (tríceps)
 Push-Ups With Feet Elevated | Flexão com pés elevados
 Push-Ups With Feet On An Exercise Ball | Flexão com pés na bola
-Push Press | Push press
+Push Press | Push press com barra
 Push Press - Behind the Neck | Push press atrás da nuca
 Push Up to Side Plank | Flexão com prancha lateral
 Pushups | Flexão de braço
@@ -156,7 +156,7 @@ Quadriceps-SMR | Liberação miofascial do quadríceps
 Quick Leap | Salto rápido
 Rack Delivery | Rack delivery
 Rack Pull with Bands | Rack pull com elásticos
-Rack Pulls | Rack pull
+Rack Pulls | Levantamento terra parcial (rack pull)
 Rear Leg Raises | Elevação de perna para trás
 Recumbent Bike | Bicicleta reclinada
 Return Push from Stance | Empurrão de retorno
@@ -168,11 +168,11 @@ Reverse Band Sumo Deadlift | Terra sumô com elástico reverso
 Reverse Barbell Curl | Rosca inversa com barra
 Reverse Barbell Preacher Curls | Rosca Scott inversa com barra
 Reverse Cable Curl | Rosca inversa na polia
-Reverse Crunch | Abdominal invertido
-Reverse Flyes | Crucifixo inverso
+Reverse Crunch | Abdominal infra
+Reverse Flyes | Crucifixo inverso com halteres
 Reverse Flyes With External Rotation | Crucifixo inverso com rotação externa
-Reverse Grip Bent-Over Rows | Remada curvada com pegada supinada
-Reverse Grip Triceps Pushdown | Tríceps pulley com pegada supinada
+Reverse Grip Bent-Over Rows | Remada curvada supinada com barra
+Reverse Grip Triceps Pushdown | Tríceps pulley inverso
 Reverse Hyperextension | Extensão lombar reversa
 Reverse Machine Flyes | Crucifixo inverso na máquina
 Reverse Plate Curls | Rosca inversa com anilha
@@ -184,7 +184,7 @@ Ring Dips | Mergulho nas argolas
 Rocket Jump | Salto foguete
 Rocking Standing Calf Raise | Panturrilha em pé com balanço
 Rocky Pull-Ups/Pulldowns | Barra fixa/puxada Rocky
-Romanian Deadlift | Levantamento terra romeno
+Romanian Deadlift | Levantamento terra romeno com barra
 Romanian Deadlift from Deficit | Levantamento terra romeno com déficit
 Rope Climb | Subida na corda
 Rope Crunch | Abdominal com corda
@@ -194,7 +194,7 @@ Round The World Shoulder Stretch | Alongamento de ombro (volta ao mundo)
 Rowing, Stationary | Remo ergométrico
 Runner's Stretch | Alongamento do corredor
 Running, Treadmill | Corrida na esteira
-Russian Twist | Rotação russa
+Russian Twist | Rotação russa (russian twist)
 Sandbag Load | Carregamento de saco de areia
 Scapular Pull-Up | Barra fixa escapular
 Scissor Kick | Tesoura
@@ -206,9 +206,9 @@ Seated Bent-Over One-Arm Dumbbell Triceps Extension | Tríceps unilateral curvad
 Seated Bent-Over Rear Delt Raise | Elevação posterior sentado e curvado
 Seated Bent-Over Two-Arm Dumbbell Triceps Extension | Tríceps curvado sentado com halteres
 Seated Biceps | Rosca de bíceps sentado
-Seated Cable Rows | Remada sentada na polia
+Seated Cable Rows | Remada baixa na polia (triângulo)
 Seated Cable Shoulder Press | Desenvolvimento sentado na polia
-Seated Calf Raise | Panturrilha sentado
+Seated Calf Raise | Panturrilha sentado na máquina
 Seated Calf Stretch | Alongamento de panturrilha sentado
 Seated Close-Grip Concentration Barbell Curl | Rosca concentrada com barra
 Seated Dumbbell Curl | Rosca com halteres sentado
