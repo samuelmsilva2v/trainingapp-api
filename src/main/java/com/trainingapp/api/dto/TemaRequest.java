@@ -1,10 +1,11 @@
 package com.trainingapp.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 @Schema(description = "Tema escolhido pelo usuário")
 public record TemaRequest(
-		@Schema(description = "Código do tema; os temas além de escuro e claro são liberados pelo nível", example = "escuro")
-		@NotBlank String tema) {
+		@Schema(description = "escuro ou claro", example = "escuro")
+		@NotNull @Pattern(regexp = "escuro|claro") String tema) {
 }

@@ -323,11 +323,6 @@ public class GamificacaoService {
 	}
 
 	@Transactional(readOnly = true)
-	public int nivel(Usuario usuario) {
-		return RegrasGamificacao.nivel(eventos.findByUsuarioId(usuario.getId()).stream().mapToLong(EventoXp::getPontos).sum());
-	}
-
-	@Transactional(readOnly = true)
 	public MaestriaResponse maestria(LocalDate de, LocalDate ate) {
 		if (de != null && ate != null && de.isAfter(ate)) {
 			throw new RegraNegocioException("O início do período deve ser antes do fim.");

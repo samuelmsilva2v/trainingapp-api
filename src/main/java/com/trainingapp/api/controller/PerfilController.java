@@ -1,6 +1,5 @@
 package com.trainingapp.api.controller;
 
-import com.trainingapp.api.exception.RegraNegocioException;
 import com.trainingapp.api.dto.PerfilRequest;
 import com.trainingapp.api.dto.PerfilResponse;
 import com.trainingapp.api.dto.ModeloCorpoRequest;
@@ -10,8 +9,6 @@ import com.trainingapp.api.model.Usuario;
 import com.trainingapp.api.repository.UsuarioRepository;
 import com.trainingapp.api.service.FeedbackService;
 import com.trainingapp.api.service.FotoPerfilService;
-import com.trainingapp.api.service.GamificacaoService;
-import com.trainingapp.api.domain.Temas;
 import com.trainingapp.api.config.OpenApiConfig;
 import com.trainingapp.api.security.UsuarioAtual;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,7 +18,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +27,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/perfil")
@@ -43,15 +38,12 @@ public class PerfilController {
 	private final UsuarioRepository repository;
 	private final FeedbackService feedback;
 	private final FotoPerfilService fotos;
-	private final GamificacaoService gamificacao;
 
-	public PerfilController(UsuarioAtual usuarioAtual, UsuarioRepository repository, FeedbackService feedback, FotoPerfilService fotos,
-			GamificacaoService gamificacao) {
+	public PerfilController(UsuarioAtual usuarioAtual, UsuarioRepository repository, FeedbackService feedback, FotoPerfilService fotos) {
 		this.usuarioAtual = usuarioAtual;
 		this.repository = repository;
 		this.feedback = feedback;
 		this.fotos = fotos;
-		this.gamificacao = gamificacao;
 	}
 
 	@GetMapping
@@ -74,15 +66,8 @@ public class PerfilController {
 	@Transactional
 	@Operation(summary = "Escolhe o tema do app", description = "O tema acompanha a conta em qualquer aparelho.")
 	@ApiResponse(responseCode = "400", description = "Tema desconhecido")
-	@ApiResponse(responseCode = "422", description = "Tema ainda não liberado para o nível do usuário")
 	public PerfilResponse escolherTema(@Valid @RequestBody TemaRequest request) {
-		if (!Temas.existe(request.tema())) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tema desconhecido");
-		}
 		Usuario usuario = usuarioAtual.obter();
-		if (!Temas.liberado(request.tema(), gamificacao.nivel(usuario))) {
-			throw new RegraNegocioException("Tema ainda não liberado para o seu nível");
-		}
 		usuario.setTema(request.tema());
 		return PerfilResponse.de(repository.save(usuario), feedback.ativo());
 	}

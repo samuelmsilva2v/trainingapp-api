@@ -76,12 +76,6 @@ class PerfilApiTest {
 				.andExpect(status().isBadRequest());
 	}
 
-	@Autowired
-	com.trainingapp.api.repository.EventoXpRepository eventos;
-
-	@Autowired
-	com.trainingapp.api.repository.UsuarioRepository usuarios;
-
 	@Test
 	void modeloDoCorpoComecaMasculinoEFicaNaConta() throws Exception {
 		mvc.perform(get("/api/perfil")).andExpect(jsonPath("$.modeloCorpo").value("MASCULINO"));
@@ -94,7 +88,7 @@ class PerfilApiTest {
 	}
 
 	@Test
-	void temaLivreFicaNaConta() throws Exception {
+	void temaFicaNaConta() throws Exception {
 		mvc.perform(get("/api/perfil")).andExpect(jsonPath("$.tema").isEmpty());
 		mvc.perform(put("/api/perfil/tema").contentType(MediaType.APPLICATION_JSON).content("{\"tema\":\"claro\"}"))
 				.andExpect(status().isOk());
@@ -102,28 +96,8 @@ class PerfilApiTest {
 	}
 
 	@Test
-	void temaTravadoRetorna422ELiberadoPeloNivelPassa() throws Exception {
-		mvc.perform(put("/api/perfil/tema").contentType(MediaType.APPLICATION_JSON).content("{\"tema\":\"chrome\"}"))
-				.andExpect(status().isUnprocessableContent());
-
-		// Nível 5 = 100 × 5^1,5 ≈ 1.118 XP.
-		com.trainingapp.api.model.EventoXp e = new com.trainingapp.api.model.EventoXp();
-		e.setUsuario(usuarios.getReferenceById(java.util.UUID.fromString(UsuarioTeste.ID)));
-		e.setSessaoId(java.util.UUID.randomUUID());
-		e.setTipo(com.trainingapp.api.model.enums.TipoXp.SERIES);
-		e.setPontos(1200);
-		e.setDia(java.time.LocalDate.of(2026, 10, 1));
-		e.setDiaUnico(java.time.LocalDate.of(2026, 10, 1));
-		eventos.save(e);
-
-		mvc.perform(put("/api/perfil/tema").contentType(MediaType.APPLICATION_JSON).content("{\"tema\":\"chrome\"}"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.tema").value("chrome"));
-	}
-
-	@Test
 	void temaDesconhecidoRetorna400() throws Exception {
-		mvc.perform(put("/api/perfil/tema").contentType(MediaType.APPLICATION_JSON).content("{\"tema\":\"rosa\"}"))
+		mvc.perform(put("/api/perfil/tema").contentType(MediaType.APPLICATION_JSON).content("{\"tema\":\"ignite\"}"))
 				.andExpect(status().isBadRequest());
 	}
 

@@ -16,7 +16,7 @@ public record PerfilResponse(String nome, String email,
 		TipoFoto tipoFoto,
 		@Schema(description = "Foto da conta Google; nula se a conta nunca entrou pelo Google")
 		String fotoGoogleUrl,
-		@Schema(description = "Código do tema escolhido", example = "escuro")
+		@Schema(description = "Tema escolhido: escuro ou claro; nulo se a conta nunca escolheu", example = "escuro")
 		String tema,
 		@Schema(description = "Desenho do mapa do corpo")
 		ModeloCorpo modeloCorpo) {
