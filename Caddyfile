@@ -13,7 +13,7 @@
 	# Mesmos caminhos dos e-mails já enviados (?token=...), por isso links antigos continuam valendo.
 	@paginas path /confirmar-email /redefinir-senha
 	handle @paginas {
-		root * /srv/publico
+		root * /srv/public
 		rewrite * {path}.html
 		header Cache-Control no-cache
 		file_server
@@ -21,7 +21,7 @@
 
 	# App Links (web#71): o Android só abre os links dos e-mails direto no app se este arquivo lista a chave que assina o APK.
 	handle /.well-known/assetlinks.json {
-		root * /srv/publico
+		root * /srv/public
 		rewrite * /assetlinks.json
 		header Content-Type application/json
 		file_server
@@ -30,7 +30,7 @@
 	# Link de plano compartilhado: a página manda abrir o app (ou baixar o APK). O token é validado no app e na API.
 	@compartilhado path_regexp ^/compartilhado/[A-Za-z0-9_-]+/?$
 	handle @compartilhado {
-		root * /srv/publico
+		root * /srv/public
 		rewrite * /compartilhado.html
 		header Cache-Control no-cache
 		file_server

@@ -1,6 +1,6 @@
 # Deploy (VM com Docker)
 
-Uma VM Linux só, com três contêineres (`compose.prod.yaml`): **Caddy** (HTTPS automático com Let's Encrypt; passa `/api/*` para a API, serve as páginas dos links dos e-mails, `publico/confirmar-email.html` e `publico/redefinir-senha.html`, e a do link de plano compartilhado, `publico/compartilhado.html` em `/compartilhado/<token>`, o `publico/assetlinks.json` em `/.well-known/assetlinks.json`, que faz o app Android abrir os links dos e-mails, e responde 404 no resto), a **API** e o **Postgres** (volume `dados`). Só o Caddy expõe portas (80 e 443).
+Uma VM Linux só, com três contêineres (`compose.prod.yaml`): **Caddy** (HTTPS automático com Let's Encrypt; passa `/api/*` para a API, serve as páginas dos links dos e-mails, `public/confirmar-email.html` e `public/redefinir-senha.html`, e a do link de plano compartilhado, `public/compartilhado.html` em `/compartilhado/<token>`, o `public/assetlinks.json` em `/.well-known/assetlinks.json`, que faz o app Android abrir os links dos e-mails, e responde 404 no resto), a **API** e o **Postgres** (volume `dados`). Só o Caddy expõe portas (80 e 443).
 
 1. **VM:** qualquer Linux com Docker (`curl -fsSL https://get.docker.com | sh`) e 2 GB de RAM ou mais para compilar ali (o build do Maven pede memória). Abra as portas 80 e 443 no firewall do provedor (na Oracle Cloud também na *Security List* da VCN e no `iptables` da imagem).
 2. **Domínio:** crie um subdomínio gratuito em [duckdns.org](https://www.duckdns.org) (ex.: `treino.duckdns.org`) apontando para o IP público da VM, ou use um domínio seu com um registro A.
@@ -11,7 +11,7 @@ Uma VM Linux só, com três contêineres (`compose.prod.yaml`): **Caddy** (HTTPS
 
 **Fim da versão web (web#56):** o login do Google não usa mais o client secret. Na VM, apague a linha `TRAININGAPP_AUTH_GOOGLE_CLIENT_SECRET` do `.env` e revogue o segredo no Google Cloud (*Clientes* > cliente web > *Segredos do cliente*); o client id web continua, é o `serverClientId` do Credential Manager.
 
-**VM pequena (ex.: Oracle AMD Micro, 1 GB):** não compile na VM. Crie 2 GB de swap e copie para ela só `compose.prod.yaml`, `Caddyfile`, `deploy.sh`, a pasta `publico/` e `.env`; a imagem vem pronta do GHCR (veja a esteira). No `.env` dessa VM, `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=50 -XX:+UseSerialGC` reduz o uso de memória da JVM.
+**VM pequena (ex.: Oracle AMD Micro, 1 GB):** não compile na VM. Crie 2 GB de swap e copie para ela só `compose.prod.yaml`, `Caddyfile`, `deploy.sh`, a pasta `public/` e `.env`; a imagem vem pronta do GHCR (veja a esteira). No `.env` dessa VM, `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=50 -XX:+UseSerialGC` reduz o uso de memória da JVM.
 
 ## Esteira (GitHub Actions)
 
@@ -32,7 +32,7 @@ O repositório do app tem o próprio `ci.yml` (testes e build) e a esteira de re
 restrict,command="/home/ubuntu/trainingapp/deploy.sh" ssh-ed25519 AAAA... github-actions-deploy
 ```
 
-**Voltar a uma versão:** na VM, edite a tag do `image:` do `app` em `compose.prod.yaml` para o SHA desejado e rode `docker compose -f compose.prod.yaml up -d --no-build app`. Enquanto o `image:` estiver fixo num SHA, os deploys seguintes falham no teste de fumaça (a versão no ar não muda): volte para `:latest` depois da correção. Mudanças em `compose.prod.yaml`, no `Caddyfile`, em `publico/` ou no `deploy.sh` não vão sozinhas: copie para `~/trainingapp/` na VM à mão (o `deploy.sh` com permissão de execução).
+**Voltar a uma versão:** na VM, edite a tag do `image:` do `app` em `compose.prod.yaml` para o SHA desejado e rode `docker compose -f compose.prod.yaml up -d --no-build app`. Enquanto o `image:` estiver fixo num SHA, os deploys seguintes falham no teste de fumaça (a versão no ar não muda): volte para `:latest` depois da correção. Mudanças em `compose.prod.yaml`, no `Caddyfile`, em `public/` ou no `deploy.sh` não vão sozinhas: copie para `~/trainingapp/` na VM à mão (o `deploy.sh` com permissão de execução).
 
 **Trocar de VM:** só os secrets `VM_HOST`, `VM_KNOWN_HOSTS` (e a chave, se gerar outra) e o `URL` do teste de fumaça no `deploy.yml`. Se a nova for ARM, troque `platforms` no job `publish`.
 

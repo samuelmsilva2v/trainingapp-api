@@ -44,7 +44,7 @@ services:
       DOMINIO: ${DOMINIO}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./publico:/srv/publico:ro
+      - ./public:/srv/public:ro
       - caddy_dados:/data
 
 volumes:
